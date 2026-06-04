@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "778314686425",
+    "firebase_url": "https://wahl-app-default-rtdb.firebaseio.com",
+    "project_id": "wahl-app",
+    "storage_bucket": "wahl-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:778314686425:android:1787fa0746111f897fc3c8",
+        "android_client_info": {
+          "package_name": "com.example.wahl_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEf5b3M96A43QPTaCmMcP8eg-kYEY9yeU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
