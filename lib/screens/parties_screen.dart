@@ -5,50 +5,93 @@ import 'party_detail_screen.dart';
 class PartiesScreen extends StatelessWidget {
   const PartiesScreen({super.key});
 
+  IconData getPartyIcon(String name) {
+    switch (name) {
+      case 'CDU':
+        return Icons.business;
+      case 'SPD':
+        return Icons.people;
+      case 'Grüne':
+        return Icons.eco;
+      case 'FDP':
+        return Icons.lightbulb;
+      case 'AfD':
+        return Icons.flag;
+      case 'Die Linke':
+        return Icons.handshake;
+      case 'BSW':
+        return Icons.account_balance;
+      default:
+        return Icons.groups;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
+        backgroundColor: const Color(0xFF0D47A1),
+        foregroundColor: Colors.white,
         title: const Text('Parteien'),
       ),
       body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('parties')
-            .snapshots(),
+        stream: FirebaseFirestore.instance.collection('parties').snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Fehler beim Laden der Parteien'),
-            );
+            return const Center(child: Text('Fehler beim Laden der Parteien'));
           }
 
           if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final parties = snapshot.data!.docs;
 
           return ListView.builder(
+            padding: const EdgeInsets.all(16),
             itemCount: parties.length,
             itemBuilder: (context, index) {
-              final party =
-                  parties[index].data() as Map<String, dynamic>;
+              final party = parties[index].data() as Map<String, dynamic>;
+              final name = party['name'] ?? '';
+              final description = party['description'] ?? '';
 
               return Card(
-                margin: const EdgeInsets.all(8),
+                elevation: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
                 child: ListTile(
-                  title: Text(party['name'] ?? ''),
-                  subtitle: const Text('Informationen anzeigen'),
+                  contentPadding: const EdgeInsets.all(18),
+                  leading: CircleAvatar(
+                    radius: 28,
+                    backgroundColor: const Color(0xFF0D47A1),
+                    child: Icon(
+                      getPartyIcon(name),
+                      color: Colors.white,
+                    ),
+                  ),
+                  title: Text(
+                    name,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: Text(
+                    description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) => PartyDetailScreen(
-                          partyName: party['name'] ?? '',
-                          description: party['description'] ?? '',
+                          partyName: name,
+                          description: description,
                           program: party['program'] ?? '',
                         ),
                       ),
