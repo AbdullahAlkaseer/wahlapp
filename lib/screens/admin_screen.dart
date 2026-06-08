@@ -6,8 +6,18 @@ class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key});
 
   Future<void> updateBlockedStatus(String userId, bool value) async {
-    await FirebaseFirestore.instance.collection('users').doc(userId).update({
-      'blocked': value,
+    final userRef = FirebaseFirestore.instance.collection('users').doc(userId);
+    final voteRef = FirebaseFirestore.instance.collection('votes').doc(userId);
+
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      transaction.update(userRef, {
+        'blocked': value,
+        if (value == true) 'hasVoted': false,
+      });
+
+      if (value == true) {
+        transaction.delete(voteRef);
+      }
     });
   }
 
@@ -109,7 +119,7 @@ class AdminScreen extends StatelessWidget {
                             SwitchListTile(
                               title: const Text('Gesperrt'),
                               subtitle: const Text(
-                                'Nutzer darf nicht abstimmen',
+                                'Beim Sperren wird die Stimme gelöscht',
                               ),
                               value: isBlocked,
                               onChanged: (value) {
