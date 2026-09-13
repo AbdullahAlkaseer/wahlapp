@@ -31,7 +31,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'hasVoted': false,
         'blocked': false,
         'isAdmin': false,
-        'isVerified': true,
+        'isVerified': false,
       });
 
       await FirebaseAuth.instance.signOut();

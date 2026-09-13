@@ -7,12 +7,15 @@ import 'parties_screen.dart';
 import 'results_screen.dart';
 import 'statistics_screen.dart';
 import 'admin_screen.dart';
+import 'identity_verification_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   Future<void> logout(BuildContext context) async {
     await FirebaseAuth.instance.signOut();
+
+    if (!context.mounted) return;
 
     Navigator.pushAndRemoveUntil(
       context,
@@ -53,7 +56,11 @@ class HomeScreen extends StatelessWidget {
         leading: CircleAvatar(
           radius: 28,
           backgroundColor: const Color(0xFF0D47A1),
-          child: Icon(icon, color: Colors.white, size: 28),
+          child: Icon(
+            icon,
+            color: Colors.white,
+            size: 28,
+          ),
         ),
         title: Text(
           title,
@@ -63,7 +70,9 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         subtitle: Text(subtitle),
-        trailing: const Icon(Icons.arrow_forward_ios),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+        ),
         onTap: onTap,
       ),
     );
@@ -75,6 +84,7 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
+
       appBar: AppBar(
         backgroundColor: const Color(0xFF0D47A1),
         foregroundColor: Colors.white,
@@ -82,10 +92,12 @@ class HomeScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
+            tooltip: 'Abmelden',
             onPressed: () => logout(context),
           ),
         ],
       ),
+
       body: FutureBuilder<bool>(
         future: isAdmin(),
         builder: (context, snapshot) {
@@ -96,6 +108,11 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+
+                // =========================
+                // WILLKOMMENSBEREICH
+                // =========================
+
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
@@ -111,7 +128,9 @@ class HomeScreen extends StatelessWidget {
                         color: Colors.white,
                         size: 70,
                       ),
+
                       const SizedBox(height: 20),
+
                       const Text(
                         'Willkommen zur Wahl-App',
                         style: TextStyle(
@@ -120,7 +139,9 @@ class HomeScreen extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+
                       const SizedBox(height: 8),
+
                       Text(
                         user?.email ?? '',
                         style: const TextStyle(
@@ -134,6 +155,10 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 30),
 
+                // =========================
+                // MENÜ
+                // =========================
+
                 const Text(
                   'Menü',
                   style: TextStyle(
@@ -144,58 +169,102 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 16),
 
+                // =========================
+                // PARTEIEN
+                // =========================
+
                 menuCard(
                   icon: Icons.groups,
                   title: 'Parteien',
-                  subtitle: 'Informationen und Wahlprogramme ansehen',
+                  subtitle:
+                      'Informationen und Wahlprogramme ansehen',
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const PartiesScreen(),
+                        builder: (context) =>
+                            const PartiesScreen(),
                       ),
                     );
                   },
                 ),
+
+                // =========================
+                // IDENTITÄTSPRÜFUNG / OCR
+                // =========================
+
+                menuCard(
+                  icon: Icons.badge,
+                  title: 'Identität prüfen',
+                  subtitle:
+                      'Personalausweis per OCR überprüfen',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            const IdentityVerificationScreen(),
+                      ),
+                    );
+                  },
+                ),
+
+                // =========================
+                // WAHLERGEBNISSE
+                // =========================
 
                 menuCard(
                   icon: Icons.bar_chart,
                   title: 'Wahlergebnisse',
-                  subtitle: 'Aktuelle Stimmenübersicht anzeigen',
+                  subtitle:
+                      'Aktuelle Stimmenübersicht anzeigen',
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const ResultsScreen(),
+                        builder: (context) =>
+                            const ResultsScreen(),
                       ),
                     );
                   },
                 ),
 
+                // =========================
+                // STATISTIKEN
+                // =========================
+
                 menuCard(
                   icon: Icons.analytics,
                   title: 'Statistiken',
-                  subtitle: 'Prozentwerte und Auswertung ansehen',
+                  subtitle:
+                      'Prozentwerte und Auswertung ansehen',
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const StatisticsScreen(),
+                        builder: (context) =>
+                            const StatisticsScreen(),
                       ),
                     );
                   },
                 ),
+
+                // =========================
+                // ADMIN-BEREICH
+                // =========================
 
                 if (admin)
                   menuCard(
                     icon: Icons.admin_panel_settings,
                     title: 'Admin-Bereich',
-                    subtitle: 'Benutzer und System verwalten',
+                    subtitle:
+                        'Benutzer und System verwalten',
                     onTap: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const AdminScreen(),
+                          builder: (context) =>
+                              const AdminScreen(),
                         ),
                       );
                     },
