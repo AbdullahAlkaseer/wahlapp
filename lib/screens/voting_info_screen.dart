@@ -65,73 +65,78 @@ class VotingInfoScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         title: const Text('Informationen zur Wahl'),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Wie funktioniert die Bundestagswahl?',
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-              ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 900),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Wie funktioniert die Bundestagswahl?',
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                const Text(
+                  'Hier findest du grundlegende und neutral formulierte '
+                  'Informationen zum Wahlvorgang.',
+                  style: TextStyle(
+                    fontSize: 16,
+                  ),
+                ),
+
+                const SizedBox(height: 25),
+
+                infoCard(
+                  icon: Icons.looks_one,
+                  title: 'Erststimme',
+                  text:
+                      'Mit der Erststimme wird eine Person aus dem eigenen '
+                      'Wahlkreis gewählt.',
+                ),
+
+                infoCard(
+                  icon: Icons.looks_two,
+                  title: 'Zweitstimme',
+                  text:
+                      'Mit der Zweitstimme wird die Landesliste einer Partei '
+                      'gewählt. Die Zweitstimme ist maßgeblich für die '
+                      'Sitzverteilung im Deutschen Bundestag.',
+                ),
+
+                infoCard(
+                  icon: Icons.lock,
+                  title: 'Geheime Wahl',
+                  text:
+                      'Die Wahl ist geheim. Es soll nicht nachvollziehbar sein, '
+                      'wie eine einzelne Person gewählt hat.',
+                ),
+
+                infoCard(
+                  icon: Icons.balance,
+                  title: 'Freie Wahlentscheidung',
+                  text:
+                      'Die Wahlentscheidung wird von der wählenden Person selbst '
+                      'getroffen. Diese App gibt keine Empfehlung für eine '
+                      'Partei oder eine Kandidatin beziehungsweise einen Kandidaten.',
+                ),
+
+                infoCard(
+                  icon: Icons.info_outline,
+                  title: 'Hinweis',
+                  text:
+                      'Diese Seite dient der allgemeinen Information und stellt '
+                      'keine Wahlempfehlung dar.',
+                ),
+              ],
             ),
-
-            const SizedBox(height: 10),
-
-            const Text(
-              'Hier findest du grundlegende und neutral formulierte '
-              'Informationen zum Wahlvorgang.',
-              style: TextStyle(
-                fontSize: 16,
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            infoCard(
-              icon: Icons.looks_one,
-              title: 'Erststimme',
-              text:
-                  'Mit der Erststimme wird eine Person aus dem eigenen '
-                  'Wahlkreis gewählt.',
-            ),
-
-            infoCard(
-              icon: Icons.looks_two,
-              title: 'Zweitstimme',
-              text:
-                  'Mit der Zweitstimme wird die Landesliste einer Partei '
-                  'gewählt. Die Zweitstimme ist maßgeblich für die '
-                  'Sitzverteilung im Deutschen Bundestag.',
-            ),
-
-            infoCard(
-              icon: Icons.lock,
-              title: 'Geheime Wahl',
-              text:
-                  'Die Wahl ist geheim. Es soll nicht nachvollziehbar sein, '
-                  'wie eine einzelne Person gewählt hat.',
-            ),
-
-            infoCard(
-              icon: Icons.balance,
-              title: 'Freie Wahlentscheidung',
-              text:
-                  'Die Wahlentscheidung wird von der wählenden Person selbst '
-                  'getroffen. Diese App gibt keine Empfehlung für eine '
-                  'Partei oder eine Kandidatin beziehungsweise einen Kandidaten.',
-            ),
-
-            infoCard(
-              icon: Icons.info_outline,
-              title: 'Hinweis',
-              text:
-                  'Diese Seite dient der allgemeinen Information und stellt '
-                  'keine Wahlempfehlung dar.',
-            ),
-          ],
+          ),
         ),
       ),
     );

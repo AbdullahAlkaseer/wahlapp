@@ -24,14 +24,19 @@ class ResultsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
+        backgroundColor: const Color(0xFF0D47A1),
+        foregroundColor: Colors.white,
         title: const Text('Wahlergebnisse'),
       ),
       body: FutureBuilder<Map<String, int>>(
         future: getResults(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
 
           final results = snapshot.data!;
@@ -42,19 +47,38 @@ class ResultsScreen extends StatelessWidget {
             );
           }
 
-          return ListView(
-            children: results.entries.map((entry) {
-              return Card(
-                margin: const EdgeInsets.all(8),
-                child: ListTile(
-                  title: Text(entry.key),
-                  trailing: Text(
-                    '${entry.value} Stimmen',
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                ),
-              );
-            }).toList(),
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: results.entries.map((entry) {
+                  return Card(
+                    elevation: 3,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(18),
+                      title: Text(
+                        entry.key,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      trailing: Text(
+                        '${entry.value} Stimmen',
+                        style: const TextStyle(
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
           );
         },
       ),

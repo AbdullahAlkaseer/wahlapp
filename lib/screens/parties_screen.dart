@@ -42,37 +42,40 @@ class _PartiesScreenState extends State<PartiesScreen> {
         foregroundColor: Colors.white,
         title: const Text('Parteien'),
       ),
-
       body: Column(
         children: [
           // Suchfeld
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Partei suchen...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Partei suchen...',
+                    prefixIcon: const Icon(Icons.search),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      searchQuery = value.toLowerCase().trim();
+                    });
+                  },
                 ),
               ),
-              onChanged: (value) {
-                setState(() {
-                  searchQuery = value.toLowerCase().trim();
-                });
-              },
             ),
           ),
 
           // Parteienliste
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('parties')
-                  .snapshots(),
+              stream:
+                  FirebaseFirestore.instance.collection('parties').snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return const Center(
@@ -87,16 +90,13 @@ class _PartiesScreenState extends State<PartiesScreen> {
                 }
 
                 final parties = snapshot.data!.docs.where((doc) {
-                  final party =
-                      doc.data() as Map<String, dynamic>;
+                  final party = doc.data() as Map<String, dynamic>;
 
                   final name =
                       (party['name'] ?? '').toString().toLowerCase();
 
                   final description =
-                      (party['description'] ?? '')
-                          .toString()
-                          .toLowerCase();
+                      (party['description'] ?? '').toString().toLowerCase();
 
                   return name.contains(searchQuery) ||
                       description.contains(searchQuery);
@@ -111,68 +111,66 @@ class _PartiesScreenState extends State<PartiesScreen> {
                   );
                 }
 
-                return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  itemCount: parties.length,
-                  itemBuilder: (context, index) {
-                    final party =
-                        parties[index].data() as Map<String, dynamic>;
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      itemCount: parties.length,
+                      itemBuilder: (context, index) {
+                        final party =
+                            parties[index].data() as Map<String, dynamic>;
 
-                    final name = party['name'] ?? '';
-                    final description = party['description'] ?? '';
+                        final name = party['name'] ?? '';
+                        final description = party['description'] ?? '';
 
-                    return Card(
-                      elevation: 4,
-                      margin: const EdgeInsets.only(bottom: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(18),
-
-                        leading: CircleAvatar(
-                          radius: 28,
-                          backgroundColor:
-                              const Color(0xFF0D47A1),
-                          child: Icon(
-                            getPartyIcon(name),
-                            color: Colors.white,
+                        return Card(
+                          elevation: 4,
+                          margin: const EdgeInsets.only(bottom: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
                           ),
-                        ),
-
-                        title: Text(
-                          name,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-
-                        subtitle: Text(
-                          description,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-
-                        trailing:
-                            const Icon(Icons.arrow_forward_ios),
-
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  PartyDetailScreen(
-                                partyName: name,
-                                description: description,
-                                program: party['program'] ?? '',
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.all(18),
+                            leading: CircleAvatar(
+                              radius: 28,
+                              backgroundColor: const Color(0xFF0D47A1),
+                              child: Icon(
+                                getPartyIcon(name),
+                                color: Colors.white,
                               ),
                             ),
-                          );
-                        },
-                      ),
-                    );
-                  },
+                            title: Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            subtitle: Text(
+                              description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            trailing:
+                                const Icon(Icons.arrow_forward_ios),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => PartyDetailScreen(
+                                    partyName: name,
+                                    description: description,
+                                    program: party['program'] ?? '',
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 );
               },
             ),
