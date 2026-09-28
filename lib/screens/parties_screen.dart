@@ -2,8 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'party_detail_screen.dart';
 
-class PartiesScreen extends StatelessWidget {
+class PartiesScreen extends StatefulWidget {
   const PartiesScreen({super.key});
+
+  @override
+  State<PartiesScreen> createState() => _PartiesScreenState();
+}
+
+class _PartiesScreenState extends State<PartiesScreen> {
+  String searchQuery = '';
 
   IconData getPartyIcon(String name) {
     switch (name) {
@@ -35,73 +42,142 @@ class PartiesScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         title: const Text('Parteien'),
       ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance.collection('parties').snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return const Center(child: Text('Fehler beim Laden der Parteien'));
-          }
 
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          final parties = snapshot.data!.docs;
-
-          return ListView.builder(
+      body: Column(
+        children: [
+          // Suchfeld
+          Padding(
             padding: const EdgeInsets.all(16),
-            itemCount: parties.length,
-            itemBuilder: (context, index) {
-              final party = parties[index].data() as Map<String, dynamic>;
-              final name = party['name'] ?? '';
-              final description = party['description'] ?? '';
-
-              return Card(
-                elevation: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: 'Partei suchen...',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
                 ),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(18),
-                  leading: CircleAvatar(
-                    radius: 28,
-                    backgroundColor: const Color(0xFF0D47A1),
-                    child: Icon(
-                      getPartyIcon(name),
-                      color: Colors.white,
+              ),
+              onChanged: (value) {
+                setState(() {
+                  searchQuery = value.toLowerCase().trim();
+                });
+              },
+            ),
+          ),
+
+          // Parteienliste
+          Expanded(
+            child: StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('parties')
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return const Center(
+                    child: Text('Fehler beim Laden der Parteien'),
+                  );
+                }
+
+                if (!snapshot.hasData) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+
+                final parties = snapshot.data!.docs.where((doc) {
+                  final party =
+                      doc.data() as Map<String, dynamic>;
+
+                  final name =
+                      (party['name'] ?? '').toString().toLowerCase();
+
+                  final description =
+                      (party['description'] ?? '')
+                          .toString()
+                          .toLowerCase();
+
+                  return name.contains(searchQuery) ||
+                      description.contains(searchQuery);
+                }).toList();
+
+                if (parties.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'Keine Partei gefunden.',
+                      style: TextStyle(fontSize: 16),
                     ),
-                  ),
-                  title: Text(
-                    name,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  subtitle: Text(
-                    description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: const Icon(Icons.arrow_forward_ios),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => PartyDetailScreen(
-                          partyName: name,
-                          description: description,
-                          program: party['program'] ?? '',
+                  );
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  itemCount: parties.length,
+                  itemBuilder: (context, index) {
+                    final party =
+                        parties[index].data() as Map<String, dynamic>;
+
+                    final name = party['name'] ?? '';
+                    final description = party['description'] ?? '';
+
+                    return Card(
+                      elevation: 4,
+                      margin: const EdgeInsets.only(bottom: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.all(18),
+
+                        leading: CircleAvatar(
+                          radius: 28,
+                          backgroundColor:
+                              const Color(0xFF0D47A1),
+                          child: Icon(
+                            getPartyIcon(name),
+                            color: Colors.white,
+                          ),
                         ),
+
+                        title: Text(
+                          name,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        subtitle: Text(
+                          description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+
+                        trailing:
+                            const Icon(Icons.arrow_forward_ios),
+
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  PartyDetailScreen(
+                                partyName: name,
+                                description: description,
+                                program: party['program'] ?? '',
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     );
                   },
-                ),
-              );
-            },
-          );
-        },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
