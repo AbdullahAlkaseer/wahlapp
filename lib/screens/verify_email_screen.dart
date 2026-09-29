@@ -1,73 +1,127 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'login_screen.dart';
 
-class VerifyEmailScreen extends StatelessWidget {
+class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({super.key});
 
-  Future<void> sendVerificationEmail(BuildContext context) async {
-    try {
-      final user = FirebaseAuth.instance.currentUser;
+  @override
+  State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
+}
 
-      print("USER: ${user?.email}");
-      print("VERIFIED: ${user?.emailVerified}");
+class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
+  Timer? timer;
+  bool isChecking = false;
 
-      await user?.sendEmailVerification();
+  @override
+  void initState() {
+    super.initState();
 
-      print("EMAIL GESENDET");
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Bestätigungs-E-Mail wurde gesendet.'),
-        ),
-      );
-    } catch (e) {
-      print("FEHLER: $e");
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString()),
-        ),
-      );
-    }
+    // Alle 2 Sekunden automatisch prüfen,
+    // ob die E-Mail bestätigt wurde.
+    timer = Timer.periodic(
+      const Duration(seconds: 2),
+      (_) => checkVerification(),
+    );
   }
 
-  Future<void> checkVerification(BuildContext context) async {
+  Future<void> checkVerification() async {
+    if (isChecking) return;
+
+    isChecking = true;
+
     try {
       final user = FirebaseAuth.instance.currentUser;
 
-      await user?.reload();
+      if (user == null) {
+        isChecking = false;
+        return;
+      }
+
+      // Neuesten Status von Firebase holen
+      await user.reload();
 
       final updatedUser = FirebaseAuth.instance.currentUser;
 
       if (updatedUser != null && updatedUser.emailVerified) {
+        timer?.cancel();
+
+        // Nach erfolgreicher Bestätigung ausloggen,
+        // damit der Benutzer sich normal anmelden kann.
+        await FirebaseAuth.instance.signOut();
+
+        if (!mounted) return;
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('E-Mail erfolgreich bestätigt ✅'),
+            content: Text(
+              'E-Mail erfolgreich bestätigt ✅',
+            ),
           ),
         );
 
-        Navigator.pushReplacement(
+        Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
             builder: (context) => const LoginScreen(),
           ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('E-Mail wurde noch nicht bestätigt.'),
-          ),
+          (route) => false,
         );
       }
     } catch (e) {
-      print("FEHLER: $e");
+      debugPrint(
+        'Fehler beim Prüfen der E-Mail-Bestätigung: $e',
+      );
+    } finally {
+      isChecking = false;
     }
   }
 
-  Future<void> logout(BuildContext context) async {
+  Future<void> sendVerificationEmail() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+
+      if (user == null) return;
+
+      await user.sendEmailVerification();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Bestätigungs-E-Mail wurde erneut gesendet.',
+          ),
+        ),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      String message =
+          'Bestätigungs-E-Mail konnte nicht gesendet werden.';
+
+      if (e.code == 'too-many-requests') {
+        message =
+            'Zu viele Versuche. Bitte warte einen Moment.';
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+        ),
+      );
+    }
+  }
+
+  Future<void> logout() async {
+    timer?.cancel();
+
     await FirebaseAuth.instance.signOut();
+
+    if (!mounted) return;
 
     Navigator.pushAndRemoveUntil(
       context,
@@ -79,52 +133,87 @@ class VerifyEmailScreen extends StatelessWidget {
   }
 
   @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
+        backgroundColor: const Color(0xFF0D47A1),
+        foregroundColor: Colors.white,
         title: const Text('E-Mail bestätigen'),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => logout(context),
+            onPressed: logout,
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const Icon(Icons.email, size: 100),
-            const SizedBox(height: 20),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: 600,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.mark_email_unread,
+                  size: 100,
+                  color: Color(0xFF0D47A1),
+                ),
 
-            const Text(
-              'Bitte bestätige deine E-Mail-Adresse.',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+                const SizedBox(height: 20),
+
+                const Text(
+                  'Bestätige deine E-Mail-Adresse',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                Text(
+                  user?.email ?? '',
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 25),
+
+                const CircularProgressIndicator(),
+
+                const SizedBox(height: 20),
+
+                const Text(
+                  'Wir warten auf deine Bestätigung.\n'
+                  'Sobald du den Link in der E-Mail bestätigst, '
+                  'wirst du automatisch zum Login weitergeleitet.',
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 30),
+
+                OutlinedButton.icon(
+                  onPressed: sendVerificationEmail,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text(
+                    'Bestätigungs-E-Mail erneut senden',
+                  ),
+                ),
+              ],
             ),
-
-            const SizedBox(height: 10),
-
-            Text(user?.email ?? ''),
-
-            const SizedBox(height: 30),
-
-            ElevatedButton(
-              onPressed: () => sendVerificationEmail(context),
-              child: const Text('Bestätigungs-E-Mail senden'),
-            ),
-
-            const SizedBox(height: 15),
-
-            ElevatedButton(
-              onPressed: () => checkVerification(context),
-              child: const Text('Ich habe bestätigt'),
-            ),
-          ],
+          ),
         ),
       ),
     );

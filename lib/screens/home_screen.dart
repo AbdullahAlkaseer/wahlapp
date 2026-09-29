@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'login_screen.dart';
 import 'parties_screen.dart';
+import 'party_comparison_screen.dart';
 import 'results_screen.dart';
 import 'statistics_screen.dart';
 import 'admin_screen.dart';
@@ -168,6 +169,24 @@ class HomeScreen extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) => const PartiesScreen(),
+                          ),
+                        );
+                      },
+                    ),
+
+                    // =========================
+                    // PARTEIENVERGLEICH
+                    // =========================
+                    menuCard(
+                      icon: Icons.compare_arrows,
+                      title: 'Parteienvergleich',
+                      subtitle: 'Positionen der Parteien vergleichen',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const PartyComparisonScreen(),
                           ),
                         );
                       },

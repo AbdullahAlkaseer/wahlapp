@@ -1,0 +1,1101 @@
+{
+  "schemaVersion": 1,
+  "election": "Bundestagswahl 2025",
+  "checkedOn": "2026-09-28",
+  "rosterUrl": "https://www.bundeswahlleiterin.de/info/presse/mitteilungen/bundestagswahl-2025/10_25_parteien-wahlteilnahme.html",
+  "parties": [
+    {
+      "id": "spd",
+      "name": "SPD",
+      "fullName": "Sozialdemokratische Partei Deutschlands",
+      "color": "E53945",
+      "sourceId": "spd"
+    },
+    {
+      "id": "cdu",
+      "name": "CDU",
+      "fullName": "Christlich Demokratische Union Deutschlands",
+      "color": "303844",
+      "sourceId": "cdu"
+    },
+    {
+      "id": "gruene",
+      "name": "Grüne",
+      "fullName": "BÜNDNIS 90/DIE GRÜNEN",
+      "color": "21865B",
+      "sourceId": "gruene"
+    },
+    {
+      "id": "fdp",
+      "name": "FDP",
+      "fullName": "Freie Demokratische Partei",
+      "color": "B68B00",
+      "sourceId": "fdp"
+    },
+    {
+      "id": "afd",
+      "name": "AfD",
+      "fullName": "Alternative für Deutschland",
+      "color": "1687BC",
+      "sourceId": "afd"
+    },
+    {
+      "id": "csu",
+      "name": "CSU",
+      "fullName": "Christlich-Soziale Union in Bayern e.V.",
+      "color": "1475AD",
+      "sourceId": "cdu"
+    },
+    {
+      "id": "linke",
+      "name": "Die Linke",
+      "fullName": "Die Linke",
+      "color": "B72C6F",
+      "sourceId": "linke"
+    },
+    {
+      "id": "fw",
+      "name": "FREIE WÄHLER",
+      "fullName": "FREIE WÄHLER",
+      "color": "C36B1B",
+      "sourceId": "fw"
+    },
+    {
+      "id": "tierschutz",
+      "name": "Tierschutzpartei",
+      "fullName": "PARTEI MENSCH UMWELT TIERSCHUTZ",
+      "color": "288C87",
+      "sourceId": "tierschutz"
+    },
+    {
+      "id": "basis",
+      "name": "dieBasis",
+      "fullName": "Basisdemokratische Partei Deutschland",
+      "color": "507D49",
+      "sourceId": "basis"
+    },
+    {
+      "id": "partei",
+      "name": "Die PARTEI",
+      "fullName": "Partei für Arbeit, Rechtsstaat, Tierschutz, Elitenförderung und basisdemokratische Initiative",
+      "color": "A84143",
+      "sourceId": "partei"
+    },
+    {
+      "id": "todenhoefer",
+      "name": "Team Todenhöfer",
+      "fullName": "Die Gerechtigkeitspartei – Team Todenhöfer",
+      "color": "856544",
+      "sourceId": "todenhoefer"
+    },
+    {
+      "id": "piraten",
+      "name": "PIRATEN",
+      "fullName": "Piratenpartei Deutschland",
+      "color": "BD611D",
+      "sourceId": "piraten"
+    },
+    {
+      "id": "volt",
+      "name": "Volt",
+      "fullName": "Volt Deutschland",
+      "color": "7446AF",
+      "sourceId": "volt"
+    },
+    {
+      "id": "oedp",
+      "name": "ÖDP",
+      "fullName": "Ökologisch-Demokratische Partei",
+      "color": "BB622D",
+      "sourceId": "oedp"
+    },
+    {
+      "id": "ssw",
+      "name": "SSW",
+      "fullName": "Südschleswigscher Wählerverband",
+      "color": "4167A5",
+      "sourceId": "ssw"
+    },
+    {
+      "id": "verjuengung",
+      "name": "Verjüngungsforschung",
+      "fullName": "Partei für Verjüngungsforschung",
+      "color": "AD428A",
+      "sourceId": "verjuengung"
+    },
+    {
+      "id": "pdh",
+      "name": "PdH",
+      "fullName": "Partei der Humanisten",
+      "color": "2788AA",
+      "sourceId": "pdh"
+    },
+    {
+      "id": "buendnisc",
+      "name": "Bündnis C",
+      "fullName": "Bündnis C – Christen für Deutschland",
+      "color": "426AA6",
+      "sourceId": "buendnisc"
+    },
+    {
+      "id": "bp",
+      "name": "BP",
+      "fullName": "Bayernpartei",
+      "color": "3877A9",
+      "sourceId": "bp"
+    },
+    {
+      "id": "mlpd",
+      "name": "MLPD",
+      "fullName": "Marxistisch-Leninistische Partei Deutschlands",
+      "color": "B7343D",
+      "sourceId": "mlpd"
+    },
+    {
+      "id": "menschlichewelt",
+      "name": "MENSCHLICHE WELT",
+      "fullName": "Menschliche Welt",
+      "color": "B97336",
+      "sourceId": "menschlichewelt"
+    },
+    {
+      "id": "pdf",
+      "name": "PdF",
+      "fullName": "Partei des Fortschritts",
+      "color": "486EA4",
+      "sourceId": "pdf"
+    },
+    {
+      "id": "sgp",
+      "name": "SGP",
+      "fullName": "Sozialistische Gleichheitspartei, Vierte Internationale",
+      "color": "B14448",
+      "sourceId": "sgp"
+    },
+    {
+      "id": "bueso",
+      "name": "BüSo",
+      "fullName": "Bürgerrechtsbewegung Solidarität",
+      "color": "405DA6",
+      "sourceId": "bueso"
+    },
+    {
+      "id": "bd",
+      "name": "BÜNDNIS DEUTSCHLAND",
+      "fullName": "BÜNDNIS DEUTSCHLAND",
+      "color": "345E80",
+      "sourceId": "bd"
+    },
+    {
+      "id": "bsw",
+      "name": "BSW",
+      "fullName": "Bündnis Sahra Wagenknecht – Vernunft und Gerechtigkeit",
+      "color": "794063",
+      "sourceId": "bsw"
+    },
+    {
+      "id": "mera",
+      "name": "MERA25",
+      "fullName": "MERA25 – Gemeinsam für Europäische Unabhängigkeit",
+      "color": "BD4854",
+      "sourceId": "mera"
+    },
+    {
+      "id": "werteunion",
+      "name": "WerteUnion",
+      "fullName": "WerteUnion",
+      "color": "365CA0",
+      "sourceId": "werteunion"
+    }
+  ],
+  "sources": [
+    {
+      "id": "spd",
+      "url": "https://www.spd.de/fileadmin/Dokumente/Beschluesse/Programm/2025_SPD_Regierungsprogramm.pdf",
+      "title": "Wahlprogramm 2025 · SPD",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "cdu",
+      "url": "https://www.cdu.de/app/uploads/2025/01/km_btw_2025_wahlprogramm_langfassung_ansicht.pdf",
+      "title": "Gemeinsames Wahlprogramm 2025 · CDU/CSU",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "CDU und CSU nutzen für diesen Vergleich dasselbe gemeinsame Wahlprogramm.",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "gruene",
+      "url": "https://cms.gruene.de/uploads/assets/20250318_Regierungsprogramm_DIGITAL_DINA5.pdf",
+      "title": "Wahlprogramm 2025 · Grüne",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "fdp",
+      "url": "https://www.fdp.de/das-wahlprogramm-der-freien-demokraten-zur-bundestagswahl-2025",
+      "title": "Wahlprogramm 2025 · FDP",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "afd",
+      "url": "https://www.afd.de/wp-content/uploads/2025/02/AfD_Bundestagswahlprogramm2025_web.pdf",
+      "title": "Wahlprogramm 2025 · AfD",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "linke",
+      "url": "https://www.die-linke.de/bundestagswahl-2025/wahlprogramm/",
+      "title": "Wahlprogramm 2025 · Die Linke",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "fw",
+      "url": "https://wp.freiewaehler.eu/wp-content/uploads/2025/09/FREIE-WAeHLER-Wahlprogramm-2025.pdf",
+      "title": "Wahlprogramm 2025 · FREIE WÄHLER",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "tierschutz",
+      "url": "https://www.tierschutzpartei.de/btw2025/",
+      "title": "Wahlprogramm 2025 · Tierschutzpartei",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "basis",
+      "url": "https://diebasis-partei.de/wp-content/uploads/2025/01/dieBasis-Programm-BTW-2025-final.pdf",
+      "title": "Wahlprogramm 2025 · dieBasis",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "partei",
+      "url": "https://www.die-partei.de/btw25/",
+      "title": "Wahlprogramm 2025 · Die PARTEI",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "todenhoefer",
+      "url": "https://www.bundestagswahl-bw.de/fileadmin/bundestagswahl-bw/2025/Parteien_und_Spitzenkandidierende/Weitere_Parteien/Programm_Gerechtigkeitspartei.pdf",
+      "title": "Grundsatzprogramm · Team Todenhöfer",
+      "kind": "Grundsatzprogramm",
+      "year": null,
+      "note": "Parteiprogramm aus dem Wahlarchiv 2025 der Landeszentrale für politische Bildung Baden-Württemberg.",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "piraten",
+      "url": "https://wikimirror.piraten.tools/Bundestagswahl_2025/Wahlprogramm",
+      "title": "Wahlprogramm 2025 · PIRATEN",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "Lesekopie des offiziellen Piraten-Wikis auf wikimirror.piraten.tools. Das ursprüngliche Wiki war bei der Recherche in Wartung.",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "volt",
+      "url": "https://voltdeutschland.org/storage/assets-btw25/volt-programm-bundestagswahl-2025.pdf",
+      "title": "Wahlprogramm 2025 · Volt",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "oedp",
+      "url": "https://www.oedp.de/fileadmin/user_upload/01-instanzen/00/programm/programme/OEDPWahlprogrammBundestagswahl2025.pdf",
+      "title": "Wahlprogramm 2025 · ÖDP",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "ssw",
+      "url": "https://www.ssw.de/fileadmin/user_upload/daten/aktuelles/2025/BTW25/SSW-Wahlprogramm_BTW_2025.pdf",
+      "title": "Wahlprogramm 2025 · SSW",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "verjuengung",
+      "url": "https://verjuengungsforschung.de/wahlprogramm-fuer-die-bundestagswahl-2025",
+      "title": "Wahlprogramm 2025 · Verjüngungsforschung",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "pdh",
+      "url": "https://www.pdh.eu/wp-content/uploads/PdH_Wahlprogramm_Bundestagswahl_2025_Digital.pdf",
+      "title": "Wahlprogramm 2025 · PdH",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "buendnisc",
+      "url": "https://buendnis-c.de/wp-content/uploads/2024/04/BC-Grundsaetze-Eckpunkte_v001-2024.pdf",
+      "title": "Grundsatzprogramm · Bündnis C",
+      "kind": "Grundsatzprogramm",
+      "year": 2019,
+      "note": "Grundsätze und politische Eckpunkte mit internem Stand 2/2019, 2024 auf der Parteiwebsite bereitgestellt. Kein gesondertes Bundestagswahlprogramm 2025.",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "bp",
+      "url": "https://bayernpartei.de/wp-content/uploads/2025/01/Wahlprogramm-der-Bayernpartei-zur-Bundestagswahl-2025.pdf",
+      "title": "Wahlprogramm 2025 · BP",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "mlpd",
+      "url": "https://www.mlpd.de/broschueren/wahlprogramm-bundestagswahl-2025",
+      "title": "Wahlprogramm 2025 · MLPD",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "menschlichewelt",
+      "url": "https://www.menschlichewelt.de/wp-content/uploads/2025/02/Wahlprogramm-Bundestagswahl.pdf",
+      "title": "Wahlprogramm 2025 · MENSCHLICHE WELT",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "pdf",
+      "url": "https://partei-des-fortschritts.de/wp-content/uploads/2025/02/PdF-Bundestagswahl-2025-Wahlprogramm-v1.pdf",
+      "title": "Wahlprogramm 2025 · PdF",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "sgp",
+      "url": "https://www.wsws.org/de/articles/2025/01/16/wahl-j16.html",
+      "title": "Aufruf zur Bundestagswahl 2025 · SGP",
+      "kind": "Wahlaufruf",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "bueso",
+      "url": "https://bueso.de/grundsatzprogramm/",
+      "title": "Grundsatzprogramm · BüSo",
+      "kind": "Grundsatzprogramm",
+      "year": null,
+      "note": "Grundsatzprogramm; auf der Quellenseite ist kein eindeutiger Versionsstand angegeben.",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "bd",
+      "url": "https://buendnis-deutschland.de/wp-content/uploads/2025/01/btw25-a5-final-einzelseiten-final.pdf",
+      "title": "Wahlprogramm 2025 · BÜNDNIS DEUTSCHLAND",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "bsw",
+      "url": "https://bsw-vg.de/wp-content/themes/bsw/assets/downloads/BSW%20Wahlprogramm%202025.pdf",
+      "title": "Wahlprogramm 2025 · BSW",
+      "kind": "Wahlprogramm",
+      "year": 2025,
+      "note": "",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "mera",
+      "url": "https://mera25.de/wp-content/uploads/2026/02/241130_Grundsatzprogramm_MERA25_final.pdf",
+      "title": "Grundsatzprogramm · MERA25",
+      "kind": "Grundsatzprogramm",
+      "year": 2024,
+      "note": "Grundsatzprogramm, beschlossen 2024. Die aktuell bereitgestellte PDF liegt in einem Upload-Verzeichnis von 2026.",
+      "checkedOn": "2026-09-28"
+    },
+    {
+      "id": "werteunion",
+      "url": "https://abakusdotnews.wordpress.com/wp-content/uploads/2024/02/gruendungsprogramm_17022024_endg.pdf",
+      "title": "Gründungsprogramm 2024 · WerteUnion",
+      "kind": "Gründungsprogramm",
+      "year": 2024,
+      "note": "Archivkopie des Gründungsprogramms vom 17.02.2024 auf Abakus.News. Der ursprüngliche Parteidownload ist nicht mehr erreichbar. Kein gesondertes Wahlprogramm 2025.",
+      "checkedOn": "2026-09-28"
+    }
+  ],
+  "topics": [
+    {
+      "id": "migration",
+      "title": "Migration & Asyl",
+      "subtitle": "Zuwanderung, Flucht und Integration",
+      "keywords": "migranten migratnten migration asyl flüchtlinge flucht einwanderung zuwanderung abschiebung integration grenzen"
+    },
+    {
+      "id": "education",
+      "title": "Bildung & Forschung",
+      "subtitle": "Schulen, Ausbildung und Wissenschaft",
+      "keywords": "bildung schule schulen kita studium universität ausbildung lehrer forschung"
+    },
+    {
+      "id": "economy",
+      "title": "Wirtschaft & Arbeit",
+      "subtitle": "Löhne, Unternehmen und Steuern",
+      "keywords": "wirtschaft arbeit jobs mindestlohn lohn steuern bürokratie unternehmen schuldenbremse"
+    },
+    {
+      "id": "housing",
+      "title": "Wohnen & Mieten",
+      "subtitle": "Wohnraum, Neubau und Mieterschutz",
+      "keywords": "wohnen wohnung wohnungen miete mieten mietpreisbremse mietendeckel bauen wohnungsbau"
+    },
+    {
+      "id": "health",
+      "title": "Gesundheit & Pflege",
+      "subtitle": "Versorgung, Krankenversicherung und Pflege",
+      "keywords": "gesundheit pflege arzt ärzte krankenhaus krankenkasse versicherung therapie impfen"
+    },
+    {
+      "id": "climate",
+      "title": "Klima & Energie",
+      "subtitle": "Klimaschutz und Energieversorgung",
+      "keywords": "klima energie umwelt strom heizung gas kernenergie atomkraft klimaschutz co2"
+    },
+    {
+      "id": "social",
+      "title": "Rente & Soziales",
+      "subtitle": "Absicherung und gesellschaftliche Teilhabe",
+      "keywords": "rente renten soziales bürgergeld altersvorsorge armut grundsicherung grundeinkommen"
+    },
+    {
+      "id": "security",
+      "title": "Innere Sicherheit",
+      "subtitle": "Polizei, Justiz und Bürgerrechte",
+      "keywords": "sicherheit polizei kriminalität justiz terror strafrecht"
+    },
+    {
+      "id": "foreign",
+      "title": "Europa & Außenpolitik",
+      "subtitle": "Zusammenarbeit, Frieden und Verteidigung",
+      "keywords": "europa außenpolitik nato eu ukraine russland krieg frieden bundeswehr verteidigung"
+    },
+    {
+      "id": "democracy",
+      "title": "Demokratie & Digitales",
+      "subtitle": "Mitbestimmung, Datenschutz und Verwaltung",
+      "keywords": "demokratie digital digitalisierung datenschutz internet ki volksabstimmung bürgerrechte"
+    },
+    {
+      "id": "family",
+      "title": "Familie & Gleichstellung",
+      "subtitle": "Kinder, Eltern und gleiche Rechte",
+      "keywords": "familie kinder eltern gleichstellung frauen lgbt queer"
+    },
+    {
+      "id": "animals",
+      "title": "Tiere & Landwirtschaft",
+      "subtitle": "Tierschutz und Landwirtschaft",
+      "keywords": "tiere tierschutz landwirtschaft agrar tierwohl vegan tierversuche"
+    }
+  ],
+  "excerpts": [
+    {
+      "sourceId": "spd",
+      "topicId": "migration",
+      "text": "Wir begegnen ihr auf allen Ebenen verantwortungsvoll mit Humanität und Ordnung.",
+      "locator": "PDF-Seite 54 · Abschnitt zur Einwanderung",
+      "pdfPage": 54,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "spd",
+      "topicId": "housing",
+      "text": "Wir wollen die Mietpreisentwicklung bremsen.",
+      "locator": "PDF-Seite 20 · Wohnen",
+      "pdfPage": 20,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "spd",
+      "topicId": "health",
+      "text": "System einer Bürgerversicherung",
+      "locator": "PDF-Seite 28 · Gesundheit",
+      "pdfPage": 28,
+      "kind": "Auszug"
+    },
+    {
+      "sourceId": "cdu",
+      "topicId": "migration",
+      "text": "Illegale Migration stoppen.",
+      "locator": "PDF-Seite 42 · Migrationspolitik",
+      "pdfPage": 42,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "cdu",
+      "topicId": "housing",
+      "text": "Wir machen Bauen bezahlbar.",
+      "locator": "PDF-Seite 10 · Bauen und Wohnen",
+      "pdfPage": 10,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "cdu",
+      "topicId": "social",
+      "text": "bis zu 2.000 Euro im Monat steuerfrei",
+      "locator": "PDF-Seite 35 · Aktivrente",
+      "pdfPage": 35,
+      "kind": "Auszug"
+    },
+    {
+      "sourceId": "afd",
+      "topicId": "migration",
+      "text": "Zuwanderung wieder national regeln",
+      "locator": "PDF-Seite 103 · Asyl- und Migrationspolitik",
+      "pdfPage": 103,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "afd",
+      "topicId": "housing",
+      "text": "Mieter zu Eigentümern machen",
+      "locator": "PDF-Seite 38 · Wohnen",
+      "pdfPage": 38,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "afd",
+      "topicId": "education",
+      "text": "Mehrgliedriges Schulsystem erhalten",
+      "locator": "PDF-Seite 159 · Bildung",
+      "pdfPage": 159,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "afd",
+      "topicId": "health",
+      "text": "Häusliche Pflege stärken",
+      "locator": "PDF-Seite 29 · Gesundheit",
+      "pdfPage": 29,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "afd",
+      "topicId": "climate",
+      "text": "Abschaffung aller CO₂-Abgaben",
+      "locator": "PDF-Seite 58 · Steuern",
+      "pdfPage": 58,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "afd",
+      "topicId": "security",
+      "text": "Stärkung der Polizei",
+      "locator": "PDF-Seite 119 · Innere Sicherheit",
+      "pdfPage": 119,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "afd",
+      "topicId": "economy",
+      "text": "Steuerrecht stark vereinfachen",
+      "locator": "PDF-Seite 57 · Steuern",
+      "pdfPage": 57,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "gruene",
+      "topicId": "climate",
+      "text": "Wir machen Klimaschutz einfacher, bezahlbarer",
+      "locator": "PDF-Seite 38 · Für ein stabiles und sicheres Klima",
+      "pdfPage": 38,
+      "kind": "Auszug"
+    },
+    {
+      "sourceId": "gruene",
+      "topicId": "migration",
+      "text": "Wir wollen zügige und faire Verfahren",
+      "locator": "PDF-Seite 129 · Migration",
+      "pdfPage": 129,
+      "kind": "Auszug"
+    },
+    {
+      "sourceId": "gruene",
+      "topicId": "housing",
+      "text": "Wir werden die Mietpreisbremse verlängern und sie durch die Abschaffung von Ausnahmen verschärfen.",
+      "locator": "PDF-Seite 69 · Wohnen",
+      "pdfPage": 69,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "fdp",
+      "topicId": "migration",
+      "text": "Migration nach klaren Regeln",
+      "locator": "HTML-Programm · Abschnitt zur Migration",
+      "pdfPage": null,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "fdp",
+      "topicId": "housing",
+      "text": "Einen bundesweiten Mietendeckel wird es mit uns nicht geben.",
+      "locator": "HTML-Programm · Abschnitt zum Mietmarkt",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "linke",
+      "topicId": "migration",
+      "text": "Wir stehen zum Recht auf Asyl – ohne Wenn und Aber.",
+      "locator": "HTML-Programm · Einleitung",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "linke",
+      "topicId": "housing",
+      "text": "Deswegen wollen wir einen bundesweiten Mietendeckel durchsetzen.",
+      "locator": "HTML-Programm · Einleitung",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "fw",
+      "topicId": "housing",
+      "text": "Bezahlbaren Wohnraum ohne Mietendeckel schaffen",
+      "locator": "PDF-Seite 85 · Wohnen",
+      "pdfPage": 85,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "fw",
+      "topicId": "migration",
+      "text": "UN-Schutz- & Aufbauzonen einrichten und unterstützen",
+      "locator": "PDF-Seite 59 · Migration",
+      "pdfPage": 59,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "tierschutz",
+      "topicId": "migration",
+      "text": "Wir sprechen uns entschieden gegen Abschiebungen aus.",
+      "locator": "HTML-Programm · 2.2.2 Abschiebungen",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "tierschutz",
+      "topicId": "housing",
+      "text": "Außerdem fordern wir einen bundesweiten Mietendeckel zur Entlastung der Mieter:innen deutschlandweit.",
+      "locator": "HTML-Programm · 1.3.1 Mietwucher und bundesweiter Mietendeckel",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "basis",
+      "topicId": "democracy",
+      "text": "Bundesweite Volksabstimmungen sind für die Basisdemokratie essentiell.",
+      "locator": "PDF-Seite 16 · Volksabstimmungen",
+      "pdfPage": 16,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "basis",
+      "topicId": "foreign",
+      "text": "Eine neutrale Bundesrepublik steht für Friedensverhandlungen weltweit.",
+      "locator": "PDF-Seite 8 · Frieden",
+      "pdfPage": 8,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "partei",
+      "topicId": "economy",
+      "text": "Wer arbeiten will, wird arbeiten dürfen!",
+      "locator": "HTML-Programm · Wirtschaft (satirischer Programmtext)",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "partei",
+      "topicId": "climate",
+      "text": "Wir werden von allem mehr als genug haben!",
+      "locator": "HTML-Programm · Energie (satirischer Programmtext)",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "todenhoefer",
+      "topicId": "migration",
+      "text": "Weniger Flüchtlinge aufnehmen, aber die Aufgenommenen besser behandeln",
+      "locator": "PDF-Seite 20 · Punkt 18",
+      "pdfPage": 20,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "todenhoefer",
+      "topicId": "education",
+      "text": "Deutschland braucht ein neues Schulsystem",
+      "locator": "PDF-Seite 15 · Punkt 13",
+      "pdfPage": 15,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "todenhoefer",
+      "topicId": "foreign",
+      "text": "Stopp aller Militäreinsätze im Ausland",
+      "locator": "PDF-Seite 23 · Punkt 19",
+      "pdfPage": 23,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "volt",
+      "topicId": "social",
+      "text": "Ein existenzsicherndes Grundeinkommen wird eingeführt und bei fehlendem Einkommen automatisch und ohne Antrag ausgezahlt.",
+      "locator": "PDF-Seite 102 · Grundeinkommen",
+      "pdfPage": 102,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "pdh",
+      "topicId": "migration",
+      "text": "Bekenntnis zum Recht auf Asyl",
+      "locator": "PDF-Seite 4 · Soziales",
+      "pdfPage": 4,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "pdh",
+      "topicId": "health",
+      "text": "Eine Krankenversicherung für alle statt Zwei-Klassen-System",
+      "locator": "PDF-Seite 3 · Gesundheit",
+      "pdfPage": 3,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "pdh",
+      "topicId": "climate",
+      "text": "Einführung eines Klimagelds",
+      "locator": "PDF-Seite 4 · Klimaschutz",
+      "pdfPage": 4,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "pdh",
+      "topicId": "economy",
+      "text": "Schuldenbremse reformieren",
+      "locator": "PDF-Seite 4 · Wirtschaft",
+      "pdfPage": 4,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "pdh",
+      "topicId": "animals",
+      "text": "Massentierhaltung abschaffen",
+      "locator": "PDF-Seite 4 · Klimaschutz",
+      "pdfPage": 4,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "ssw",
+      "topicId": "migration",
+      "text": "Der Zugang zum Asylrecht ist ein fundamentales Recht, das für alle Schutzsuchenden gewährleistet sein muss.",
+      "locator": "PDF-Seite 75 · Asyl- und Integrationspolitik",
+      "pdfPage": 75,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "verjuengung",
+      "topicId": "health",
+      "text": "Dazu sollen 10% des Bundeshaushaltes pro Jahr zusätzlich in die Verjüngungsforschung investiert werden.",
+      "locator": "HTML-Wahlprogramm 2025 · erster Absatz",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "buendnisc",
+      "topicId": "family",
+      "text": "Jede staatliche oder steuerliche finanzielle Benachteiligung von Familien ist zu beenden.",
+      "locator": "PDF-Seite 8 · 2.3.2 Kinderbetreuung und Schulen",
+      "pdfPage": 8,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "buendnisc",
+      "topicId": "education",
+      "text": "Kindererziehung ist Recht und Pflicht der Eltern",
+      "locator": "PDF-Seite 8 · 2.3.1",
+      "pdfPage": 8,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "bp",
+      "topicId": "climate",
+      "text": "Wir brauchen eine dezentrale Energieversorgung und deren effiziente und sparsame Nutzung.",
+      "locator": "PDF-Seite 6 · Energiepolitik",
+      "pdfPage": 6,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "bp",
+      "topicId": "democracy",
+      "text": "Unabhängigkeit für Bayern!",
+      "locator": "PDF-Seite 4",
+      "pdfPage": 4,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "mlpd",
+      "topicId": "economy",
+      "text": "30-Stunden-Woche bei vollem Lohnausgleich",
+      "locator": "HTML-Wahlprogramm 2025 · Forderungen und Losungen für die Arbeiteroffensive",
+      "pdfPage": null,
+      "kind": "Auszug"
+    },
+    {
+      "sourceId": "mlpd",
+      "topicId": "migration",
+      "text": "Anerkennung von Asylgründen aufgrund von Geschlecht oder sexueller Orientierung und eigenständiges Bleiberecht für ausländische Frauen!",
+      "locator": "HTML-Wahlprogramm 2025 · Frauenpolitik",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "menschlichewelt",
+      "topicId": "migration",
+      "text": "Wesentlich für eine vernünftige Migrationspolitik ist die Bekämpfung von Fluchtursachen.",
+      "locator": "PDF-Seite 23 · Migration und Sozialstaat",
+      "pdfPage": 23,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "menschlichewelt",
+      "topicId": "animals",
+      "text": "Abschaffung der Massentierhaltung",
+      "locator": "PDF-Seite 17 · Tierschutz",
+      "pdfPage": 17,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "pdf",
+      "topicId": "economy",
+      "text": "Mindestlohn mit Augenmaß",
+      "locator": "PDF-Seite 11 · Übersicht Arbeit und Soziales",
+      "pdfPage": 11,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "sgp",
+      "topicId": "economy",
+      "text": "Unser Ziel ist nicht die Reform des Kapitalismus, sondern seine Abschaffung.",
+      "locator": "Wahlaufruf vom 17.01.2025 · Einleitung",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "sgp",
+      "topicId": "foreign",
+      "text": "die sofortige Einstellung der Waffenlieferungen an die Ukraine",
+      "locator": "Wahlaufruf vom 17.01.2025 · Abschnitt gegen Krieg",
+      "pdfPage": null,
+      "kind": "Auszug"
+    },
+    {
+      "sourceId": "bueso",
+      "topicId": "foreign",
+      "text": "Der militärische Einsatz der Bundeswehr im Innern wird abgelehnt.",
+      "locator": "HTML-Grundsatzprogramm · 7. Sicherheitspolitik",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "bueso",
+      "topicId": "climate",
+      "text": "Die Energieversorgung soll durch eine Renaissance der Kernenergie auf Dauer umweltfreundlich gesichert werden.",
+      "locator": "HTML-Grundsatzprogramm · 3. Eurasische Landbrücke",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "bd",
+      "topicId": "migration",
+      "text": "Asylbewerber sollen ab dem ersten Tag ihrer Einreise Zugang zum Arbeitsmarkt erhalten.",
+      "locator": "PDF-Seite 50 · Arbeitsrecht und -pflicht für qualifizierte Migranten",
+      "pdfPage": 50,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "bsw",
+      "topicId": "migration",
+      "text": "Unkontrollierte Migration stoppen",
+      "locator": "PDF-Seite 36 · Sichere Grenzen",
+      "pdfPage": 36,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "bsw",
+      "topicId": "housing",
+      "text": "Wir fordern einen bundesweiten Mietendeckel statt einer wirkungslosen Mietpreisbremse.",
+      "locator": "PDF-Seite 28 · Wohnen",
+      "pdfPage": 28,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "bsw",
+      "topicId": "economy",
+      "text": "Wir wollen den gesetzlichen Mindestlohn unverzüglich auf 15 Euro anheben.",
+      "locator": "PDF-Seite 21 · Mindestlohn",
+      "pdfPage": 21,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "oedp",
+      "topicId": "migration",
+      "text": "leichter einen Spurwechsel vom Asyl zur Arbeitsmigration möglich zu machen",
+      "locator": "PDF-Seite 27 · Migration und Integration",
+      "pdfPage": 27,
+      "kind": "Auszug"
+    },
+    {
+      "sourceId": "oedp",
+      "topicId": "social",
+      "text": "Wir fordern Reformen im Gesundheits-, Arbeits-, Bildungs- und Rentensystem",
+      "locator": "PDF-Seite 10 · Sozialer Frieden und Verteilungsgerechtigkeit",
+      "pdfPage": 10,
+      "kind": "Auszug"
+    },
+    {
+      "sourceId": "mera",
+      "topicId": "migration",
+      "text": "Wir wollen schnelle und faire Asylverfahren ohne Aushöhlung der Rechtsgarantien der Asylsuchenden umsetzen.",
+      "locator": "PDF-Seite 68 · Asylverfahren",
+      "pdfPage": 68,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "mera",
+      "topicId": "housing",
+      "text": "Bundesweiter Mietendeckel und wirksame Mietpreisbremse",
+      "locator": "PDF-Seite 31 · Wohnen",
+      "pdfPage": 31,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "piraten",
+      "topicId": "migration",
+      "text": "Asylpolitik muss immer an humanitären und nicht an nationalstaatlichen oder wirtschaftlichen Interessen ausgerichtet sein.",
+      "locator": "HTML-Wahlprogramm · Asyl und Migration / Grundsätze",
+      "pdfPage": null,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "piraten",
+      "topicId": "democracy",
+      "text": "Privatsphäre wahren, Datenschutz und informationelle Selbstbestimmung stärken",
+      "locator": "HTML-Wahlprogramm · Freiheit und Grundrechte",
+      "pdfPage": null,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "spd",
+      "topicId": "economy",
+      "text": "15 Euro Mindestlohn.",
+      "locator": "PDF-Seite 66 · Unser Versprechen",
+      "pdfPage": 66,
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "spd",
+      "topicId": "social",
+      "text": "Eine stabile Rente",
+      "locator": "PDF-Seite 66 · Unser Versprechen",
+      "pdfPage": 66,
+      "kind": "Auszug"
+    },
+    {
+      "sourceId": "pdf",
+      "topicId": "family",
+      "text": "Elternzeit für Selbständige",
+      "locator": "PDF-Seite 11 · Übersicht Arbeit und Beschäftigung",
+      "pdfPage": 11,
+      "kind": "Originalüberschrift"
+    },
+    {
+      "sourceId": "pdf",
+      "topicId": "democracy",
+      "text": "Digitalisierung und Automatisierung von Meldeverfahren",
+      "locator": "PDF-Seite 11 · Übersicht Bürokratieabbau",
+      "pdfPage": 11,
+      "kind": "Auszug"
+    },
+    {
+      "sourceId": "werteunion",
+      "topicId": "migration",
+      "text": "Ausländer, die vollziehbar ausreisepflichtig sind, müssen das Land verlassen.",
+      "pdfPage": 5,
+      "locator": "PDF-Seite 5 · Migration und Staatsangehörigkeit",
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "werteunion",
+      "topicId": "education",
+      "text": "Ideologisierte Bildung lehnen wir ab.",
+      "pdfPage": 9,
+      "locator": "PDF-Seite 9 · Schule und Bildung",
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "werteunion",
+      "topicId": "family",
+      "text": "Wir brauchen eine erkennbare Willkommenskultur für Kinder.",
+      "pdfPage": 5,
+      "locator": "PDF-Seite 5 · Familie",
+      "kind": "Originalzitat"
+    },
+    {
+      "sourceId": "fdp",
+      "topicId": "social",
+      "text": "Wir Freie Demokraten stehen für einen wirklich flexiblen Renteneintritt.",
+      "pdfPage": null,
+      "locator": "HTML-Wahlprogramm · Flexible Altersvorsorge und steigende Renten",
+      "kind": "Originalzitat"
+    }
+  ]
+}
