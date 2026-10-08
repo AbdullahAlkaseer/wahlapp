@@ -85,6 +85,7 @@ class ProgramExcerpt {
     required this.locator,
     required this.kind,
     this.pdfPage,
+    this.sourceUrl,
   });
   final String sourceId;
   final String topicId;
@@ -94,6 +95,7 @@ class ProgramExcerpt {
 
   /// One-based physical PDF page, not necessarily the printed page number.
   final int? pdfPage;
+  final String? sourceUrl;
 
   factory ProgramExcerpt.fromJson(Map<String, dynamic> json) => ProgramExcerpt(
     sourceId: json['sourceId'] as String,
@@ -102,11 +104,30 @@ class ProgramExcerpt {
     locator: json['locator'] as String,
     kind: json['kind'] as String,
     pdfPage: json['pdfPage'] as int?,
+    sourceUrl: json['sourceUrl'] as String?,
   );
 
   Uri sourceUri(ComparisonSource source) => Uri.parse(
-    source.url,
+    sourceUrl ?? source.url,
   ).replace(fragment: pdfPage == null ? null : 'page=$pdfPage');
+}
+
+class ComparisonNoPosition {
+  const ComparisonNoPosition({
+    required this.sourceId,
+    required this.topicId,
+    required this.reason,
+  });
+  final String sourceId;
+  final String topicId;
+  final String reason;
+
+  factory ComparisonNoPosition.fromJson(Map<String, dynamic> json) =>
+      ComparisonNoPosition(
+        sourceId: json['sourceId'] as String,
+        topicId: json['topicId'] as String,
+        reason: json['reason'] as String,
+      );
 }
 
 String normalizeComparisonSearch(String value) => value
@@ -125,12 +146,14 @@ class PartyComparisonData {
     required this.sources,
     required this.topics,
     required this.excerpts,
+    required this.noPositions,
     required this.rosterUrl,
   });
   final List<ComparisonParty> parties;
   final List<ComparisonSource> sources;
   final List<ComparisonTopic> topics;
   final List<ProgramExcerpt> excerpts;
+  final List<ComparisonNoPosition> noPositions;
   final String rosterUrl;
 
   static Future<PartyComparisonData> load() async =>
@@ -157,6 +180,9 @@ class PartyComparisonData {
       excerpts: (json['excerpts'] as List)
           .map((e) => ProgramExcerpt.fromJson(e as Map<String, dynamic>))
           .toList(),
+      noPositions: ((json['noPositions'] as List?) ?? const [])
+          .map((e) => ComparisonNoPosition.fromJson(e as Map<String, dynamic>))
+          .toList(),
       rosterUrl: json['rosterUrl'] as String,
     );
     final sourceIds = data.sources.map((s) => s.id).toSet();
@@ -173,6 +199,12 @@ class PartyComparisonData {
               e.text.trim().isEmpty ||
               e.locator.trim().isEmpty ||
               (e.pdfPage != null && e.pdfPage! < 1),
+        ) ||
+        data.noPositions.any(
+          (e) =>
+              !sourceIds.contains(e.sourceId) ||
+              !topicIds.contains(e.topicId) ||
+              e.reason.trim().isEmpty,
         )) {
       throw const FormatException('Ungültiger Vergleichsdatensatz');
     }
@@ -186,6 +218,18 @@ class PartyComparisonData {
       excerpts
           .where((e) => e.sourceId == party.sourceId && e.topicId == topic.id)
           .toList();
+
+  ComparisonNoPosition? noPosition(
+    ComparisonParty party,
+    ComparisonTopic topic,
+  ) {
+    for (final item in noPositions) {
+      if (item.sourceId == party.sourceId && item.topicId == topic.id) {
+        return item;
+      }
+    }
+    return null;
+  }
 
   bool matches(
     ComparisonTopic topic,

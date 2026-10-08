@@ -742,6 +742,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
   ) {
     final quotes = data.quotes(party, topic);
     final source = data.source(party);
+    final noPosition = data.noPosition(party, topic);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -778,14 +779,20 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
           if (quotes.isEmpty) ...[
             const Icon(Icons.article_outlined, color: _muted, size: 26),
             const SizedBox(height: 10),
-            const Text(
-              'Hier fehlen uns noch geprüfte Zitate.',
-              style: TextStyle(color: _ink, fontWeight: FontWeight.w600),
+            Text(
+              noPosition == null
+                  ? 'Hier fehlen uns noch geprüfte Zitate.'
+                  : 'Keine konkrete öffentliche Position gefunden.',
+              style: const TextStyle(
+                color: _ink,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Unsere Erfassung ist für dieses Thema noch unvollständig. Daraus lässt sich keine Aussage über die Position der Partei ableiten. Im verlinkten Programm kannst du selbst nachlesen.',
-              style: TextStyle(color: _muted, height: 1.5),
+            Text(
+              noPosition?.reason ??
+                  'Unsere Erfassung ist für dieses Thema noch unvollständig. Daraus lässt sich keine Aussage über die Position der Partei ableiten. Im verlinkten Programm kannst du selbst nachlesen.',
+              style: const TextStyle(color: _muted, height: 1.5),
             ),
             const SizedBox(height: 14),
             _sourceButton(Uri.parse(source.url), 'Programm öffnen'),
