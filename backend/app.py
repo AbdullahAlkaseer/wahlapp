@@ -7,17 +7,27 @@ import pytesseract
 import io
 import re
 import os
+import requests
 
 import cv2
 import numpy as np
 
 import firebase_admin
+
 from firebase_admin import credentials
 from firebase_admin import auth
 from firebase_admin import firestore
 
+from services.wahlkreis_service import WahlkreisService
+from services.candidate_service import CandidateService
+
+
+# ============================================================
+# FLASK
+# ============================================================
 
 app = Flask(__name__)
+
 CORS(app)
 
 
@@ -31,12 +41,51 @@ pytesseract.pytesseract.tesseract_cmd = (
 
 
 # ============================================================
-# FIREBASE ADMIN
+# BASIS-PFAD
 # ============================================================
 
 BASE_DIR = os.path.dirname(
     os.path.abspath(__file__)
 )
+
+
+# ============================================================
+# WAHLKREIS-DATEN
+# ============================================================
+
+WAHLKREIS_FILE = os.path.join(
+    BASE_DIR,
+    "data",
+    "elections",
+    "btw_2025",
+    "constituencies",
+    "btw25_geometrie_wahlkreise_vg250_shp_geo.shp",
+)
+
+wahlkreis_service = WahlkreisService(
+    WAHLKREIS_FILE
+)
+
+
+# ============================================================
+# KANDIDATEN
+# ============================================================
+
+# Bundestagswahl 2025:
+# Die Kandidaten werden über abgeordnetenwatch geladen.
+#
+# Bei einer zukünftigen Bundestagswahl muss später nur
+# das Wahldatum geändert bzw. aus einer Konfiguration
+# geladen werden.
+
+candidate_service = CandidateService(
+    election_date="2025-02-23"
+)
+
+
+# ============================================================
+# FIREBASE ADMIN
+# ============================================================
 
 SERVICE_ACCOUNT_PATH = os.path.join(
     BASE_DIR,
@@ -91,10 +140,7 @@ face_recognizer = cv2.FaceRecognizerSF.create(
 # VERIFICATION STATUS
 # ============================================================
 
-# Nur für unseren lokalen Prototyp.
-#
-# Hier merkt sich der Backend-Server,
-# welche Schritte ein Benutzer erfolgreich abgeschlossen hat.
+# Für unseren lokalen Prototyp.
 #
 # Beispiel:
 #
@@ -110,7 +156,9 @@ verification_sessions = {}
 
 
 def get_verification_session(uid):
+
     if uid not in verification_sessions:
+
         verification_sessions[uid] = {
             "ocr": False,
             "face": False,
@@ -146,6 +194,7 @@ def get_authenticated_user():
         return None
 
     try:
+
         decoded_token = auth.verify_id_token(
             token
         )
@@ -153,6 +202,7 @@ def get_authenticated_user():
         return decoded_token
 
     except Exception as e:
+
         print(
             "Firebase Token Fehler:",
             e,
@@ -178,9 +228,10 @@ def extract_identity_data(text):
         if line.strip()
     ]
 
-    # =========================
+
+    # ========================================================
     # NAME UND VORNAME
-    # =========================
+    # ========================================================
 
     for index, line in enumerate(lines):
 
@@ -203,9 +254,10 @@ def extract_identity_data(text):
 
             break
 
-    # =========================
+
+    # ========================================================
     # GEBURTSDATUM
-    # =========================
+    # ========================================================
 
     date_pattern = re.compile(
         r"\b(\d{2})[\s.\-/](\d{2})[\s.\-/](\d{4})\b"
@@ -234,6 +286,7 @@ def extract_identity_data(text):
                     <= year_number
                     <= 2100
                 ):
+
                     date_of_birth = (
                         f"{day}.{month}.{year}"
                     )
@@ -243,9 +296,10 @@ def extract_identity_data(text):
             except ValueError:
                 pass
 
-    # =========================
+
+    # ========================================================
     # NATIONALITÄT
-    # =========================
+    # ========================================================
 
     nationality_pattern = re.compile(
         r"\b(SYR|DEU|TUR|IRQ|AFG|UKR)\b",
@@ -265,6 +319,7 @@ def extract_identity_data(text):
             )
 
             break
+
 
     return {
         "surname": surname,
@@ -310,6 +365,7 @@ def decode_image(image_bytes):
     )
 
     if image is None:
+
         raise ValueError(
             "Das Bild konnte nicht gelesen werden."
         )
@@ -331,16 +387,15 @@ def detect_face(image):
         (width, height)
     )
 
-    _, faces = (
-        face_detector.detect(
-            image
-        )
+    _, faces = face_detector.detect(
+        image
     )
 
     if (
         faces is None
         or len(faces) == 0
     ):
+
         return None
 
     best_face = max(
@@ -490,8 +545,262 @@ def start():
     return jsonify({
         "status": "ok",
         "message":
-            "OCR-, Face-, Liveness- und Firebase-Backend läuft."
+            "OCR-, Face-, Liveness-, Wahlkreis-, Kandidaten- und Firebase-Backend läuft."
     })
+
+
+# ============================================================
+# WAHLKREIS ÜBER ADRESSE FINDEN
+# ============================================================
+
+@app.route(
+    "/geocode",
+    methods=["POST"],
+)
+def geocode():
+
+    try:
+
+        data = request.get_json()
+
+        if not data:
+
+            return jsonify({
+                "success": False,
+                "message":
+                    "Keine Adressdaten wurden übertragen.",
+            }), 400
+
+
+        strasse = (
+            data.get("strasse", "")
+            .strip()
+        )
+
+        hausnummer = (
+            data.get("hausnummer", "")
+            .strip()
+        )
+
+        plz = (
+            data.get("plz", "")
+            .strip()
+        )
+
+        ort = (
+            data.get("ort", "")
+            .strip()
+        )
+
+
+        if (
+            not strasse
+            or not hausnummer
+            or not plz
+            or not ort
+        ):
+
+            return jsonify({
+                "success": False,
+                "message":
+                    "Bitte geben Sie Straße, Hausnummer, Postleitzahl und Ort an.",
+            }), 400
+
+
+        # ====================================================
+        # ADRESSE MIT NOMINATIM SUCHEN
+        # ====================================================
+
+        params = {
+            "street":
+                f"{hausnummer} {strasse}",
+
+            "postalcode":
+                plz,
+
+            "city":
+                ort,
+
+            "country":
+                "Germany",
+
+            "format":
+                "jsonv2",
+
+            "limit":
+                1,
+
+            "addressdetails":
+                1,
+        }
+
+
+        headers = {
+            "User-Agent":
+                "WahlApp-University-Project/1.0",
+
+            "Accept-Language":
+                "de",
+        }
+
+
+        response = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params=params,
+            headers=headers,
+            timeout=10,
+        )
+
+        response.raise_for_status()
+
+        results = response.json()
+
+
+        if len(results) == 0:
+
+            return jsonify({
+                "success": False,
+                "message":
+                    "Die Adresse wurde nicht gefunden.",
+            }), 404
+
+
+        result = results[0]
+
+
+        latitude = float(
+            result["lat"]
+        )
+
+        longitude = float(
+            result["lon"]
+        )
+
+
+        # ====================================================
+        # OFFIZIELLEN WAHLKREIS BESTIMMEN
+        # ====================================================
+
+        wahlkreis = (
+            wahlkreis_service.find_wahlkreis(
+                latitude,
+                longitude,
+            )
+        )
+
+
+        if wahlkreis is None:
+
+            return jsonify({
+                "success": False,
+                "message":
+                    "Für diese Adresse konnte kein Bundestagswahlkreis gefunden werden.",
+            }), 404
+
+
+        return jsonify({
+            "success": True,
+
+            "latitude":
+                latitude,
+
+            "longitude":
+                longitude,
+
+            "displayName":
+                result["display_name"],
+
+            "wahlkreis":
+                wahlkreis,
+        })
+
+
+    except requests.RequestException as e:
+
+        print(
+            "Geocoding Fehler:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "message":
+                "Der Adressdienst ist momentan nicht erreichbar.",
+        }), 502
+
+
+    except Exception as e:
+
+        print(
+            "Wahlkreis Fehler:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "message":
+                "Bei der Wahlkreisermittlung ist ein Fehler aufgetreten.",
+        }), 500
+
+
+# ============================================================
+# DIREKTKANDIDATEN
+# ============================================================
+
+@app.route(
+    "/candidates/<int:wahlkreis_nummer>",
+    methods=["GET"],
+)
+def get_candidates(
+    wahlkreis_nummer,
+):
+
+    try:
+
+        candidates = (
+            candidate_service.get_candidates(
+                wahlkreis_nummer
+            )
+        )
+
+
+        return jsonify({
+            "success": True,
+
+            "wahlkreis":
+                wahlkreis_nummer,
+
+            "candidates":
+                candidates,
+        })
+
+
+    except requests.RequestException as e:
+
+        print(
+            "Abgeordnetenwatch API Fehler:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "message":
+                "Die Kandidatendaten konnten momentan nicht von der externen Datenquelle geladen werden.",
+        }), 502
+
+
+    except Exception as e:
+
+        print(
+            "Fehler beim Laden der Kandidaten:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "message":
+                "Die Kandidaten konnten nicht geladen werden.",
+        }), 500
 
 
 # ============================================================
@@ -508,13 +817,16 @@ def ocr():
     user = get_authenticated_user()
 
     if user is None:
+
         return jsonify({
             "success": False,
             "message":
                 "Benutzer ist nicht authentifiziert."
         }), 401
 
+
     uid = user["uid"]
+
 
     if "image" not in request.files:
 
@@ -524,9 +836,11 @@ def ocr():
                 "Kein Bild wurde übertragen."
         }), 400
 
+
     image_file = request.files[
         "image"
     ]
+
 
     if image_file.filename == "":
 
@@ -536,17 +850,20 @@ def ocr():
                 "Keine Datei ausgewählt."
         }), 400
 
+
     try:
 
         image_bytes = (
             image_file.read()
         )
 
+
         image = Image.open(
             io.BytesIO(
                 image_bytes
             )
         )
+
 
         text = (
             pytesseract
@@ -556,11 +873,13 @@ def ocr():
             )
         )
 
+
         identity_data = (
             extract_identity_data(
                 text
             )
         )
+
 
         verification_passed = (
             check_required_identity_data(
@@ -568,22 +887,24 @@ def ocr():
             )
         )
 
-        # OCR-Status serverseitig merken.
+
         session = (
             get_verification_session(
                 uid
             )
         )
 
+
         session["ocr"] = (
             verification_passed
         )
 
-        # Wenn OCR erneut fehlschlägt,
-        # spätere Schritte zurücksetzen.
+
         if not verification_passed:
+
             session["face"] = False
             session["liveness"] = False
+
 
         return jsonify({
             "success": True,
@@ -597,6 +918,7 @@ def ocr():
             "rawText":
                 text,
         })
+
 
     except Exception as e:
 
@@ -619,6 +941,7 @@ def face_verify():
 
     user = get_authenticated_user()
 
+
     if user is None:
 
         return jsonify({
@@ -628,7 +951,9 @@ def face_verify():
                 "Benutzer ist nicht authentifiziert."
         }), 401
 
+
     uid = user["uid"]
+
 
     session = (
         get_verification_session(
@@ -636,8 +961,10 @@ def face_verify():
         )
     )
 
+
     # Face Verification darf erst
     # nach erfolgreicher OCR erfolgen.
+
     if session["ocr"] is not True:
 
         return jsonify({
@@ -646,6 +973,7 @@ def face_verify():
             "message":
                 "Die OCR-Prüfung wurde noch nicht erfolgreich abgeschlossen."
         }), 403
+
 
     if (
         "documentImage"
@@ -659,6 +987,7 @@ def face_verify():
                 "Kein Ausweisbild übertragen."
         }), 400
 
+
     if (
         "selfieImage"
         not in request.files
@@ -671,6 +1000,7 @@ def face_verify():
                 "Kein Selfie übertragen."
         }), 400
 
+
     try:
 
         document_bytes = (
@@ -679,11 +1009,13 @@ def face_verify():
             ].read()
         )
 
+
         selfie_bytes = (
             request.files[
                 "selfieImage"
             ].read()
         )
+
 
         document_image = (
             decode_image(
@@ -691,17 +1023,20 @@ def face_verify():
             )
         )
 
+
         selfie_image = (
             decode_image(
                 selfie_bytes
             )
         )
 
+
         document_feature = (
             get_face_feature(
                 document_image
             )
         )
+
 
         if document_feature is None:
 
@@ -715,11 +1050,13 @@ def face_verify():
                     "Auf dem Ausweisdokument wurde kein Gesicht erkannt."
             }), 400
 
+
         selfie_feature = (
             get_face_feature(
                 selfie_image
             )
         )
+
 
         if selfie_feature is None:
 
@@ -733,6 +1070,7 @@ def face_verify():
                     "Auf dem Selfie wurde kein Gesicht erkannt."
             }), 400
 
+
         similarity = (
             face_recognizer.match(
                 document_feature,
@@ -741,20 +1079,24 @@ def face_verify():
             )
         )
 
+
         threshold = 0.363
+
 
         face_match = (
             similarity
             >= threshold
         )
 
-        # Face-Status serverseitig merken.
+
         session["face"] = (
             bool(face_match)
         )
 
+
         if not face_match:
             session["liveness"] = False
+
 
         return jsonify({
             "success": True,
@@ -774,10 +1116,12 @@ def face_verify():
                 threshold,
         })
 
+
     except Exception as e:
 
         session["face"] = False
         session["liveness"] = False
+
 
         return jsonify({
             "success": False,
@@ -799,6 +1143,7 @@ def liveness_verify():
 
     user = get_authenticated_user()
 
+
     if user is None:
 
         return jsonify({
@@ -808,7 +1153,9 @@ def liveness_verify():
                 "Benutzer ist nicht authentifiziert."
         }), 401
 
+
     uid = user["uid"]
+
 
     session = (
         get_verification_session(
@@ -816,8 +1163,7 @@ def liveness_verify():
         )
     )
 
-    # Liveness darf erst nach
-    # OCR + Face Match erfolgen.
+
     if (
         session["ocr"] is not True
         or session["face"] is not True
@@ -830,11 +1176,13 @@ def liveness_verify():
                 "OCR und Gesichtsvergleich müssen zuerst erfolgreich abgeschlossen werden."
         }), 403
 
+
     required_images = [
         "frontImage",
         "leftImage",
         "rightImage",
     ]
+
 
     for image_name in required_images:
 
@@ -845,11 +1193,14 @@ def liveness_verify():
 
             return jsonify({
                 "success": False,
+
                 "livenessPassed":
                     False,
+
                 "message":
                     f"{image_name} fehlt."
             }), 400
+
 
     try:
 
@@ -859,11 +1210,13 @@ def liveness_verify():
             ].read()
         )
 
+
         left_bytes = (
             request.files[
                 "leftImage"
             ].read()
         )
+
 
         right_bytes = (
             request.files[
@@ -871,11 +1224,13 @@ def liveness_verify():
             ].read()
         )
 
+
         front_image = (
             decode_image(
                 front_bytes
             )
         )
+
 
         left_image = (
             decode_image(
@@ -883,11 +1238,13 @@ def liveness_verify():
             )
         )
 
+
         right_image = (
             decode_image(
                 right_bytes
             )
         )
+
 
         front_direction = (
             calculate_head_direction(
@@ -895,17 +1252,20 @@ def liveness_verify():
             )
         )
 
+
         left_direction = (
             calculate_head_direction(
                 left_image
             )
         )
 
+
         right_direction = (
             calculate_head_direction(
                 right_image
             )
         )
+
 
         if (
             front_direction is None
@@ -915,30 +1275,38 @@ def liveness_verify():
 
             session["liveness"] = False
 
+
             return jsonify({
                 "success": False,
+
                 "livenessPassed":
                     False,
+
                 "message":
                     "In mindestens einer Aufnahme wurde kein Gesicht erkannt."
             }), 400
+
 
         left_difference = (
             left_direction
             - front_direction
         )
 
+
         right_difference = (
             right_direction
             - front_direction
         )
 
+
         movement_threshold = 0.03
+
 
         opposite_directions = (
             left_difference
             * right_difference
         ) < 0
+
 
         enough_left_movement = (
             abs(
@@ -947,6 +1315,7 @@ def liveness_verify():
             >= movement_threshold
         )
 
+
         enough_right_movement = (
             abs(
                 right_difference
@@ -954,19 +1323,24 @@ def liveness_verify():
             >= movement_threshold
         )
 
+
         liveness_passed = (
             opposite_directions
             and enough_left_movement
             and enough_right_movement
         )
 
+
         session["liveness"] = (
-            bool(liveness_passed)
+            bool(
+                liveness_passed
+            )
         )
 
-        # ==============================================
+
+        # ====================================================
         # ALLE PRÜFUNGEN ERFOLGREICH
-        # ==============================================
+        # ====================================================
 
         verification_completed = (
             session["ocr"] is True
@@ -974,23 +1348,31 @@ def liveness_verify():
             and session["liveness"] is True
         )
 
+
         if verification_completed:
 
             user_ref = (
-                db.collection("users")
-                .document(uid)
+                db.collection(
+                    "users"
+                )
+                .document(
+                    uid
+                )
             )
 
-            # Firebase Admin schreibt
-            # isVerified serverseitig.
+
             user_ref.update({
-                "isVerified": True,
+                "isVerified":
+                    True,
+
                 "verifiedAt":
                     firestore.SERVER_TIMESTAMP,
             })
 
+
         return jsonify({
-            "success": True,
+            "success":
+                True,
 
             "livenessPassed":
                 bool(
@@ -1001,6 +1383,7 @@ def liveness_verify():
                 verification_completed,
 
             "values": {
+
                 "front":
                     round(
                         front_direction,
@@ -1021,6 +1404,7 @@ def liveness_verify():
             },
 
             "movement": {
+
                 "left":
                     round(
                         left_difference,
@@ -1038,14 +1422,18 @@ def liveness_verify():
                 movement_threshold,
         })
 
+
     except Exception as e:
 
         session["liveness"] = False
 
+
         return jsonify({
             "success": False,
+
             "livenessPassed":
                 False,
+
             "message":
                 str(e),
         }), 500
@@ -1063,6 +1451,7 @@ def verification_status():
 
     user = get_authenticated_user()
 
+
     if user is None:
 
         return jsonify({
@@ -1071,7 +1460,9 @@ def verification_status():
                 "Benutzer ist nicht authentifiziert."
         }), 401
 
+
     uid = user["uid"]
+
 
     session = (
         get_verification_session(
@@ -1079,8 +1470,10 @@ def verification_status():
         )
     )
 
+
     return jsonify({
-        "success": True,
+        "success":
+            True,
 
         "ocr":
             session["ocr"],
