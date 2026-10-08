@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'login_screen.dart';
+import 'profile_screen.dart';
 import 'parties_screen.dart';
 import 'party_comparison_screen.dart';
 import 'results_screen.dart';
@@ -21,7 +22,9 @@ class HomeScreen extends StatelessWidget {
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (context) => const LoginScreen()),
+      MaterialPageRoute(
+        builder: (context) => const LoginScreen(),
+      ),
       (route) => false,
     );
   }
@@ -48,17 +51,26 @@ class HomeScreen extends StatelessWidget {
     return Card(
       elevation: 4,
       margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+      ),
       child: ListTile(
         contentPadding: const EdgeInsets.all(18),
         leading: CircleAvatar(
           radius: 28,
           backgroundColor: const Color(0xFF0D47A1),
-          child: Icon(icon, color: Colors.white, size: 28),
+          child: Icon(
+            icon,
+            color: Colors.white,
+            size: 28,
+          ),
         ),
         title: Text(
           title,
-          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.arrow_forward_ios),
@@ -74,11 +86,28 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
 
+      // =========================
+      // OBERE LEISTE
+      // =========================
       appBar: AppBar(
         backgroundColor: const Color(0xFF0D47A1),
         foregroundColor: Colors.white,
         title: const Text('Wahl-App'),
+
+        // Profil + Abmelden
         actions: [
+          IconButton(
+            icon: const Icon(Icons.account_circle),
+            tooltip: 'Mein Profil',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProfileScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Abmelden',
@@ -91,6 +120,7 @@ class HomeScreen extends StatelessWidget {
         future: isAdmin(),
         builder: (context, snapshot) {
           final admin = snapshot.data == true;
+
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 900),
@@ -163,12 +193,14 @@ class HomeScreen extends StatelessWidget {
                     menuCard(
                       icon: Icons.groups,
                       title: 'Parteien',
-                      subtitle: 'Informationen und Wahlprogramme ansehen',
+                      subtitle:
+                          'Informationen und Wahlprogramme ansehen',
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const PartiesScreen(),
+                            builder: (context) =>
+                                const PartiesScreen(),
                           ),
                         );
                       },
@@ -180,7 +212,8 @@ class HomeScreen extends StatelessWidget {
                     menuCard(
                       icon: Icons.compare_arrows,
                       title: 'Parteienvergleich',
-                      subtitle: 'Positionen der Parteien vergleichen',
+                      subtitle:
+                          'Positionen der Parteien vergleichen',
                       onTap: () {
                         Navigator.push(
                           context,
@@ -204,19 +237,21 @@ class HomeScreen extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const VotingInfoScreen(),
+                            builder: (context) =>
+                                const VotingInfoScreen(),
                           ),
                         );
                       },
                     ),
 
                     // =========================
-                    // IDENTITÄTSPRÜFUNG / OCR
+                    // IDENTITÄTSPRÜFUNG
                     // =========================
                     menuCard(
                       icon: Icons.badge,
                       title: 'Identität prüfen',
-                      subtitle: 'Personalausweis per OCR überprüfen',
+                      subtitle:
+                          'Personalausweis per OCR überprüfen',
                       onTap: () {
                         Navigator.push(
                           context,
@@ -234,12 +269,14 @@ class HomeScreen extends StatelessWidget {
                     menuCard(
                       icon: Icons.bar_chart,
                       title: 'Wahlergebnisse',
-                      subtitle: 'Aktuelle Stimmenübersicht anzeigen',
+                      subtitle:
+                          'Aktuelle Stimmenübersicht anzeigen',
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const ResultsScreen(),
+                            builder: (context) =>
+                                const ResultsScreen(),
                           ),
                         );
                       },
@@ -251,12 +288,14 @@ class HomeScreen extends StatelessWidget {
                     menuCard(
                       icon: Icons.analytics,
                       title: 'Statistiken',
-                      subtitle: 'Prozentwerte und Auswertung ansehen',
+                      subtitle:
+                          'Prozentwerte und Auswertung ansehen',
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const StatisticsScreen(),
+                            builder: (context) =>
+                                const StatisticsScreen(),
                           ),
                         );
                       },
@@ -269,21 +308,23 @@ class HomeScreen extends StatelessWidget {
                       menuCard(
                         icon: Icons.admin_panel_settings,
                         title: 'Admin-Bereich',
-                        subtitle: 'Benutzer und System verwalten',
+                        subtitle:
+                            'Benutzer und System verwalten',
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const AdminScreen(),
+                              builder: (context) =>
+                                  const AdminScreen(),
                             ),
                           );
                         },
                       ),
                   ],
-                ), // Column
-              ), // SingleChildScrollView
-            ), // ConstrainedBox
-          ); // Center
+                ),
+              ),
+            ),
+          );
         },
       ),
     );

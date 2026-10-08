@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'party_detail_screen.dart';
 
 class PartiesScreen extends StatefulWidget {
@@ -37,14 +38,19 @@ class _PartiesScreenState extends State<PartiesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
+
       appBar: AppBar(
         backgroundColor: const Color(0xFF0D47A1),
         foregroundColor: Colors.white,
         title: const Text('Parteien'),
       ),
+
       body: Column(
         children: [
-          // Suchfeld
+          // =========================
+          // SUCHFELD
+          // =========================
+
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 900),
@@ -71,15 +77,21 @@ class _PartiesScreenState extends State<PartiesScreen> {
             ),
           ),
 
-          // Parteienliste
+          // =========================
+          // PARTEIENLISTE
+          // =========================
+
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream:
-                  FirebaseFirestore.instance.collection('parties').snapshots(),
+              stream: FirebaseFirestore.instance
+                  .collection('parties')
+                  .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return const Center(
-                    child: Text('Fehler beim Laden der Parteien'),
+                    child: Text(
+                      'Fehler beim Laden der Parteien',
+                    ),
                   );
                 }
 
@@ -90,13 +102,18 @@ class _PartiesScreenState extends State<PartiesScreen> {
                 }
 
                 final parties = snapshot.data!.docs.where((doc) {
-                  final party = doc.data() as Map<String, dynamic>;
+                  final party =
+                      doc.data() as Map<String, dynamic>;
 
                   final name =
-                      (party['name'] ?? '').toString().toLowerCase();
+                      (party['name'] ?? '')
+                          .toString()
+                          .toLowerCase();
 
                   final description =
-                      (party['description'] ?? '').toString().toLowerCase();
+                      (party['description'] ?? '')
+                          .toString()
+                          .toLowerCase();
 
                   return name.contains(searchQuery) ||
                       description.contains(searchQuery);
@@ -106,62 +123,91 @@ class _PartiesScreenState extends State<PartiesScreen> {
                   return const Center(
                     child: Text(
                       'Keine Partei gefunden.',
-                      style: TextStyle(fontSize: 16),
+                      style: TextStyle(
+                        fontSize: 16,
+                      ),
                     ),
                   );
                 }
 
                 return Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 900),
+                    constraints:
+                        const BoxConstraints(maxWidth: 900),
                     child: ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      padding: const EdgeInsets.fromLTRB(
+                        16,
+                        0,
+                        16,
+                        16,
+                      ),
                       itemCount: parties.length,
                       itemBuilder: (context, index) {
                         final party =
-                            parties[index].data() as Map<String, dynamic>;
+                            parties[index].data()
+                                as Map<String, dynamic>;
 
-                        final name = party['name'] ?? '';
-                        final description = party['description'] ?? '';
+                        final name =
+                            party['name'] ?? '';
+
+                        final description =
+                            party['description'] ?? '';
 
                         return Card(
                           elevation: 4,
-                          margin: const EdgeInsets.only(bottom: 16),
+                          margin: const EdgeInsets.only(
+                            bottom: 16,
+                          ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius:
+                                BorderRadius.circular(18),
                           ),
                           child: ListTile(
-                            contentPadding: const EdgeInsets.all(18),
+                            contentPadding:
+                                const EdgeInsets.all(18),
+
                             leading: CircleAvatar(
                               radius: 28,
-                              backgroundColor: const Color(0xFF0D47A1),
+                              backgroundColor:
+                                  const Color(0xFF0D47A1),
                               child: Icon(
                                 getPartyIcon(name),
                                 color: Colors.white,
                               ),
                             ),
+
                             title: Text(
                               name,
                               style: const TextStyle(
                                 fontSize: 20,
-                                fontWeight: FontWeight.bold,
+                                fontWeight:
+                                    FontWeight.bold,
                               ),
                             ),
+
                             subtitle: Text(
                               description,
                               maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              overflow:
+                                  TextOverflow.ellipsis,
                             ),
-                            trailing:
-                                const Icon(Icons.arrow_forward_ios),
+
+                            trailing: const Icon(
+                              Icons.arrow_forward_ios,
+                            ),
+
                             onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => PartyDetailScreen(
+                                  builder: (context) =>
+                                      PartyDetailScreen(
                                     partyName: name,
-                                    description: description,
-                                    program: party['program'] ?? '',
+                                    description:
+                                        description,
+                                    program:
+                                        party['program'] ??
+                                            '',
                                   ),
                                 ),
                               );
