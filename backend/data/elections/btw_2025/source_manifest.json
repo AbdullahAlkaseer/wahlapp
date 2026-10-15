@@ -1,0 +1,22 @@
+{
+  "electionId": "btw_2025",
+  "downloadedAt": "2026-10-14T18:23:22.074380+00:00",
+  "sources": {
+    "parties": {
+      "provider": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/925d6e98-3616-465a-835a-cec1ea73abc2/btw25_parteien.csv",
+      "filename": "btw25_parteien.csv",
+      "sha256": "0d74b77ea4ad834524b4d7aaa7ab4e0460c435e7902cb254cae3f954e71cd546",
+      "size": 8174,
+      "changed": false
+    },
+    "party_order_states": {
+      "provider": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/d955f7d6-f3e3-4a64-a506-40053c425fce/btw25_parteireihenfolge_laender.csv",
+      "filename": "btw25_parteireihenfolge_laender.csv",
+      "sha256": "83a411cf2248aa409c8784419117105acf2848de1a393d0190bb96cab1759ac1",
+      "size": 3491,
+      "changed": false
+    }
+  }
+}

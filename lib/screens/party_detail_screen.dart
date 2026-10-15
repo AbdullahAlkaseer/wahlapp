@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'vote_screen.dart';
 
 class PartyDetailScreen extends StatelessWidget {
   final String partyName;
@@ -40,35 +39,68 @@ class PartyDetailScreen extends StatelessWidget {
     required IconData icon,
   }) {
     return Card(
-      elevation: 4,
-      margin: const EdgeInsets.only(bottom: 18),
+      elevation: 3,
+      margin: const EdgeInsets.only(
+        bottom: 18,
+      ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(
+          18,
+        ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(
+          20,
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, color: const Color(0xFF0D47A1)),
-                const SizedBox(width: 10),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: const BoxDecoration(
+                    color: Color(
+                      0xFFEAF2FF,
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    color: const Color(
+                      0xFF0D47A1,
+                    ),
+                    size: 23,
+                  ),
+                ),
+                const SizedBox(
+                  width: 12,
+                ),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(
+              height: 14,
+            ),
             Text(
               text,
               style: const TextStyle(
-                fontSize: 17,
-                height: 1.4,
+                fontSize: 16,
+                height: 1.5,
+                color: Color(
+                  0xFF333333,
+                ),
               ),
             ),
           ],
@@ -78,92 +110,163 @@ class PartyDetailScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
+      backgroundColor: const Color(
+        0xFFF4F6FA,
+      ),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0D47A1),
+        backgroundColor: const Color(
+          0xFF0D47A1,
+        ),
         foregroundColor: Colors.white,
-        title: Text(partyName),
+        title: Text(
+          partyName,
+        ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0D47A1),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Column(
-                children: [
-                  CircleAvatar(
-                    radius: 45,
-                    backgroundColor: Colors.white,
-                    child: Icon(
-                      getPartyIcon(partyName),
-                      color: const Color(0xFF0D47A1),
-                      size: 45,
+        padding: const EdgeInsets.all(
+          20,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: 850,
+            ),
+            child: Column(
+              crossAxisAlignment:
+                  CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(
+                    28,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(
+                      0xFF0D47A1,
+                    ),
+                    borderRadius:
+                        BorderRadius.circular(
+                      24,
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  Text(
-                    partyName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            infoCard(
-              title: 'Beschreibung',
-              text: description,
-              icon: Icons.info,
-            ),
-
-            infoCard(
-              title: 'Wahlprogramm',
-              text: program,
-              icon: Icons.article,
-            ),
-
-            const SizedBox(height: 10),
-
-            SizedBox(
-              width: double.infinity,
-              height: 55,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0D47A1),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                  child: Column(
+                    children: [
+                      CircleAvatar(
+                        radius: 44,
+                        backgroundColor:
+                            Colors.white,
+                        child: Icon(
+                          getPartyIcon(
+                            partyName,
+                          ),
+                          color: const Color(
+                            0xFF0D47A1,
+                          ),
+                          size: 42,
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 18,
+                      ),
+                      Text(
+                        partyName,
+                        textAlign:
+                            TextAlign.center,
+                        style: const TextStyle(
+                          color:
+                              Colors.white,
+                          fontSize: 30,
+                          fontWeight:
+                              FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 8,
+                      ),
+                      const Text(
+                        'Parteiinformationen',
+                        style: TextStyle(
+                          color:
+                              Colors.white70,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                icon: const Icon(Icons.how_to_vote),
-                label: const Text(
-                  'Jetzt abstimmen',
-                  style: TextStyle(fontSize: 18),
+
+                const SizedBox(
+                  height: 24,
                 ),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => VoteScreen(partyName: partyName),
+
+                infoCard(
+                  title:
+                      'Beschreibung',
+                  text:
+                      description,
+                  icon:
+                      Icons.info_outline,
+                ),
+
+                infoCard(
+                  title:
+                      'Wahlprogramm',
+                  text:
+                      program,
+                  icon:
+                      Icons.article_outlined,
+                ),
+
+                Container(
+                  padding: const EdgeInsets.all(
+                    16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(
+                      0xFFEAF2FF,
                     ),
-                  );
-                },
-              ),
+                    borderRadius:
+                        BorderRadius.circular(
+                      16,
+                    ),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        color: Color(
+                          0xFF0D47A1,
+                        ),
+                      ),
+                      SizedBox(
+                        width: 12,
+                      ),
+                      Expanded(
+                        child: Text(
+                          'Diese Seite dient ausschließlich '
+                          'der Information. Ihre Erst- und '
+                          'Zweitstimme wählen Sie im Bereich '
+                          '„Bundestagswahl 2025“.',
+                          style: TextStyle(
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(
+                  height: 20,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

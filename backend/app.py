@@ -20,6 +20,14 @@ from firebase_admin import firestore
 
 from services.wahlkreis_service import WahlkreisService
 from services.candidate_service import CandidateService
+from services.party_list_service import PartyListService
+from services.results_service import ResultsService
+from services.vote_validation_service import VoteValidationService
+from services.vote_submission_service import (
+    VoteSubmissionService,
+    AlreadyVotedError,
+    UserNotAllowedError,
+)
 
 
 # ============================================================
@@ -84,6 +92,34 @@ candidate_service = CandidateService(
 
 
 # ============================================================
+# LANDESLISTEN / ZWEITSTIMME
+# ============================================================
+
+ELECTIONS_DIR = os.path.join(
+    BASE_DIR,
+    "data",
+    "elections",
+)
+
+party_list_service = PartyListService(
+    ELECTIONS_DIR
+)
+
+
+# ============================================================
+# STIMMZETTEL-VALIDIERUNG
+# ============================================================
+
+vote_validation_service = VoteValidationService(
+    wahlkreis_service=wahlkreis_service,
+    candidate_service=candidate_service,
+    party_list_service=party_list_service,
+    supported_election_id="btw_2025",
+)
+
+
+
+# ============================================================
 # FIREBASE ADMIN
 # ============================================================
 
@@ -101,6 +137,25 @@ firebase_admin.initialize_app(
 )
 
 db = firestore.client()
+
+
+# ============================================================
+# STIMMEN SPEICHERN
+# ============================================================
+
+vote_submission_service = VoteSubmissionService(
+    db=db,
+    vote_validation_service=vote_validation_service,
+)
+
+
+# ============================================================
+# WAHLERGEBNISSE
+# ============================================================
+
+results_service = ResultsService(
+    db=db
+)
 
 
 # ============================================================
@@ -800,6 +855,430 @@ def get_candidates(
             "success": False,
             "message":
                 "Die Kandidaten konnten nicht geladen werden.",
+        }), 500
+
+
+# ============================================================
+# LANDESLISTEN FÜR DIE ZWEITSTIMME
+# ============================================================
+
+@app.route(
+    "/elections/<election_id>/party-lists",
+    methods=["GET"],
+)
+def get_party_lists(
+    election_id,
+):
+
+    try:
+
+        bundesland = request.args.get(
+            "bundesland",
+            "",
+        ).strip()
+
+        if not bundesland:
+
+            return jsonify({
+                "success": False,
+                "message":
+                    "Das Bundesland fehlt.",
+            }), 400
+
+        result = (
+            party_list_service
+            .get_party_lists(
+                election_id,
+                bundesland,
+            )
+        )
+
+        return jsonify({
+            "success": True,
+            **result,
+        })
+
+    except FileNotFoundError as e:
+
+        print(
+            "Wahldaten nicht gefunden:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "message":
+                "Die Wahldaten wurden nicht gefunden.",
+        }), 404
+
+    except ValueError as e:
+
+        print(
+            "Ungültige Wahldaten:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "message": str(e),
+        }), 400
+
+    except Exception as e:
+
+        print(
+            "Landeslisten Fehler:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "message":
+                "Die Landeslisten konnten "
+                "nicht geladen werden.",
+        }), 500
+
+
+
+# ============================================================
+# STIMMZETTEL PRÜFEN
+# ============================================================
+
+@app.route(
+    "/elections/<election_id>/validate-vote",
+    methods=["POST"],
+)
+def validate_vote(
+    election_id,
+):
+
+    try:
+
+        data = (
+            request.get_json(
+                silent=True
+            )
+            or {}
+        )
+
+        result = (
+            vote_validation_service
+            .validate_vote(
+                election_id=election_id,
+                wahlkreis_nummer=data.get(
+                    "wahlkreis"
+                ),
+                bundesland=data.get(
+                    "bundesland"
+                ),
+                first_vote_candidacy_id=data.get(
+                    "firstVoteCandidacyId"
+                ),
+                second_vote_party_id=data.get(
+                    "secondVotePartyId"
+                ),
+            )
+        )
+
+        return jsonify({
+            "success": True,
+            **result,
+        })
+
+    except FileNotFoundError as e:
+
+        print(
+            "Wahldaten nicht gefunden:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "valid": False,
+            "message":
+                "Die Wahldaten wurden nicht gefunden.",
+        }), 404
+
+    except requests.RequestException as e:
+
+        print(
+            "Kandidatenquelle Fehler:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "valid": False,
+            "message":
+                "Die Kandidatendaten konnten momentan nicht geladen werden.",
+        }), 502
+
+    except (ValueError, TypeError) as e:
+
+        return jsonify({
+            "success": False,
+            "valid": False,
+            "message": str(e),
+        }), 400
+
+    except Exception as e:
+
+        print(
+            "Stimmzettel-Validierung Fehler:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "valid": False,
+            "message":
+                "Der Stimmzettel konnte nicht geprüft werden.",
+        }), 500
+
+
+# ============================================================
+# STIMME SPEICHERN
+# ============================================================
+
+@app.route(
+    "/elections/<election_id>/vote",
+    methods=["POST"],
+)
+def submit_vote(
+    election_id,
+):
+
+    user = get_authenticated_user()
+
+    if user is None:
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message":
+                "Sie sind nicht authentifiziert.",
+        }), 401
+
+    try:
+
+        data = (
+            request.get_json(
+                silent=True
+            )
+            or {}
+        )
+
+        result = (
+            vote_submission_service
+            .submit_vote(
+                uid=user["uid"],
+                election_id=election_id,
+                wahlkreis_nummer=data.get(
+                    "wahlkreis"
+                ),
+                bundesland=data.get(
+                    "bundesland"
+                ),
+                first_vote_candidacy_id=data.get(
+                    "firstVoteCandidacyId"
+                ),
+                second_vote_party_id=data.get(
+                    "secondVotePartyId"
+                ),
+            )
+        )
+
+        return jsonify({
+            "success": True,
+            **result,
+        })
+
+    except AlreadyVotedError as e:
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message": str(e),
+        }), 409
+
+    except UserNotAllowedError as e:
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message": str(e),
+        }), 403
+
+    except FileNotFoundError as e:
+
+        print(
+            "Wahldaten nicht gefunden:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message":
+                "Die Wahldaten wurden nicht gefunden.",
+        }), 404
+
+    except requests.RequestException as e:
+
+        print(
+            "Kandidatenquelle Fehler:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message":
+                "Die Kandidatendaten konnten momentan nicht geladen werden.",
+        }), 502
+
+    except (ValueError, TypeError) as e:
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message": str(e),
+        }), 400
+
+    except Exception as e:
+
+        print(
+            "Fehler beim Speichern der Stimme:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message":
+                "Die Stimme konnte nicht gespeichert werden.",
+        }), 500
+
+
+# ============================================================
+# WAHLERGEBNISSE / STATISTIKEN
+# ============================================================
+
+@app.route(
+    "/elections/<election_id>/results",
+    methods=["GET"],
+)
+def election_results(
+    election_id,
+):
+
+    try:
+
+        result = (
+            results_service
+            .get_results(
+                election_id
+            )
+        )
+
+        return jsonify({
+            "success": True,
+            **result,
+        })
+
+    except Exception as e:
+
+        print(
+            "Ergebnis-Auswertung Fehler:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "message":
+                "Die Wahlergebnisse konnten nicht geladen werden.",
+        }), 500
+
+
+# ============================================================
+# WAHLSTATUS DES ANGEMELDETEN BENUTZERS
+# ============================================================
+
+@app.route(
+    "/elections/<election_id>/voting-status",
+    methods=["GET"],
+)
+def voting_status(
+    election_id,
+):
+
+    user = get_authenticated_user()
+
+    if user is None:
+        return jsonify({
+            "success": False,
+            "message":
+                "Sie sind nicht authentifiziert.",
+        }), 401
+
+    try:
+        uid = user["uid"]
+
+        user_snapshot = (
+            db
+            .collection("users")
+            .document(uid)
+            .get()
+        )
+
+        if not user_snapshot.exists:
+            return jsonify({
+                "success": False,
+                "message":
+                    "Das Benutzerkonto wurde nicht gefunden.",
+            }), 404
+
+        user_data = (
+            user_snapshot.to_dict()
+            or {}
+        )
+
+        voter_snapshot = (
+            db
+            .collection("elections")
+            .document(election_id)
+            .collection("voters")
+            .document(uid)
+            .get()
+        )
+
+        voter_data = (
+            voter_snapshot.to_dict()
+            if voter_snapshot.exists
+            else {}
+        ) or {}
+
+        return jsonify({
+            "success": True,
+            "electionId": election_id,
+            "blocked":
+                user_data.get("blocked") is True,
+            "isVerified":
+                user_data.get("isVerified") is True,
+            "hasVoted":
+                voter_data.get("hasVoted") is True,
+        })
+
+    except Exception as e:
+
+        print(
+            "Wahlstatus Fehler:",
+            e,
+        )
+
+        return jsonify({
+            "success": False,
+            "message":
+                "Der Wahlstatus konnte nicht geladen werden.",
         }), 500
 
 

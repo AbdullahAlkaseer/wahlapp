@@ -11,6 +11,10 @@ import 'statistics_screen.dart';
 import 'admin_screen.dart';
 import 'identity_verification_screen.dart';
 import 'voting_info_screen.dart';
+import 'vote_screen.dart';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -78,6 +82,141 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+
+
+Future<void> startBundestagswahl(
+  BuildContext context,
+) async {
+  final user =
+      FirebaseAuth.instance.currentUser;
+
+  if (user == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Bitte melden Sie sich zuerst an.',
+        ),
+      ),
+    );
+
+    return;
+  }
+
+  try {
+    final token =
+        await user.getIdToken();
+
+    if (token == null) {
+      throw Exception(
+        'Firebase-Token fehlt.',
+      );
+    }
+
+    final response =
+        await http.get(
+      Uri.parse(
+        'http://127.0.0.1:5000'
+        '/elections/btw_2025/voting-status',
+      ),
+      headers: {
+        'Authorization':
+            'Bearer $token',
+      },
+    );
+
+    final data =
+        jsonDecode(response.body);
+
+    if (!context.mounted) {
+      return;
+    }
+
+    if (response.statusCode != 200 ||
+        data['success'] != true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            data['message']?.toString() ??
+                'Der Wahlstatus konnte nicht geladen werden.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    if (data['blocked'] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Ihr Konto wurde gesperrt.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    if (data['hasVoted'] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Sie haben bei dieser Wahl bereits abgestimmt.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    if (data['isVerified'] != true) {
+      final result =
+          await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              const IdentityVerificationScreen(),
+        ),
+      );
+
+      if (!context.mounted) {
+        return;
+      }
+
+      if (result != true) {
+        return;
+      }
+    }
+
+    if (!context.mounted) {
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            const VoteScreen(),
+      ),
+    );
+  } catch (e) {
+    debugPrint(
+      'Fehler beim Öffnen der Bundestagswahl: $e',
+    );
+
+    if (!context.mounted) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Die Verbindung zum Wahlserver ist fehlgeschlagen.',
+        ),
+      ),
+    );
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -186,6 +325,24 @@ class HomeScreen extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 16),
+
+                    // =========================
+                    // PARTEIEN
+                    // =========================
+                    // =========================
+                    // BUNDESTAGSWAHL
+                    // =========================
+                    menuCard(
+                      icon: Icons.how_to_vote,
+                      title: 'Bundestagswahl 2025',
+                      subtitle:
+                          'Erststimme und Zweitstimme abgeben',
+                      onTap: () {
+                        startBundestagswahl(
+                          context,
+                        );
+                      },
+                    ),
 
                     // =========================
                     // PARTEIEN

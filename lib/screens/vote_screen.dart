@@ -1,27 +1,24 @@
 import 'dart:convert';
 
-import 'voting_info_screen.dart';
-
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 
+import 'second_vote_screen.dart';
+import 'voting_info_screen.dart';
 
 class VoteScreen extends StatefulWidget {
-  final String partyName;
-
   const VoteScreen({
     super.key,
-    required this.partyName,
   });
 
   @override
-  State<VoteScreen> createState() {
-    return _VoteScreenState();
-  }
+  State<VoteScreen> createState() => _VoteScreenState();
 }
 
-
 class _VoteScreenState extends State<VoteScreen> {
+  static const String electionId = 'btw_2025';
+
   int currentStep = 0;
 
   // Adresse
@@ -40,34 +37,44 @@ class _VoteScreenState extends State<VoteScreen> {
   // Wahlkreis
   String? wahlkreisName;
   int? wahlkreisNummer;
+  String? bundesland;
 
-  // Kandidaten
+  // Erststimme
   List<dynamic> candidates = [];
 
+  String? selectedCandidateId;
   String? selectedCandidateName;
   String? selectedCandidateParty;
+
+  // Zweitstimme
+  String? selectedSecondVotePartyId;
+  String? selectedSecondVoteShortName;
+  String? selectedSecondVotePartyName;
+  int? selectedSecondVotePosition;
 
   // Ladezustände
   bool isLoading = false;
   bool candidatesLoading = false;
 
+  // Prüfung der fertigen Auswahl
+  bool voteValidationLoading = false;
+  bool voteValidated = false;
+  String? voteValidationMessage;
 
-  // ============================================
+  // Tatsächliche Speicherung
+  bool voteSubmissionLoading = false;
+  bool voteSubmitted = false;
+  String? voteSubmissionMessage;
+
+  // =========================================================
   // WAHLKREIS FINDEN
-  // ============================================
+  // =========================================================
 
   Future<void> findeWahlkreis() async {
-    String strasse =
-        strasseController.text.trim();
-
-    String hausnummer =
-        hausnummerController.text.trim();
-
-    String plz =
-        plzController.text.trim();
-
-    String ort =
-        ortController.text.trim();
+    final strasse = strasseController.text.trim();
+    final hausnummer = hausnummerController.text.trim();
+    final plz = plzController.text.trim();
+    final ort = ortController.text.trim();
 
     if (strasse.isEmpty ||
         hausnummer.isEmpty ||
@@ -89,11 +96,21 @@ class _VoteScreenState extends State<VoteScreen> {
 
       wahlkreisName = null;
       wahlkreisNummer = null;
+      bundesland = null;
 
       candidates = [];
 
+      selectedCandidateId = null;
       selectedCandidateName = null;
       selectedCandidateParty = null;
+
+      selectedSecondVotePartyId = null;
+      selectedSecondVoteShortName = null;
+      selectedSecondVotePartyName = null;
+      selectedSecondVotePosition = null;
+
+      voteValidated = false;
+      voteValidationMessage = null;
     });
 
     try {
@@ -112,8 +129,7 @@ class _VoteScreenState extends State<VoteScreen> {
         }),
       );
 
-      final data =
-          jsonDecode(response.body);
+      final data = jsonDecode(response.body);
 
       if (!mounted) {
         return;
@@ -128,12 +144,16 @@ class _VoteScreenState extends State<VoteScreen> {
 
           wahlkreisNummer =
               data['wahlkreis']['nummer'];
+
+          bundesland =
+              data['wahlkreis']['bundesland'];
         });
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Ihr Wahlkreis konnte nicht gefunden werden.',
+              data['message']?.toString() ??
+                  'Ihr Wahlkreis konnte nicht gefunden werden.',
             ),
           ),
         );
@@ -161,10 +181,9 @@ class _VoteScreenState extends State<VoteScreen> {
     });
   }
 
-
-  // ============================================
+  // =========================================================
   // KANDIDATEN LADEN
-  // ============================================
+  // =========================================================
 
   Future<void> ladeKandidaten() async {
     if (wahlkreisNummer == null) {
@@ -173,6 +192,9 @@ class _VoteScreenState extends State<VoteScreen> {
 
     setState(() {
       candidatesLoading = true;
+
+      voteValidated = false;
+      voteValidationMessage = null;
     });
 
     try {
@@ -182,8 +204,7 @@ class _VoteScreenState extends State<VoteScreen> {
         ),
       );
 
-      final data =
-          jsonDecode(response.body);
+      final data = jsonDecode(response.body);
 
       if (!mounted) {
         return;
@@ -191,7 +212,7 @@ class _VoteScreenState extends State<VoteScreen> {
 
       if (response.statusCode == 200 &&
           data['success'] == true) {
-        List<dynamic> neueKandidaten =
+        final List<dynamic> neueKandidaten =
             data['candidates'] ?? [];
 
         if (neueKandidaten.isEmpty) {
@@ -212,13 +233,19 @@ class _VoteScreenState extends State<VoteScreen> {
 
         setState(() {
           candidates = neueKandidaten;
+
+          selectedCandidateId = null;
+          selectedCandidateName = null;
+          selectedCandidateParty = null;
+
           currentStep = 2;
         });
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Die Direktkandidaten konnten nicht geladen werden.',
+              data['message']?.toString() ??
+                  'Die Direktkandidaten konnten nicht geladen werden.',
             ),
           ),
         );
@@ -246,10 +273,339 @@ class _VoteScreenState extends State<VoteScreen> {
     });
   }
 
+  // =========================================================
+  // ZWEITSTIMME ÖFFNEN
+  // =========================================================
 
-  // ============================================
+  Future<void> openSecondVote() async {
+    if (selectedCandidateId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Bitte wählen Sie zuerst einen Direktkandidaten aus.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    if (bundesland == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Das Bundesland konnte nicht bestimmt werden.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    final result =
+        await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) {
+          return SecondVoteScreen(
+            electionId: electionId,
+            bundesland: bundesland!,
+          );
+        },
+      ),
+    );
+
+    if (!mounted || result == null) {
+      return;
+    }
+
+    setState(() {
+      selectedSecondVotePartyId =
+          result['partyId']?.toString();
+
+      selectedSecondVoteShortName =
+          result['shortName']?.toString();
+
+      selectedSecondVotePartyName =
+          result['name']?.toString();
+
+      selectedSecondVotePosition =
+          result['position'] is int
+              ? result['position']
+              : int.tryParse(
+                  result['position']?.toString() ?? '',
+                );
+
+      voteValidated = false;
+      voteValidationMessage = null;
+
+      currentStep = 3;
+    });
+  }
+
+  // =========================================================
+  // AUSWAHL IM BACKEND PRÜFEN
+  // =========================================================
+
+  Future<void> validateCurrentVote() async {
+    if (wahlkreisNummer == null ||
+        bundesland == null ||
+        selectedCandidateId == null ||
+        selectedSecondVotePartyId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Ihre Auswahl ist noch nicht vollständig.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    setState(() {
+      voteValidationLoading = true;
+      voteValidated = false;
+      voteValidationMessage = null;
+    });
+
+    try {
+      final response = await http.post(
+        Uri.parse(
+          'http://127.0.0.1:5000'
+          '/elections/$electionId/validate-vote',
+        ),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'wahlkreis': wahlkreisNummer,
+          'bundesland': bundesland,
+          'firstVoteCandidacyId':
+              selectedCandidateId,
+          'secondVotePartyId':
+              selectedSecondVotePartyId,
+        }),
+      );
+
+      final data = jsonDecode(
+        response.body,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      if (response.statusCode == 200 &&
+          data['success'] == true &&
+          data['valid'] == true) {
+        setState(() {
+          voteValidated = true;
+
+          voteValidationMessage =
+              'Ihre Auswahl wurde erfolgreich geprüft.';
+        });
+      } else {
+        setState(() {
+          voteValidated = false;
+
+          voteValidationMessage =
+              data['message']?.toString() ??
+                  'Ihre Auswahl ist ungültig.';
+        });
+      }
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        voteValidated = false;
+
+        voteValidationMessage =
+            'Die Verbindung zum Server ist fehlgeschlagen.';
+      });
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      voteValidationLoading = false;
+    });
+  }
+
+  // =========================================================
   // CONTROLLER ENTFERNEN
-  // ============================================
+  // =========================================================
+
+  // =========================================================
+  // STIMME ENDGÜLTIG SPEICHERN
+  // =========================================================
+
+  Future<void> submitCurrentVote() async {
+
+    if (!voteValidated) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Bitte prüfen Sie Ihre Auswahl zuerst.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    if (wahlkreisNummer == null ||
+        bundesland == null ||
+        selectedCandidateId == null ||
+        selectedSecondVotePartyId == null) {
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Ihre Auswahl ist nicht vollständig.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    final user =
+        FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Sie müssen angemeldet sein, '
+            'um Ihre Stimme abzugeben.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    setState(() {
+      voteSubmissionLoading = true;
+      voteSubmissionMessage = null;
+    });
+
+    try {
+
+      final token =
+          await user.getIdToken();
+
+      if (token == null) {
+        throw Exception(
+          'Firebase Token fehlt.'
+        );
+      }
+
+      final response = await http.post(
+        Uri.parse(
+          'http://127.0.0.1:5000'
+          '/elections/$electionId/vote',
+        ),
+
+        headers: {
+          'Content-Type':
+              'application/json',
+
+          'Authorization':
+              'Bearer $token',
+        },
+
+        body: jsonEncode({
+          'wahlkreis':
+              wahlkreisNummer,
+
+          'bundesland':
+              bundesland,
+
+          'firstVoteCandidacyId':
+              selectedCandidateId,
+
+          'secondVotePartyId':
+              selectedSecondVotePartyId,
+        }),
+      );
+
+      final data =
+          jsonDecode(response.body);
+
+      if (!mounted) {
+        return;
+      }
+
+      if (response.statusCode == 200 &&
+          data['success'] == true &&
+          data['saved'] == true) {
+
+        setState(() {
+          voteSubmitted = true;
+
+          voteSubmissionMessage =
+              data['message']?.toString() ??
+                  'Ihre Stimme wurde '
+                  'erfolgreich gespeichert.';
+
+          currentStep = 4;
+        });
+
+      } else {
+
+        setState(() {
+          voteSubmissionMessage =
+              data['message']?.toString() ??
+                  'Die Stimme konnte '
+                  'nicht gespeichert werden.';
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              voteSubmissionMessage!,
+            ),
+          ),
+        );
+      }
+
+    } catch (e) {
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        voteSubmissionMessage =
+            'Die Verbindung zum Server '
+            'ist fehlgeschlagen.';
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Die Stimme konnte nicht '
+            'gespeichert werden.',
+          ),
+        ),
+      );
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      voteSubmissionLoading = false;
+    });
+  }
+
 
   @override
   void dispose() {
@@ -261,32 +617,25 @@ class _VoteScreenState extends State<VoteScreen> {
     super.dispose();
   }
 
-
-  // ============================================
+  // =========================================================
   // SCHRITT 1
   // ERKLÄRUNG
-  // ============================================
+  // =========================================================
 
   Widget showExplanation() {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-
         child: Card(
           elevation: 5,
-
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
-
           child: Padding(
             padding: const EdgeInsets.all(28),
-
             child: Column(
               mainAxisSize: MainAxisSize.min,
-
               children: [
-
                 const CircleAvatar(
                   radius: 38,
                   backgroundColor: Color(
@@ -326,49 +675,35 @@ class _VoteScreenState extends State<VoteScreen> {
                   height: 30,
                 ),
 
-
-                // =====================================
-                // ERSTSTIMME
-                // =====================================
-
                 Container(
                   width: double.infinity,
-
                   padding: const EdgeInsets.all(
                     18,
                   ),
-
                   decoration: BoxDecoration(
                     color: const Color(
                       0xFFEAF2FF,
                     ),
-
                     borderRadius:
                         BorderRadius.circular(
                       16,
                     ),
                   ),
-
                   child: Column(
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
-
                     children: [
-
                       const Row(
                         children: [
-
                           Icon(
                             Icons.person,
                             color: Color(
                               0xFF0D47A1,
                             ),
                           ),
-
                           SizedBox(
                             width: 10,
                           ),
-
                           Text(
                             'Erststimme',
                             style: TextStyle(
@@ -396,12 +731,10 @@ class _VoteScreenState extends State<VoteScreen> {
                       Align(
                         alignment:
                             Alignment.centerRight,
-
                         child: TextButton.icon(
                           onPressed: () {
                             Navigator.push(
                               context,
-
                               MaterialPageRoute(
                                 builder: (context) {
                                   return const VotingInfoScreen();
@@ -409,12 +742,10 @@ class _VoteScreenState extends State<VoteScreen> {
                               ),
                             );
                           },
-
                           icon: const Icon(
                             Icons.info_outline,
                             size: 18,
                           ),
-
                           label: const Text(
                             'Mehr erfahren',
                           ),
@@ -428,49 +759,35 @@ class _VoteScreenState extends State<VoteScreen> {
                   height: 15,
                 ),
 
-
-                // =====================================
-                // ZWEITSTIMME
-                // =====================================
-
                 Container(
                   width: double.infinity,
-
                   padding: const EdgeInsets.all(
                     18,
                   ),
-
                   decoration: BoxDecoration(
                     color: const Color(
                       0xFFEAF2FF,
                     ),
-
                     borderRadius:
                         BorderRadius.circular(
                       16,
                     ),
                   ),
-
                   child: Column(
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
-
                     children: [
-
                       const Row(
                         children: [
-
                           Icon(
                             Icons.groups,
                             color: Color(
                               0xFF0D47A1,
                             ),
                           ),
-
                           SizedBox(
                             width: 10,
                           ),
-
                           Text(
                             'Zweitstimme',
                             style: TextStyle(
@@ -497,12 +814,10 @@ class _VoteScreenState extends State<VoteScreen> {
                       Align(
                         alignment:
                             Alignment.centerRight,
-
                         child: TextButton.icon(
                           onPressed: () {
                             Navigator.push(
                               context,
-
                               MaterialPageRoute(
                                 builder: (context) {
                                   return const VotingInfoScreen();
@@ -510,12 +825,10 @@ class _VoteScreenState extends State<VoteScreen> {
                               ),
                             );
                           },
-
                           icon: const Icon(
                             Icons.info_outline,
                             size: 18,
                           ),
-
                           label: const Text(
                             'Mehr erfahren',
                           ),
@@ -529,24 +842,10 @@ class _VoteScreenState extends State<VoteScreen> {
                   height: 20,
                 ),
 
-                Text(
-                  'Ausgewählte Partei: '
-                  '${widget.partyName}',
-
-                  style: const TextStyle(
-                    fontWeight:
-                        FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 30,
-                ),
+                const SizedBox(height: 20),
 
                 SizedBox(
                   width: double.infinity,
-
                   child: ElevatedButton(
                     style:
                         ElevatedButton.styleFrom(
@@ -554,16 +853,12 @@ class _VoteScreenState extends State<VoteScreen> {
                           const Color(
                         0xFF0D47A1,
                       ),
-
                       foregroundColor:
                           Colors.white,
-
                       padding:
-                          const EdgeInsets
-                              .symmetric(
+                          const EdgeInsets.symmetric(
                         vertical: 16,
                       ),
-
                       shape:
                           RoundedRectangleBorder(
                         borderRadius:
@@ -572,13 +867,11 @@ class _VoteScreenState extends State<VoteScreen> {
                         ),
                       ),
                     ),
-
                     onPressed: () {
                       setState(() {
                         currentStep = 1;
                       });
                     },
-
                     child: const Text(
                       'Weiter',
                       style: TextStyle(
@@ -595,26 +888,22 @@ class _VoteScreenState extends State<VoteScreen> {
     );
   }
 
-
-  // ============================================
+  // =========================================================
   // SCHRITT 2
   // ADRESSE
-  // ============================================
+  // =========================================================
 
   Widget showAddressInput() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
-
       child: Center(
         child: ConstrainedBox(
           constraints:
               const BoxConstraints(
             maxWidth: 650,
           ),
-
           child: Card(
             elevation: 5,
-
             shape:
                 RoundedRectangleBorder(
               borderRadius:
@@ -622,16 +911,13 @@ class _VoteScreenState extends State<VoteScreen> {
                 24,
               ),
             ),
-
             child: Padding(
               padding:
                   const EdgeInsets.all(
                 28,
               ),
-
               child: Column(
                 children: [
-
                   const CircleAvatar(
                     radius: 35,
                     backgroundColor:
@@ -763,7 +1049,6 @@ class _VoteScreenState extends State<VoteScreen> {
                   SizedBox(
                     width:
                         double.infinity,
-
                     child: ElevatedButton(
                       style:
                           ElevatedButton
@@ -772,16 +1057,13 @@ class _VoteScreenState extends State<VoteScreen> {
                             const Color(
                           0xFF0D47A1,
                         ),
-
                         foregroundColor:
                             Colors.white,
-
                         padding:
                             const EdgeInsets
                                 .symmetric(
                           vertical: 16,
                         ),
-
                         shape:
                             RoundedRectangleBorder(
                           borderRadius:
@@ -791,12 +1073,10 @@ class _VoteScreenState extends State<VoteScreen> {
                           ),
                         ),
                       ),
-
                       onPressed:
                           isLoading
                               ? null
                               : findeWahlkreis,
-
                       child:
                           isLoading
                               ? const SizedBox(
@@ -828,28 +1108,23 @@ class _VoteScreenState extends State<VoteScreen> {
                     Container(
                       width:
                           double.infinity,
-
                       padding:
                           const EdgeInsets.all(
                         18,
                       ),
-
                       decoration:
                           BoxDecoration(
                         color:
                             const Color(
                           0xFFE8F5E9,
                         ),
-
                         borderRadius:
                             BorderRadius.circular(
                           16,
                         ),
                       ),
-
                       child: Row(
                         children: [
-
                           const Icon(
                             Icons.check_circle,
                             color:
@@ -866,9 +1141,7 @@ class _VoteScreenState extends State<VoteScreen> {
                               crossAxisAlignment:
                                   CrossAxisAlignment
                                       .start,
-
                               children: [
-
                                 const Text(
                                   'Ihr Wahlkreis wurde gefunden',
                                   style:
@@ -886,7 +1159,6 @@ class _VoteScreenState extends State<VoteScreen> {
                                 Text(
                                   '$wahlkreisNummer - '
                                   '$wahlkreisName',
-
                                   style:
                                       const TextStyle(
                                     fontSize: 18,
@@ -895,6 +1167,22 @@ class _VoteScreenState extends State<VoteScreen> {
                                             .bold,
                                   ),
                                 ),
+
+                                if (bundesland != null)
+                                  const SizedBox(
+                                    height: 4,
+                                  ),
+
+                                if (bundesland != null)
+                                  Text(
+                                    bundesland!,
+                                    style:
+                                        const TextStyle(
+                                      fontSize: 15,
+                                      color:
+                                          Colors.black54,
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
@@ -911,7 +1199,6 @@ class _VoteScreenState extends State<VoteScreen> {
                     SizedBox(
                       width:
                           double.infinity,
-
                       child:
                           ElevatedButton.icon(
                         style:
@@ -921,16 +1208,13 @@ class _VoteScreenState extends State<VoteScreen> {
                               const Color(
                             0xFF0D47A1,
                           ),
-
                           foregroundColor:
                               Colors.white,
-
                           padding:
                               const EdgeInsets
                                   .symmetric(
                             vertical: 16,
                           ),
-
                           shape:
                               RoundedRectangleBorder(
                             borderRadius:
@@ -940,12 +1224,10 @@ class _VoteScreenState extends State<VoteScreen> {
                             ),
                           ),
                         ),
-
                         onPressed:
                             candidatesLoading
                                 ? null
                                 : ladeKandidaten,
-
                         icon:
                             candidatesLoading
                                 ? const SizedBox(
@@ -953,8 +1235,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                     height: 20,
                                     child:
                                         CircularProgressIndicator(
-                                      strokeWidth:
-                                          2,
+                                      strokeWidth: 2,
                                       color:
                                           Colors.white,
                                     ),
@@ -963,7 +1244,6 @@ class _VoteScreenState extends State<VoteScreen> {
                                     Icons
                                         .arrow_forward,
                                   ),
-
                         label:
                             const Text(
                           'Weiter zu den Direktkandidaten',
@@ -979,68 +1259,59 @@ class _VoteScreenState extends State<VoteScreen> {
     );
   }
 
-
-  // ============================================
+  // =========================================================
   // SCHRITT 3
-  // DIREKTKANDIDATEN / ERSTSTIMME
-  // ============================================
+  // ERSTSTIMME
+  // =========================================================
 
   Widget showDirectCandidates() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
-
       child: Center(
         child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(
-            maxWidth: 700,
+          constraints: const BoxConstraints(
+            maxWidth: 760,
           ),
-
           child: Column(
+            crossAxisAlignment:
+                CrossAxisAlignment.stretch,
             children: [
+
+              // =====================================
+              // KOPFBEREICH
+              // =====================================
 
               Card(
                 elevation: 4,
-
-                shape:
-                    RoundedRectangleBorder(
+                shape: RoundedRectangleBorder(
                   borderRadius:
-                      BorderRadius.circular(
-                    20,
-                  ),
+                      BorderRadius.circular(24),
                 ),
-
                 child: Padding(
                   padding:
-                      const EdgeInsets.all(
-                    22,
-                  ),
-
+                      const EdgeInsets.all(26),
                   child: Column(
                     children: [
 
                       const CircleAvatar(
-                        radius: 34,
+                        radius: 36,
                         backgroundColor:
-                            Color(
-                          0xFF0D47A1,
-                        ),
+                            Color(0xFF0D47A1),
                         child: Icon(
-                          Icons.person,
-                          color:
-                              Colors.white,
-                          size: 34,
+                          Icons.person_search,
+                          color: Colors.white,
+                          size: 36,
                         ),
                       ),
 
                       const SizedBox(
-                        height: 16,
+                        height: 18,
                       ),
 
                       const Text(
                         'Erststimme',
                         style: TextStyle(
-                          fontSize: 26,
+                          fontSize: 28,
                           fontWeight:
                               FontWeight.bold,
                         ),
@@ -1051,46 +1322,48 @@ class _VoteScreenState extends State<VoteScreen> {
                       ),
 
                       const Text(
-                        'Wählen Sie einen Direktkandidaten.',
+                        'Wählen Sie eine Direktkandidatin '
+                        'oder einen Direktkandidaten '
+                        'aus Ihrem Wahlkreis.',
                         textAlign:
                             TextAlign.center,
                         style: TextStyle(
+                          fontSize: 16,
                           color:
                               Colors.black54,
+                          height: 1.4,
                         ),
                       ),
 
                       const SizedBox(
-                        height: 12,
+                        height: 18,
                       ),
 
                       Container(
                         padding:
                             const EdgeInsets
                                 .symmetric(
-                          horizontal: 14,
-                          vertical: 8,
+                          horizontal: 16,
+                          vertical: 10,
                         ),
-
                         decoration:
                             BoxDecoration(
                           color:
                               const Color(
                             0xFFEAF2FF,
                           ),
-
                           borderRadius:
                               BorderRadius
                                   .circular(
                             20,
                           ),
                         ),
-
                         child: Text(
-                          'Ihr Wahlkreis: '
-                          '$wahlkreisNummer - '
-                          '$wahlkreisName',
-
+                          '$wahlkreisNummer – '
+                          '$wahlkreisName'
+                          '${bundesland != null ? ' • $bundesland' : ''}',
+                          textAlign:
+                              TextAlign.center,
                           style:
                               const TextStyle(
                             color:
@@ -1098,9 +1371,22 @@ class _VoteScreenState extends State<VoteScreen> {
                               0xFF0D47A1,
                             ),
                             fontWeight:
-                                FontWeight
-                                    .bold,
+                                FontWeight.bold,
                           ),
+                        ),
+                      ),
+
+                      const SizedBox(
+                        height: 12,
+                      ),
+
+                      Text(
+                        '${candidates.length} '
+                        'Direktkandidierende',
+                        style:
+                            const TextStyle(
+                          color:
+                              Colors.black54,
                         ),
                       ),
                     ],
@@ -1109,40 +1395,62 @@ class _VoteScreenState extends State<VoteScreen> {
               ),
 
               const SizedBox(
-                height: 18,
+                height: 22,
               ),
 
-              if (candidates.isEmpty)
-                const Card(
-                  child: Padding(
-                    padding:
-                        EdgeInsets.all(
-                      20,
-                    ),
-                    child: Text(
-                      'Für Ihren Wahlkreis wurden keine Direktkandidaten gefunden.',
-                    ),
-                  ),
+              const Text(
+                'Direktkandidierende',
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight:
+                      FontWeight.bold,
                 ),
+              ),
 
-              ...candidates.map(
-                (candidate) {
+              const SizedBox(
+                height: 6,
+              ),
 
-                  String name =
+              const Text(
+                'Wählen Sie genau eine Person aus.',
+                style: TextStyle(
+                  color:
+                      Colors.black54,
+                ),
+              ),
+
+              const SizedBox(
+                height: 16,
+              ),
+
+              ...candidates
+                  .asMap()
+                  .entries
+                  .map(
+                (entry) {
+
+                  final candidate =
+                      entry.value;
+
+                  final candidateId =
+                      candidate[
+                                  'candidacyId']
+                              ?.toString() ??
+                          '';
+
+                  final name =
                       candidate['name']
                               ?.toString() ??
                           '';
 
-                  String party =
+                  final party =
                       candidate['party']
                               ?.toString() ??
                           '';
 
-                  bool selected =
-                      selectedCandidateName ==
-                              name &&
-                          selectedCandidateParty ==
-                              party;
+                  final selected =
+                      selectedCandidateId ==
+                          candidateId;
 
                   return Padding(
                     padding:
@@ -1150,76 +1458,94 @@ class _VoteScreenState extends State<VoteScreen> {
                             .only(
                       bottom: 12,
                     ),
-
-                    child: Card(
-                      elevation:
+                    child: Material(
+                      color:
                           selected
-                              ? 5
-                              : 2,
-
-                      shape:
-                          RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius
-                                .circular(
-                          18,
-                        ),
-
-                        side: BorderSide(
-                          color:
-                              selected
-                                  ? const Color(
-                                      0xFF0D47A1,
-                                    )
-                                  : Colors
-                                      .transparent,
-
-                          width:
-                              selected
-                                  ? 2
-                                  : 1,
-                        ),
+                              ? const Color(
+                                  0xFFEAF2FF,
+                                )
+                              : Colors.white,
+                      elevation:
+                          selected ? 4 : 2,
+                      borderRadius:
+                          BorderRadius
+                              .circular(
+                        18,
                       ),
-
                       child: InkWell(
                         borderRadius:
                             BorderRadius
                                 .circular(
                           18,
                         ),
-
                         onTap: () {
                           setState(() {
+                            selectedCandidateId =
+                                candidateId;
+
                             selectedCandidateName =
                                 name;
 
                             selectedCandidateParty =
                                 party;
+
+                            voteValidated = false;
+
+                            voteValidationMessage =
+                                null;
                           });
                         },
-
-                        child: Padding(
+                        child: Container(
                           padding:
                               const EdgeInsets
                                   .all(
                             16,
                           ),
-
+                          decoration:
+                              BoxDecoration(
+                            borderRadius:
+                                BorderRadius
+                                    .circular(
+                              18,
+                            ),
+                            border:
+                                Border.all(
+                              color:
+                                  selected
+                                      ? const Color(
+                                          0xFF0D47A1,
+                                        )
+                                      : const Color(
+                                          0xFFE0E4EA,
+                                        ),
+                              width:
+                                  selected
+                                      ? 2
+                                      : 1,
+                            ),
+                          ),
                           child: Row(
                             children: [
 
-                              const CircleAvatar(
+                              CircleAvatar(
                                 radius: 25,
                                 backgroundColor:
-                                    Color(
-                                  0xFFEAF2FF,
-                                ),
+                                    selected
+                                        ? const Color(
+                                            0xFF0D47A1,
+                                          )
+                                        : const Color(
+                                            0xFFEAF2FF,
+                                          ),
                                 child: Icon(
                                   Icons.person,
                                   color:
-                                      Color(
-                                    0xFF0D47A1,
-                                  ),
+                                      selected
+                                          ? Colors
+                                              .white
+                                          : const Color(
+                                              0xFF0D47A1,
+                                            ),
                                 ),
                               ),
 
@@ -1232,7 +1558,6 @@ class _VoteScreenState extends State<VoteScreen> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment
                                           .start,
-
                                   children: [
 
                                     Text(
@@ -1247,7 +1572,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                     ),
 
                                     const SizedBox(
-                                      height: 4,
+                                      height: 5,
                                     ),
 
                                     Text(
@@ -1260,33 +1585,51 @@ class _VoteScreenState extends State<VoteScreen> {
                                                 .black54,
                                       ),
                                     ),
+
+                                    const SizedBox(
+                                      height: 3,
+                                    ),
+
+                                    const Text(
+                                      'Direktkandidatur',
+                                      style:
+                                          TextStyle(
+                                        fontSize: 12,
+                                        color:
+                                            Colors
+                                                .black45,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
 
                               Radio<String>(
                                 value:
-                                    '$name|$party',
-
+                                    candidateId,
                                 groupValue:
-                                    selectedCandidateName ==
-                                            null
-                                        ? null
-                                        : '$selectedCandidateName|$selectedCandidateParty',
-
+                                    selectedCandidateId,
                                 activeColor:
                                     const Color(
                                   0xFF0D47A1,
                                 ),
-
                                 onChanged:
                                     (value) {
                                   setState(() {
+                                    selectedCandidateId =
+                                        candidateId;
+
                                     selectedCandidateName =
                                         name;
 
                                     selectedCandidateParty =
                                         party;
+
+                                    voteValidated =
+                                        false;
+
+                                    voteValidationMessage =
+                                        null;
                                   });
                                 },
                               ),
@@ -1301,33 +1644,27 @@ class _VoteScreenState extends State<VoteScreen> {
 
               if (selectedCandidateName != null)
                 const SizedBox(
-                  height: 10,
+                  height: 6,
                 ),
 
               if (selectedCandidateName != null)
                 Container(
-                  width:
-                      double.infinity,
-
                   padding:
                       const EdgeInsets.all(
                     16,
                   ),
-
                   decoration:
                       BoxDecoration(
                     color:
                         const Color(
                       0xFFE8F5E9,
                     ),
-
                     borderRadius:
                         BorderRadius
                             .circular(
                       16,
                     ),
                   ),
-
                   child: Row(
                     children: [
 
@@ -1343,10 +1680,9 @@ class _VoteScreenState extends State<VoteScreen> {
 
                       Expanded(
                         child: Text(
-                          'Ihre Auswahl: '
+                          'Ausgewählt: '
                           '$selectedCandidateName '
                           '($selectedCandidateParty)',
-
                           style:
                               const TextStyle(
                             fontWeight:
@@ -1360,14 +1696,28 @@ class _VoteScreenState extends State<VoteScreen> {
                 ),
 
               const SizedBox(
-                height: 20,
+                height: 22,
               ),
 
               SizedBox(
-                width:
-                    double.infinity,
-
-                child: ElevatedButton(
+                height: 54,
+                child:
+                    ElevatedButton.icon(
+                  onPressed:
+                      selectedCandidateId ==
+                              null
+                          ? null
+                          : openSecondVote,
+                  icon: const Icon(
+                    Icons.arrow_forward,
+                  ),
+                  label: const Text(
+                    'Weiter zur Zweitstimme',
+                    style:
+                        TextStyle(
+                      fontSize: 16,
+                    ),
+                  ),
                   style:
                       ElevatedButton
                           .styleFrom(
@@ -1375,16 +1725,8 @@ class _VoteScreenState extends State<VoteScreen> {
                         const Color(
                       0xFF0D47A1,
                     ),
-
                     foregroundColor:
                         Colors.white,
-
-                    padding:
-                        const EdgeInsets
-                            .symmetric(
-                      vertical: 16,
-                    ),
-
                     shape:
                         RoundedRectangleBorder(
                       borderRadius:
@@ -1394,35 +1736,11 @@ class _VoteScreenState extends State<VoteScreen> {
                       ),
                     ),
                   ),
-
-                  onPressed:
-                      selectedCandidateName ==
-                              null
-                          ? null
-                          : () {
-                              ScaffoldMessenger
-                                      .of(
-                                context,
-                              ).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Ihre Erststimme: '
-                                    '$selectedCandidateName',
-                                  ),
-                                ),
-                              );
-
-                              // Nächster Schritt:
-                              // Zweitstimme
-                            },
-
-                  child: const Text(
-                    'Weiter',
-                    style: TextStyle(
-                      fontSize: 16,
-                    ),
-                  ),
                 ),
+              ),
+
+              const SizedBox(
+                height: 20,
               ),
             ],
           ),
@@ -1433,41 +1751,493 @@ class _VoteScreenState extends State<VoteScreen> {
 
 
   // ============================================
-  // BUILD
+  // SCHRITT 4
+  // ZUSAMMENFASSUNG
   // ============================================
+
+  Widget showSummary() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(
+            maxWidth: 700,
+          ),
+          child: Card(
+            elevation: 5,
+            shape:
+                RoundedRectangleBorder(
+              borderRadius:
+                  BorderRadius.circular(
+                24,
+              ),
+            ),
+            child: Padding(
+              padding:
+                  const EdgeInsets.all(
+                28,
+              ),
+              child: Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                children: [
+                  const Center(
+                    child: CircleAvatar(
+                      radius: 36,
+                      backgroundColor:
+                          Color(
+                        0xFF0D47A1,
+                      ),
+                      child: Icon(
+                        Icons.fact_check,
+                        color:
+                            Colors.white,
+                        size: 35,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 20,
+                  ),
+
+                  const Center(
+                    child: Text(
+                      'Ihre Auswahl',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight:
+                            FontWeight.bold,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 24,
+                  ),
+
+                  Text(
+                    'Wahlkreis: '
+                    '$wahlkreisNummer - '
+                    '$wahlkreisName',
+                    style:
+                        const TextStyle(
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 6,
+                  ),
+
+                  Text(
+                    'Bundesland: '
+                    '$bundesland',
+                  ),
+
+                  const Divider(
+                    height: 32,
+                  ),
+
+                  const Text(
+                    'Erststimme',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 8,
+                  ),
+
+                  Text(
+                    '$selectedCandidateName '
+                    '($selectedCandidateParty)',
+                  ),
+
+                  const SizedBox(
+                    height: 4,
+                  ),
+
+                  Text(
+                    'Kandidatur-ID: '
+                    '$selectedCandidateId',
+                    style:
+                        const TextStyle(
+                      color:
+                          Colors.black54,
+                    ),
+                  ),
+
+                  const Divider(
+                    height: 32,
+                  ),
+
+                  const Text(
+                    'Zweitstimme',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 8,
+                  ),
+
+                  Text(
+                    '$selectedSecondVoteShortName',
+                    style:
+                        const TextStyle(
+                      fontSize: 17,
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 4,
+                  ),
+
+                  Text(
+                    '$selectedSecondVotePartyName',
+                  ),
+
+                  const SizedBox(
+                    height: 4,
+                  ),
+
+                  Text(
+                    'Listenplatz: '
+                    '$selectedSecondVotePosition',
+                    style:
+                        const TextStyle(
+                      color:
+                          Colors.black54,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 4,
+                  ),
+
+                  Text(
+                    'Partei-ID: '
+                    '$selectedSecondVotePartyId',
+                    style:
+                        const TextStyle(
+                      color:
+                          Colors.black54,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 28,
+                  ),
+
+                  if (voteValidationMessage != null)
+                    Container(
+                      width:
+                          double.infinity,
+                      padding:
+                          const EdgeInsets.all(
+                        16,
+                      ),
+                      decoration:
+                          BoxDecoration(
+                        color:
+                            voteValidated
+                                ? const Color(
+                                    0xFFE8F5E9,
+                                  )
+                                : const Color(
+                                    0xFFFFEBEE,
+                                  ),
+                        borderRadius:
+                            BorderRadius.circular(
+                          14,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            voteValidated
+                                ? Icons
+                                    .check_circle
+                                : Icons
+                                    .error_outline,
+                            color:
+                                voteValidated
+                                    ? Colors.green
+                                    : Colors.red,
+                          ),
+
+                          const SizedBox(
+                            width: 12,
+                          ),
+
+                          Expanded(
+                            child: Text(
+                              voteValidationMessage!,
+                              style:
+                                  const TextStyle(
+                                fontWeight:
+                                    FontWeight
+                                        .w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  if (voteValidationMessage != null)
+                    const SizedBox(
+                      height: 20,
+                    ),
+
+                  SizedBox(
+                    width:
+                        double.infinity,
+                    child:
+                        ElevatedButton.icon(
+                      onPressed:
+                          voteValidationLoading ||
+                                  voteSubmissionLoading
+                              ? null
+                              : voteValidated
+                                  ? submitCurrentVote
+                                  : validateCurrentVote,
+
+                      icon:
+                          voteValidationLoading ||
+                                  voteSubmissionLoading
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child:
+                                      CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color:
+                                        Colors.white,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.verified,
+                                ),
+
+                      label: Text(
+                        voteSubmissionLoading
+                            ? 'Stimme wird gespeichert ...'
+                            : voteValidationLoading
+                                ? 'Auswahl wird geprüft ...'
+                                : voteValidated
+                                    ? 'Stimme abgeben'
+                                    : 'Auswahl prüfen',
+                      ),
+
+                      style:
+                          ElevatedButton
+                              .styleFrom(
+                        backgroundColor:
+                            const Color(
+                          0xFF0D47A1,
+                        ),
+                        foregroundColor:
+                            Colors.white,
+                        padding:
+                            const EdgeInsets
+                                .symmetric(
+                          vertical: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 16,
+                  ),
+
+                  SizedBox(
+                    width:
+                        double.infinity,
+                    child:
+                        OutlinedButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          voteValidated = false;
+                          voteValidationMessage = null;
+
+                          currentStep = 2;
+                        });
+                      },
+                      icon: const Icon(
+                        Icons.arrow_back,
+                      ),
+                      label: const Text(
+                        'Auswahl ändern',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // SCHRITT 5
+  // ERFOLGREICH ABGESTIMMT
+  // =========================================================
+
+  Widget showVoteSuccess() {
+
+    return Center(
+      child: SingleChildScrollView(
+        padding:
+            const EdgeInsets.all(20),
+
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(
+            maxWidth: 650,
+          ),
+
+          child: Card(
+            elevation: 5,
+
+            shape:
+                RoundedRectangleBorder(
+              borderRadius:
+                  BorderRadius.circular(
+                24,
+              ),
+            ),
+
+            child: Padding(
+              padding:
+                  const EdgeInsets.all(
+                32,
+              ),
+
+              child: Column(
+                children: [
+
+                  const CircleAvatar(
+                    radius: 42,
+                    backgroundColor:
+                        Colors.green,
+
+                    child: Icon(
+                      Icons.check,
+                      color:
+                          Colors.white,
+                      size: 44,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 24,
+                  ),
+
+                  const Text(
+                    'Stimme abgegeben',
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 14,
+                  ),
+
+                  Text(
+                    voteSubmissionMessage ??
+                        'Ihre Stimme wurde '
+                        'erfolgreich gespeichert.',
+
+                    textAlign:
+                        TextAlign.center,
+
+                    style:
+                        const TextStyle(
+                      fontSize: 17,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 18,
+                  ),
+
+                  const Text(
+                    'Eine weitere Stimmabgabe '
+                    'für diese Wahl ist mit '
+                    'diesem Konto nicht möglich.',
+
+                    textAlign:
+                        TextAlign.center,
+
+                    style:
+                        TextStyle(
+                      color:
+                          Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  // =========================================================
+  // BUILD
+  // =========================================================
 
   @override
   Widget build(
     BuildContext context,
   ) {
-
     return Scaffold(
       backgroundColor:
           const Color(
         0xFFF4F6FA,
       ),
-
       appBar: AppBar(
         backgroundColor:
             const Color(
           0xFF0D47A1,
         ),
-
         foregroundColor:
             Colors.white,
-
         title:
             const Text(
           'Bundestagswahl',
         ),
       ),
-
       body:
           currentStep == 0
               ? showExplanation()
               : currentStep == 1
                   ? showAddressInput()
-                  : showDirectCandidates(),
+                  : currentStep == 2
+                      ? showDirectCandidates()
+                      : currentStep == 3
+                          ? showSummary()
+                          : showVoteSuccess(),
     );
   }
 }

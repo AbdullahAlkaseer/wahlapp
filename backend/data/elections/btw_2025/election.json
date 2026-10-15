@@ -1,0 +1,19 @@
+{
+  "id": "btw_2025",
+  "name": "Bundestagswahl 2025",
+  "type": "bundestagswahl",
+  "date": "2025-02-23",
+  "country": "DE",
+  "sources": {
+    "parties": {
+      "provider": "Bundeswahlleiterin",
+      "filename": "btw25_parteien.csv",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/925d6e98-3616-465a-835a-cec1ea73abc2/btw25_parteien.csv"
+    },
+    "party_order_states": {
+      "provider": "Bundeswahlleiterin",
+      "filename": "btw25_parteireihenfolge_laender.csv",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/d955f7d6-f3e3-4a64-a506-40053c425fce/btw25_parteireihenfolge_laender.csv"
+    }
+  }
+}
