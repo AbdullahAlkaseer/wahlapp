@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 
 import 'second_vote_screen.dart';
@@ -65,6 +66,107 @@ class _VoteScreenState extends State<VoteScreen> {
   bool voteSubmissionLoading = false;
   bool voteSubmitted = false;
   String? voteSubmissionMessage;
+
+  // OCR-Adresse aus dem Benutzerprofil laden.
+  bool _ocrAddressLoading = true;
+  bool _ocrAddressLoaded = false;
+  String? _ocrAddressMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOcrAddress();
+  }
+
+  Future<void> _loadOcrAddress() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        if (!mounted) return;
+        setState(() {
+          _ocrAddressMessage = 'Bitte melden Sie sich an.';
+        });
+        return;
+      }
+
+      final snapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+      final userData = snapshot.data();
+      final candidate = userData?['ocrAddressCandidate'];
+      if (!mounted) return;
+
+      if (candidate is Map) {
+        String readField(String key) =>
+            candidate[key]?.toString().trim() ?? '';
+
+        final strasse = readField('strasse');
+        final hausnummer = readField('hausnummer');
+        final plz = readField('plz');
+        final ort = readField('ort');
+
+        if ([strasse, hausnummer, plz, ort]
+            .every((value) => value.isNotEmpty)) {
+          setState(() {
+            strasseController.text = strasse;
+            hausnummerController.text = hausnummer;
+            plzController.text = plz;
+            ortController.text = ort;
+            _ocrAddressLoaded = true;
+            _ocrAddressMessage =
+                'Adresse automatisch aus dem Ausweis übernommen. '
+                'Bitte prüfen und mit „Adresse prüfen“ bestätigen.';
+          });
+        } else {
+          setState(() {
+            _ocrAddressMessage =
+                'Keine vollständige OCR-Adresse vorhanden. '
+                'Bitte geben Sie die Adresse manuell ein.';
+          });
+        }
+      } else {
+        setState(() {
+          _ocrAddressMessage =
+              'Keine OCR-Adresse gespeichert. '
+              'Bitte geben Sie die Adresse manuell ein.';
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _ocrAddressMessage =
+            'OCR-Adresse konnte nicht geladen werden. '
+            'Sie können die Adresse manuell eingeben.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _ocrAddressLoading = false;
+        });
+      }
+    }
+  }
+
+  // Wird die Adresse geändert, ist die bisherige Zuordnung ungültig.
+  void _onAddressChanged(String _) {
+    if (wahlkreisNummer == null && wahlkreisName == null) return;
+    setState(() {
+      wahlkreisName = null;
+      wahlkreisNummer = null;
+      bundesland = null;
+      candidates = [];
+      selectedCandidateId = null;
+      selectedCandidateName = null;
+      selectedCandidateParty = null;
+      selectedSecondVotePartyId = null;
+      selectedSecondVoteShortName = null;
+      selectedSecondVotePartyName = null;
+      selectedSecondVotePosition = null;
+      voteValidated = false;
+      voteValidationMessage = null;
+    });
+  }
 
   // =========================================================
   // WAHLKREIS FINDEN
@@ -964,9 +1066,32 @@ class _VoteScreenState extends State<VoteScreen> {
                     height: 28,
                   ),
 
+                   if (_ocrAddressLoading) ...[
+                     const CircularProgressIndicator(),
+                     const SizedBox(height: 14),
+                     const Text('OCR-Adresse wird geladen ...'),
+                     const SizedBox(height: 20),
+                   ] else if (_ocrAddressMessage != null) ...[
+                     Row(
+                       crossAxisAlignment: CrossAxisAlignment.start,
+                       children: [
+                         Icon(
+                           _ocrAddressLoaded
+                               ? Icons.info_outline
+                               : Icons.edit_location_alt_outlined,
+                           color: const Color(0xFF0D47A1),
+                         ),
+                         const SizedBox(width: 10),
+                         Expanded(child: Text(_ocrAddressMessage!)),
+                       ],
+                     ),
+                     const SizedBox(height: 20),
+                   ],
+
                   TextField(
                     controller:
                         strasseController,
+                     onChanged: _onAddressChanged,
                     decoration:
                         const InputDecoration(
                       labelText:
@@ -987,6 +1112,7 @@ class _VoteScreenState extends State<VoteScreen> {
                   TextField(
                     controller:
                         hausnummerController,
+                     onChanged: _onAddressChanged,
                     decoration:
                         const InputDecoration(
                       labelText:
@@ -1007,6 +1133,7 @@ class _VoteScreenState extends State<VoteScreen> {
                   TextField(
                     controller:
                         plzController,
+                     onChanged: _onAddressChanged,
                     keyboardType:
                         TextInputType.number,
                     decoration:
@@ -1029,6 +1156,7 @@ class _VoteScreenState extends State<VoteScreen> {
                   TextField(
                     controller:
                         ortController,
+                     onChanged: _onAddressChanged,
                     decoration:
                         const InputDecoration(
                       labelText:

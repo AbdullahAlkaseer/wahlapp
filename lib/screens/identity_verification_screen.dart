@@ -28,6 +28,14 @@ class _IdentityVerificationScreenState
   String? _dateOfBirth;
   String? _nationality;
 
+  // Aus dem Ausweis gelesene Adresse (noch nicht bestätigt).
+  String? _strasse;
+  String? _hausnummer;
+  String? _plz;
+  String? _ort;
+  bool _addressComplete = false;
+  bool _ocrProcessed = false;
+
   String _rawText = '';
 
   bool _isLoading = false;
@@ -76,6 +84,12 @@ class _IdentityVerificationScreenState
       _forename = null;
       _dateOfBirth = null;
       _nationality = null;
+      _strasse = null;
+      _hausnummer = null;
+      _plz = null;
+      _ort = null;
+      _addressComplete = false;
+      _ocrProcessed = false;
 
       _rawText = '';
       _ocrSuccessful = false;
@@ -129,6 +143,12 @@ class _IdentityVerificationScreenState
     setState(() {
       _isLoading = true;
       _ocrSuccessful = false;
+      _ocrProcessed = false;
+      _strasse = null;
+      _hausnummer = null;
+      _plz = null;
+      _ort = null;
+      _addressComplete = false;
     });
 
     try {
@@ -170,9 +190,20 @@ class _IdentityVerificationScreenState
           result['data'] ?? {},
         );
 
+        final Map<String, dynamic> address =
+            result['address'] is Map
+                ? Map<String, dynamic>.from(result['address'] as Map)
+                : <String, dynamic>{};
+
         if (!mounted) return;
 
         setState(() {
+          _ocrProcessed = true;
+          _strasse = address['strasse']?.toString();
+          _hausnummer = address['hausnummer']?.toString();
+          _plz = address['plz']?.toString();
+          _ort = address['ort']?.toString();
+          _addressComplete = result['addressComplete'] == true;
           _surname =
               data['surname']?.toString();
 
@@ -543,6 +574,50 @@ class _IdentityVerificationScreenState
             // ===============================================
             // OCR ERGEBNIS
             // ===============================================
+
+            // ===============================================
+            // OCR-ADRESSE (NOCH NICHT BESTÄTIGT)
+            // ===============================================
+            if (_ocrProcessed) ...[
+              const SizedBox(height: 24),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Adresse aus dem Ausweis (OCR)',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const Divider(height: 24),
+                    dataRow('Straße:', _strasse),
+                    dataRow('Hausnummer:', _hausnummer),
+                    dataRow('PLZ:', _plz),
+                    dataRow('Ort:', _ort),
+                    const SizedBox(height: 10),
+                    Text(
+                      _addressComplete
+                          ? 'Adresse erkannt. Bitte vor der Wahlkreisermittlung prüfen und bestätigen.'
+                          : 'Adresse unvollständig erkannt. Bitte später manuell ergänzen oder korrigieren.',
+                      style: TextStyle(
+                        color: _addressComplete
+                            ? Colors.orange.shade800
+                            : Colors.red.shade700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
 
             if (_ocrSuccessful) ...[
               const SizedBox(height: 30),

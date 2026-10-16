@@ -230,42 +230,35 @@ def get_verification_session(uid):
 def get_authenticated_user():
 
     authorization = request.headers.get(
-        "Authorization"
+        "Authorization", ""
     )
 
     if not authorization:
+        print("AUTH FEHLER: Authorization-Header fehlt")
         return None
 
-    if not authorization.startswith(
-        "Bearer "
-    ):
+    if not authorization.startswith("Bearer "):
+        print("AUTH FEHLER: Ungültiger Authorization-Header")
         return None
 
-    token = authorization[
-        len("Bearer "):
-    ].strip()
+    token = authorization[len("Bearer "):].strip()
 
     if not token:
+        print("AUTH FEHLER: Firebase-Token ist leer")
         return None
 
     try:
-
-        decoded_token = auth.verify_id_token(
-            token
-        )
-
+        decoded_token = auth.verify_id_token(token)
+        print("AUTH OK: Firebase-Token erfolgreich geprüft")
         return decoded_token
 
     except Exception as e:
-
         print(
-            "Firebase Token Fehler:",
-            e,
+            "AUTH FEHLER:",
+            type(e).__name__,
+            str(e),
         )
-
         return None
-
-
 # ============================================================
 # OCR-DATEN AUSLESEN
 # ============================================================
@@ -383,6 +376,253 @@ def extract_identity_data(text):
         "nationality": nationality,
     }
 
+
+
+
+
+
+def extract_address_data(text):
+    """
+    Erkennt die Anschrift aus dem OCR-Text.
+
+    Beispiele:
+        4. ANSCHRIFT/ADDRESS
+        44801 BOCHUM
+        KOLLEGSTR:. 2
+
+        KOLLEGSTR.) 2
+    """
+
+    lines = [
+        re.sub(r"\s+", " ", line).strip()
+        for line in text.splitlines()
+        if line.strip()
+    ]
+
+    address = {
+        "strasse": None,
+        "hausnummer": None,
+        "plz": None,
+        "ort": None,
+    }
+
+    label_pattern = re.compile(
+        r"\b(?:ANSCHRIFT|ADDRESS|ADRESSE)\b",
+        re.IGNORECASE,
+    )
+
+    postal_pattern = re.compile(
+        r"\b(?P<plz>\d{5})\s+"
+        r"(?P<ort>[A-Za-zÄÖÜäöüß]+)\b",
+        re.IGNORECASE,
+    )
+
+    # Straßenendungen gezielt erkennen.
+    street_pattern = re.compile(
+        r"(?P<strasse>"
+        r"[A-Za-zÄÖÜäöüßİı][A-Za-zÄÖÜäöüßİı-]*"
+        r"(?:STRASSE|STRAßE|STR|WEG|PLATZ|ALLEE|"
+        r"GASSE|RING|DAMM|UFER|STEIG)"
+        r")"
+        r"[.,:;)\]'\s]*"
+        r"(?P<hausnummer>\d{1,4}[a-zA-Z]?"
+        r"(?:\s*[-/]\s*\d{1,4}[a-zA-Z]?)?)"
+        r"\s*$",
+        re.IGNORECASE,
+    )
+
+    # Bekannte Beschriftungen und Behördenangaben ausschließen.
+    forbidden_pattern = re.compile(
+        r"ANSCHRIFT|ADDRESS|ADRESSE|"
+        r"AUSSTELLUNGSDATUM|BEHÖRDE|AUTHORITY|"
+        r"GEBURTSORT|PLACE OF BIRTH|"
+        r"WILLY.BRANDT",
+        re.IGNORECASE,
+    )
+
+    for index, line in enumerate(lines):
+
+        label_match = label_pattern.search(line)
+
+        if not label_match:
+            continue
+
+        nearby = [
+            line[label_match.end():].strip(" /:;,-")
+        ]
+
+        nearby.extend(lines[index + 1:index + 8])
+
+        for entry in nearby:
+
+            postal_match = postal_pattern.search(entry)
+
+            if postal_match and address["plz"] is None:
+                address["plz"] = postal_match.group("plz")
+                address["ort"] = postal_match.group("ort")
+
+            # Suche nach Straßenname und Hausnummer.
+            street_match = street_pattern.search(entry)
+
+            if not street_match:
+                continue
+
+            street_name = street_match.group("strasse").strip()
+            house_number = street_match.group("hausnummer").strip()
+
+            if forbidden_pattern.search(street_name):
+                continue
+
+            address["strasse"] = street_name
+            address["hausnummer"] = house_number
+
+            if all(address.values()):
+                return address
+
+        break
+
+    return address
+
+
+def extract_address_from_image(image):
+
+    from PIL import ImageOps, ImageEnhance
+    from collections import Counter
+
+    image = ImageOps.exif_transpose(image).convert("RGB")
+    width, height = image.size
+
+    result_address = {
+        "strasse": None,
+        "hausnummer": None,
+        "plz": None,
+        "ort": None,
+    }
+
+    # Bei zwei übereinanderliegenden Ausweisseiten:
+    # nur die untere Rückseite untersuchen.
+    if height > width * 1.15:
+        region = image.crop(
+            (0, int(height * 0.48), width, height)
+        )
+    else:
+        region = image
+
+    scale = max(
+        2,
+        min(5, int(2200 / max(region.width, 1)))
+    )
+
+    enlarged = region.resize(
+        (
+            region.width * scale,
+            region.height * scale,
+        )
+    )
+
+    gray = ImageOps.grayscale(enlarged)
+    contrast = ImageOps.autocontrast(gray)
+
+    sharp = ImageEnhance.Sharpness(
+        contrast
+    ).enhance(1.8)
+
+    variants = [
+        enlarged,
+        contrast,
+        sharp,
+    ]
+
+    results = []
+
+    for variant_number, variant in enumerate(variants):
+        for psm in (6, 11):
+
+            candidate_text = pytesseract.image_to_string(
+                variant,
+                lang="deu",
+                config=f"--psm {psm}",
+            )
+
+            candidate = extract_address_data(
+                candidate_text
+            )
+
+            # Diagnose: Nur den Anschrift-Bereich ausgeben.
+            lines = candidate_text.splitlines()
+
+            for index, line in enumerate(lines):
+                if re.search(
+                    r"ANSCHRIFT|ADDRESS|ADRESSE",
+                    line,
+                    re.IGNORECASE,
+                ):
+                    print(
+                        "\nOCR-VARIANTE:",
+                        variant_number,
+                        "PSM:",
+                        psm,
+                    )
+
+                    print("ANSCHRIFT-BEREICH:")
+
+                    for address_line in lines[index:index + 7]:
+                        print(address_line)
+
+                    break
+
+            print(
+                "OCR ADRESS-ERGEBNIS:",
+                candidate
+            )
+
+            if any(candidate.values()):
+                results.append(candidate)
+
+    if not results:
+        return result_address
+
+    postal_candidates = Counter(
+        (item["plz"], item["ort"])
+        for item in results
+        if item["plz"] and item["ort"]
+    )
+
+    if postal_candidates:
+        (plz, ort), _ = postal_candidates.most_common(1)[0]
+        result_address["plz"] = plz
+        result_address["ort"] = ort
+
+    street_candidates = Counter(
+        (
+            item["strasse"].strip().casefold(),
+            item["hausnummer"],
+        )
+        for item in results
+        if item["strasse"] and item["hausnummer"]
+    )
+
+    if street_candidates:
+        (street_name, number), count = (
+            street_candidates.most_common(1)[0]
+        )
+
+        print(
+            "BESTE STRASSE:",
+            street_name,
+            "HAUSNUMMER:",
+            number,
+            "TREFFER:",
+            count,
+        )
+
+        if count >= 2:
+            result_address["strasse"] = street_name
+            result_address["hausnummer"] = number
+
+    print("ENDGÜLTIGE OCR-ADRESSE:", result_address)
+
+    return result_address
 
 def check_required_identity_data(
     identity_data,
@@ -1367,6 +1607,15 @@ def ocr():
         )
 
 
+        address_data = extract_address_from_image(image)
+        address_complete = all(address_data.values())
+
+        # Store only a provisional OCR address. Do not treat it as verified.
+        db.collection("users").document(uid).set({
+            "ocrAddressCandidate": address_data if address_complete else None,
+            "ocrAddressConfirmed": False,
+        }, merge=True)
+
         session = (
             get_verification_session(
                 uid
@@ -1396,6 +1645,8 @@ def ocr():
 
             "rawText":
                 text,
+            "address": address_data,
+            "addressComplete": address_complete,
         })
 
 
