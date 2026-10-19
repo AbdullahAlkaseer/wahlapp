@@ -103,7 +103,15 @@ class ProgramExcerpt {
     text: json['text'] as String,
     locator: json['locator'] as String,
     kind: json['kind'] as String,
-    pdfPage: json['pdfPage'] as int?,
+    pdfPage:
+        json['pdfPage'] as int? ??
+        int.tryParse(
+          RegExp(
+                r'PDF-Seite\s+(\d+)',
+                caseSensitive: false,
+              ).firstMatch(json['locator'] as String)?.group(1) ??
+              '',
+        ),
     sourceUrl: json['sourceUrl'] as String?,
   );
 

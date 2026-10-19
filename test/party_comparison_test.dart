@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wahl_app/models/party_comparison.dart';
 import 'package:wahl_app/screens/party_comparison_screen.dart';
+import 'package:wahl_app/screens/source_pdf_screen.dart';
+import 'package:wahl_app/screens/source_web_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -60,6 +62,25 @@ void main() {
       isEmpty,
     );
   });
+
+  test(
+    'reads explicitly labelled PDF pages without guessing printed pages',
+    () {
+      ProgramExcerpt parse(String locator, {int? page}) =>
+          ProgramExcerpt.fromJson({
+            'sourceId': 'spd',
+            'topicId': 'education',
+            'text': 'Zitat',
+            'kind': 'Originalzitat',
+            'locator': locator,
+            'pdfPage': page,
+          });
+      expect(parse('PDF-Seite 14 · Bildung').pdfPage, 14);
+      expect(parse('PDF-Seite 14 · Bildung', page: 15).pdfPage, 15);
+      expect(parse('Gedruckte Seite 14').pdfPage, isNull);
+      expect(parse('Keine Seitenangabe').pdfPage, isNull);
+    },
+  );
 
   test('PDF link uses physical page rather than printed page', () {
     final topic = data.topics.firstWhere((t) => t.id == 'migration');
@@ -181,6 +202,80 @@ void main() {
     expect(find.text('Gemeinsames Wahlprogramm 2025 · CDU/CSU'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'original opens internal PDF with complete quote and physical page',
+    (tester) async {
+      await pumpScreen(tester);
+      final topic = data.topics.firstWhere((t) => t.id == 'migration');
+      final source = data.source(data.party('spd'));
+      final quote = data.quotes(data.party('spd'), topic).first;
+      final button = find.text('Im Original lesen').first;
+      await tester.scrollUntilVisible(
+        button,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final screen = tester.widget<SourcePdfScreen>(
+        find.byType(SourcePdfScreen),
+      );
+      expect(screen.url, quote.sourceUrl ?? source.url);
+      expect(screen.pdfPage, quote.pdfPage);
+      expect(screen.quote, quote.text);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('HTTP 400'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '2019 original stays unchanged and opens highlighted web reader',
+    (tester) async {
+      await pumpScreen(tester);
+      await tester.tap(find.byKey(const Key('select-left-party')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('party-search')),
+        'Die PARTEI',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('party-option-partei')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('topic-search')),
+        'demokratie',
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('topic-democracy')));
+      await tester.tap(find.byKey(const Key('topic-democracy')));
+      await tester.pumpAndSettle();
+      final button = find.text('Im Original lesen').first;
+      await tester.scrollUntilVisible(
+        button,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final screen = tester.widget<SourceWebScreen>(
+        find.byType(SourceWebScreen),
+      );
+      expect(screen.url, 'https://www.die-partei.de/2019/04/07/ordaaaaaaaaar/');
+      expect(screen.quote, 'Facebook fairstattlichen!');
+      expect(screen.title, contains('2019'));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('render comparison previews', (tester) async {
     if (!const bool.fromEnvironment('SAVE_COMPARISON_PREVIEW')) return;

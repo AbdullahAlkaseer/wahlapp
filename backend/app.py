@@ -18,6 +18,8 @@ from firebase_admin import credentials
 from firebase_admin import auth
 from firebase_admin import firestore
 
+from services.comparison_pdf import create_comparison_pdf_blueprint
+from services.comparison_sources import create_comparison_sources_blueprint
 from services.wahlkreis_service import WahlkreisService
 from services.candidate_service import CandidateService
 from services.party_list_service import PartyListService
@@ -37,6 +39,8 @@ from services.vote_submission_service import (
 app = Flask(__name__)
 
 CORS(app)
+app.register_blueprint(create_comparison_pdf_blueprint())
+app.register_blueprint(create_comparison_sources_blueprint())
 
 
 # ============================================================
@@ -310,6 +314,7 @@ def extract_identity_data(text):
     date_pattern = re.compile(
         r"\b(\d{2})[\s.\-/](\d{2})[\s.\-/](\d{4})\b"
     )
+    
 
     for line in lines:
 

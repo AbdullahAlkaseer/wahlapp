@@ -41,6 +41,19 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js" async></script>
+  <script type="module">
+    // Make PDF.js globally available before Flutter starts the Syncfusion viewer.
+    try {
+      const pdfjsLib = await import('./pdfjs/pdf.min.mjs');
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        new URL('pdfjs/pdf.worker.min.mjs', document.baseURI).href;
+      globalThis.pdfjsLib = pdfjsLib;
+    } catch (error) {
+      console.error('PDF.js konnte nicht geladen werden:', error);
+    }
+    const bootstrap = document.createElement('script');
+    bootstrap.src = 'flutter_bootstrap.js';
+    document.body.appendChild(bootstrap);
+  </script>
 </body>
 </html>

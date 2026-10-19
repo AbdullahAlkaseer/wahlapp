@@ -1,0 +1,4 @@
+# Optional tooling to rebuild/review original source locations. Not needed by Flask.
+PyMuPDF==1.26.7
+beautifulsoup4==4.15.0
+pypdf==6.21.1

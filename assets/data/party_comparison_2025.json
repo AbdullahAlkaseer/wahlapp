@@ -292,7 +292,7 @@
     },
     {
       "id": "partei",
-      "url": "https://www.die-partei.de/btw25/",
+      "url": "https://www.die-partei.de/wp-content/uploads/2025/02/20250108_Trifold_Kanzler_web.pdf",
       "title": "Wahlprogramm 2025 · Die PARTEI",
       "kind": "Wahlprogramm",
       "year": 2025,
@@ -463,12 +463,12 @@
     },
     {
       "id": "bueso_btw25",
-      "url": "https://bueso.de/sites/default/files/bundestagswahl2025.pdf",
-      "title": "BüSo-Forderungen zur Bundestagswahl 2025: Frieden durch Entwicklung!",
-      "kind": "Bundestagswahlprogramm / Forderungen",
+      "url": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/",
+      "title": "Forderungen zur Bundestagswahl 2025 · BüSo",
+      "kind": "Wahlaufruf",
       "year": 2025,
-      "note": "Programmatische Eckpunkte zur Bundestagswahl 2025.",
-      "checkedOn": "2026-10-06"
+      "note": "Offizielle Textfassung des Wahlaufrufs 2025. Der bisherige PDF-Download ist nicht mehr erreichbar.",
+      "checkedOn": "2026-10-19"
     },
     {
       "id": "bueso_grundsatz",
@@ -481,12 +481,12 @@
     },
     {
       "id": "werteunion_programm_2024_official",
-      "url": "https://werteunion.de/wp-content/uploads/2024/11/Parteiprogramm_V5.pdf",
-      "title": "Parteiprogramm · WerteUnion",
-      "kind": "Parteiprogramm",
+      "url": "https://abakusdotnews.wordpress.com/wp-content/uploads/2024/02/gruendungsprogramm_17022024_endg.pdf",
+      "title": "Gründungsprogramm 2024 · WerteUnion (Archivkopie)",
+      "kind": "Gründungsprogramm",
       "year": 2024,
-      "note": "Offizielles Parteiprogramm; verwendet für ergänzende Positionen.",
-      "checkedOn": "2026-10-06"
+      "note": "Archivkopie des Gründungsprogramms vom 17.02.2024. Der frühere Parteidownload ist nicht mehr erreichbar; kein Programm von 2026.",
+      "checkedOn": "2026-10-19"
     },
     {
       "id": "werteunion_info_official",
@@ -643,7 +643,8 @@
       "sourceId": "spd",
       "topicId": "education",
       "text": "Gute Bildung für alle Kinder und Jugendlichen in Deutschland ist die Basis für eine gute Zukunft unseres Landes.",
-      "locator": "PDF-Seite 14 · Bildung",
+      "locator": "PDF-Seite 15 · Bildung",
+      "pdfPage": 15,
       "kind": "Originalzitat"
     },
     {
@@ -674,7 +675,8 @@
       "sourceId": "spd",
       "topicId": "climate",
       "text": "Wir sind sicher, dass man auch im konventionellen Bereich mit kluger Landwirtschaft gut und nachhaltig arbeiten kann: bodenschonend, tierwohlgerecht, klimaangepasst.",
-      "locator": "PDF-Seite 53 · Landwirtschaft/Klima",
+      "locator": "PDF-Seite 54 · Landwirtschaft/Klima",
+      "pdfPage": 54,
       "kind": "Originalzitat"
     },
     {
@@ -689,36 +691,41 @@
       "sourceId": "spd",
       "topicId": "security",
       "text": "Wir wollen Sicherheitsbehörden und Justiz stärken.",
-      "locator": "PDF-Seite 41 · Sicherheit",
+      "locator": "PDF-Seite 42 · Sicherheit",
+      "pdfPage": 42,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "spd",
       "topicId": "foreign",
       "text": "Unser Ziel ist es, in einem starken Europa für ein verlässliches, stabiles und sicheres internationales Umfeld zu sorgen.",
-      "locator": "PDF-Seite 56 · Internationale Verantwortung",
-      "kind": "Originalzitat"
+      "locator": "PDF-Seite 57 · Internationale Verantwortung",
+      "kind": "Originalzitat",
+      "pdfPage": 57
     },
     {
       "sourceId": "spd",
       "topicId": "democracy",
       "text": "Demokratie ist eine hohe zivilisatorische Errungenschaft. Sie muss gelernt, gelebt und verteidigt werden.",
-      "locator": "PDF-Seite 39 · Demokratie",
+      "locator": "PDF-Seite 40 · Demokratie",
+      "pdfPage": 40,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "spd",
       "topicId": "family",
       "text": "Wir machen Familien stark.",
-      "locator": "PDF-Seite 24 · Familie",
+      "locator": "PDF-Seite 26 · Familie",
+      "pdfPage": 26,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "spd",
       "topicId": "animals",
-      "text": "Wir wollen eine stärkere Honorierung und Vergütung von Leistungen, die ... dem Tierschutz zugutekommen.",
-      "locator": "PDF-Seite 52 · Landwirtschaft/Tierschutz",
-      "kind": "Originalzitat"
+      "text": "Ziel ist eine stärkere Honorierung und Vergütung von Leistungen, die ... dem Tierschutz zugutekommen.",
+      "locator": "PDF-Seite 53 · Tiere & Landwirtschaft",
+      "kind": "Originalauszug",
+      "pdfPage": 53
     },
     {
       "sourceId": "gruene",
@@ -731,16 +738,18 @@
     {
       "sourceId": "gruene",
       "topicId": "education",
-      "text": "Bildung und Forschung",
-      "locator": "Grüne Themenübersicht",
-      "kind": "Originalzitat"
+      "text": "Hochschulen sind Orte der Bildung, Wissenschaft und Forschung.",
+      "locator": "PDF-Seite 80 · Bildung & Forschung",
+      "kind": "Originalauszug",
+      "pdfPage": 80
     },
     {
       "sourceId": "gruene",
       "topicId": "economy",
-      "text": "Die Wirtschaft dient den Menschen und dem Gemeinwohl, nicht anders herum.",
-      "locator": "Grünes Grundsatzprogramm · Wirtschaft",
-      "kind": "Originalzitat"
+      "text": "Für eine starke europäische Wirtschaft",
+      "locator": "PDF-Seite 20 · Wirtschaft & Arbeit",
+      "kind": "Originalüberschrift",
+      "pdfPage": 20
     },
     {
       "sourceId": "gruene",
@@ -753,9 +762,10 @@
     {
       "sourceId": "gruene",
       "topicId": "health",
-      "text": "Die Gesundheitsversorgung muss krisenfester werden.",
-      "locator": "Grünes Grundsatzprogramm · Gesundheit und Pflege",
-      "kind": "Originalzitat"
+      "text": "Für eine gute Gesundheitsversorgung überall",
+      "locator": "PDF-Seite 87 · Gesundheit & Pflege",
+      "kind": "Originalüberschrift",
+      "pdfPage": 87
     },
     {
       "sourceId": "gruene",
@@ -768,44 +778,50 @@
     {
       "sourceId": "gruene",
       "topicId": "social",
-      "text": "Niemand soll unterhalb des Existenzminimums leben müssen.",
-      "locator": "Grünes Grundsatzprogramm · Sicherheitsversprechen",
-      "kind": "Originalzitat"
+      "text": "Das Bürgergeld soll vor Armut schützen, indem es ein soziokulturelles Existenzminimum gewährleistet und die Teilhabe an unserer Gesellschaft ermöglicht.",
+      "locator": "PDF-Seite 99 · Rente & Soziales",
+      "kind": "Originalauszug",
+      "pdfPage": 99
     },
     {
       "sourceId": "gruene",
       "topicId": "security",
-      "text": "Wir wollen, dass die Polizei eine gute personelle Ausstattung und Ausbildung hat.",
-      "locator": "Grüne Seite · Frieden und Sicherheit",
-      "kind": "Originalzitat"
+      "text": "Wir wollen mit Investitionen auch dafür sorgen, dass die Polizei in modernen Liegenschaften und mit guter Ausrüstung arbeiten kann, auch digital.",
+      "locator": "PDF-Seite 133 · Innere Sicherheit",
+      "kind": "Originalauszug",
+      "pdfPage": 133
     },
     {
       "sourceId": "gruene",
       "topicId": "foreign",
-      "text": "Wir setzen auf internationale Partnerschaften in Europa, Amerika und im Globalen Süden.",
-      "locator": "Grüne Seite · Aktive Außenpolitik",
-      "kind": "Originalzitat"
+      "text": "Wir gehen sie an durch internationale Partnerschaften in gegenseitigem Interesse: für Klima und Biodiversität, für globale Gesundheit, für nachhaltigen Wohlstand, für menschliche Sicherheit und für Menschenrechte.",
+      "locator": "PDF-Seite 156 · Europa & Außenpolitik",
+      "kind": "Originalauszug",
+      "pdfPage": 156
     },
     {
       "sourceId": "gruene",
       "topicId": "democracy",
-      "text": "Wir schützen Klima & Wirtschaft, sorgen für Gerechtigkeit, verteidigen Demokratie & Freiheit und schaffen Frieden & Sicherheit.",
-      "locator": "Grüne Themenübersicht",
-      "kind": "Originalzitat"
+      "text": "Für demokratischen Zusammenhalt",
+      "locator": "PDF-Seite 105 · Demokratie & Digitales",
+      "kind": "Originalüberschrift",
+      "pdfPage": 105
     },
     {
       "sourceId": "gruene",
       "topicId": "family",
-      "text": "Kinderbetreuung und die Pflege von Angehörigen und Freund*innen sind keine Privatsache, sondern eine gesamtgesellschaftliche Aufgabe.",
-      "locator": "Grünes Grundsatzprogramm · Geschlechtergerechtigkeit",
-      "kind": "Originalzitat"
+      "text": "Alle Familien sollen sich daher auf gute und unterstützende Rahmenbedingungen verlassen können.",
+      "locator": "PDF-Seite 81 · Familie & Gleichstellung",
+      "kind": "Originalauszug",
+      "pdfPage": 81
     },
     {
       "sourceId": "gruene",
       "topicId": "animals",
-      "text": "Jede Tierhaltung ist an ihren umfassenden Bedürfnissen auszurichten, denn auch Tieren steht ein gutes und gesundes Leben zu.",
-      "locator": "Grünes Grundsatzprogramm · Tierschutz",
-      "kind": "Originalzitat"
+      "text": "um die Lebensbedingungen für alle Tiere zu verbessern und die Haltung den Bedürfnissen der Tiere anzupassen",
+      "locator": "PDF-Seite 58 · Tiere & Landwirtschaft",
+      "kind": "Originalauszug",
+      "pdfPage": 58
     },
     {
       "sourceId": "fdp",
@@ -825,9 +841,10 @@
     {
       "sourceId": "fdp",
       "topicId": "economy",
-      "text": "Wir wollen die europäischen Klimaziele sicher und so kostengünstig wie möglich erreichen.",
-      "locator": "Wahlprogramm 2025 · Wirtschaft/Klima",
-      "kind": "Originalzitat"
+      "text": "Wir Freie Demokraten wollen die europäischen Klimaziele sicher und so kostengünstig wie möglich erreichen.",
+      "locator": "Originalwebseite · Wirtschaft & Arbeit",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "fdp",
@@ -847,9 +864,10 @@
     {
       "sourceId": "fdp",
       "topicId": "climate",
-      "text": "Wir wollen die europäischen Klimaziele sicher und so kostengünstig wie möglich erreichen.",
-      "locator": "Wahlprogramm 2025 · Umwelt- und Klimaschutz",
-      "kind": "Originalzitat"
+      "text": "Wir Freie Demokraten wollen die europäischen Klimaziele sicher und so kostengünstig wie möglich erreichen.",
+      "locator": "Originalwebseite · Klima & Energie",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "fdp",
@@ -945,9 +963,10 @@
     {
       "sourceId": "afd",
       "topicId": "social",
-      "text": "Rente, Soziales & Gesundheit",
-      "locator": "AfD Bundestagswahlprogramm 2025 · Kapitelübersicht",
-      "kind": "Originalzitat"
+      "text": "Soziale Marktwirtschaft und Gesundheit",
+      "locator": "PDF-Seite 10 · Rente & Soziales",
+      "kind": "Originalüberschrift",
+      "pdfPage": 10
     },
     {
       "sourceId": "afd",
@@ -961,29 +980,33 @@
       "sourceId": "afd",
       "topicId": "foreign",
       "text": "Außenpolitik",
-      "locator": "AfD Bundestagswahlprogramm 2025 · Äußere Sicherheit",
+      "locator": "PDF-Seite 87 · AfD Bundestagswahlprogramm 2025 · Äußere Sicherheit",
+      "pdfPage": 87,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "afd",
       "topicId": "democracy",
-      "text": "Demokratie & Rechtsstaat",
-      "locator": "AfD Bundestagswahlprogramm 2025 · Kapitelübersicht",
-      "kind": "Originalzitat"
+      "text": "Demokratie und Rechtsstaat",
+      "locator": "PDF-Seite 128 · Demokratie & Digitales",
+      "kind": "Originalüberschrift",
+      "pdfPage": 128
     },
     {
       "sourceId": "afd",
       "topicId": "family",
-      "text": "Familie & Demografie",
-      "locator": "AfD Bundestagswahlprogramm 2025 · Kapitelübersicht",
-      "kind": "Originalzitat"
+      "text": "Familie und Demografie",
+      "locator": "PDF-Seite 144 · Familie & Gleichstellung",
+      "kind": "Originalüberschrift",
+      "pdfPage": 144
     },
     {
       "sourceId": "afd",
       "topicId": "animals",
-      "text": "Tierschutz & -wohl",
-      "locator": "AfD Bundestagswahlprogramm 2025 · Landwirtschaft, Umwelt & Klima",
-      "kind": "Originalzitat"
+      "text": "Tierschutz und Tierwohl",
+      "locator": "PDF-Seite 77 · Tiere & Landwirtschaft",
+      "kind": "Originalüberschrift",
+      "pdfPage": 77
     },
     {
       "sourceId": "cdu",
@@ -997,15 +1020,17 @@
       "sourceId": "cdu",
       "topicId": "education",
       "text": "Kinder sind unsere Zukunft und brauchen beste Startmöglichkeiten von Anfang an – und zwar alle.",
-      "locator": "Offizielle Wahlprogramm-Seite · Für gute Bildung",
+      "locator": "PDF-Seite 9 · Offizielle Wahlprogramm-Seite · Für gute Bildung",
+      "pdfPage": 9,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "cdu",
       "topicId": "economy",
       "text": "Aufbruch für die Wirtschaft – mit neuer Freiheit Kräfte freisetzen.",
-      "locator": "Offizielle Wahlprogramm-Seite · Kapitel Wirtschaft",
-      "kind": "Originalzitat"
+      "locator": "PDF-Seite 4 · Offizielle Wahlprogramm-Seite · Kapitel Wirtschaft",
+      "kind": "Originalzitat",
+      "pdfPage": 4
     },
     {
       "sourceId": "cdu",
@@ -1019,15 +1044,17 @@
       "sourceId": "cdu",
       "topicId": "health",
       "text": "Wir stehen für eine hochwertige Gesundheitsversorgung, die auch auf dem Land verlässlich funktioniert.",
-      "locator": "Offizielle Wahlprogramm-Seite · Für gute Gesundheit und Pflege",
+      "locator": "PDF-Seite 9 · Offizielle Wahlprogramm-Seite · Für gute Gesundheit und Pflege",
+      "pdfPage": 9,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "cdu",
       "topicId": "climate",
       "text": "Wir setzen auf den Emissionshandel. Er ist das richtige Instrument, um die Emissionsmenge effizient zu begrenzen.",
-      "locator": "Kurzfassung Wahlprogramm · Klima",
-      "kind": "Originalzitat"
+      "locator": "PDF-Seite 4 · Kurzfassung Wahlprogramm · Klima",
+      "kind": "Originalzitat",
+      "pdfPage": 4
     },
     {
       "sourceId": "cdu",
@@ -1040,37 +1067,42 @@
     {
       "sourceId": "cdu",
       "topicId": "security",
-      "text": "Wir werden Recht und Ordnung wieder durchsetzen.",
-      "locator": "Gemeinsames Wahlprogramm · Innere Sicherheit",
-      "kind": "Originalzitat"
+      "text": "Ja zu Recht und Ordnung",
+      "locator": "PDF-Seite 38 · Innere Sicherheit",
+      "kind": "Originalüberschrift",
+      "pdfPage": 38
     },
     {
       "sourceId": "cdu",
       "topicId": "foreign",
       "text": "Verantwortung in Europa und der Welt übernehmen.",
-      "locator": "Offizielle Wahlprogramm-Seite · Europa und Welt",
-      "kind": "Originalzitat"
+      "locator": "PDF-Seite 7 · Offizielle Wahlprogramm-Seite · Europa und Welt",
+      "kind": "Originalzitat",
+      "pdfPage": 7
     },
     {
       "sourceId": "cdu",
       "topicId": "democracy",
       "text": "Wir wollen handeln und Vertrauen zurückgewinnen – schneller, effizienter, digital und mit schlankeren Strukturen.",
-      "locator": "Offizielle Wahlprogramm-Seite · Funktionierender Staat",
+      "locator": "PDF-Seite 10 · Offizielle Wahlprogramm-Seite · Funktionierender Staat",
+      "pdfPage": 10,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "cdu",
       "topicId": "family",
       "text": "Wir verbessern Elternzeit und Elterngeld. Sie geben Familien mehr Zeit und unterstützen den Wunsch nach Aufgabenteilung.",
-      "locator": "Offizielle Wahlprogramm-Seite · Familien unterstützen",
-      "kind": "Originalzitat"
+      "locator": "PDF-Seite 8 · Offizielle Wahlprogramm-Seite · Familien unterstützen",
+      "kind": "Originalzitat",
+      "pdfPage": 8
     },
     {
       "sourceId": "cdu",
       "topicId": "animals",
-      "text": "Tierschutz und Tierwohl sind für uns eine Selbstverständlichkeit.",
-      "locator": "Offizielle Wahlprogramm-Seite · Landwirtschaft",
-      "kind": "Originalzitat"
+      "text": "Wir unterstützen unsere Landwirte bei der artgerechten Tierhaltung für mehr Tierwohl.",
+      "locator": "PDF-Seite 37 · Tiere & Landwirtschaft",
+      "kind": "Originalauszug",
+      "pdfPage": 37
     },
     {
       "sourceId": "linke",
@@ -1170,16 +1202,16 @@
       "sourceId": "fw",
       "topicId": "education",
       "text": "Bildung als zentrale Grundlage",
-      "locator": "Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
-      "pdfPage": null,
+      "locator": "PDF-Seite 86 · Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
+      "pdfPage": 86,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "fw",
       "topicId": "economy",
       "text": "Wirtschaft für Deutschland",
-      "locator": "Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
-      "pdfPage": null,
+      "locator": "PDF-Seite 18 · Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
+      "pdfPage": 18,
       "kind": "Originalzitat"
     },
     {
@@ -1194,64 +1226,64 @@
       "sourceId": "fw",
       "topicId": "health",
       "text": "Gesundheit für Deutschland",
-      "locator": "Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
-      "pdfPage": null,
+      "locator": "PDF-Seite 71 · Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
+      "pdfPage": 71,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "fw",
       "topicId": "climate",
       "text": "Klimavorreiter und Innovatoren",
-      "locator": "Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
-      "pdfPage": null,
+      "locator": "PDF-Seite 47 · Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
+      "pdfPage": 47,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "fw",
       "topicId": "social",
-      "text": "auskömmliche Renten",
-      "locator": "Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
-      "pdfPage": null,
-      "kind": "Originalzitat"
+      "text": "Wir setzen uns dafür ein, dass niemand im Alter in Armut leben muss.",
+      "locator": "PDF-Seite 69 · Rente & Soziales",
+      "pdfPage": 69,
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "fw",
       "topicId": "security",
       "text": "Sicherheit ist die Kernaufgabe des Staates",
-      "locator": "Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
-      "pdfPage": null,
+      "locator": "PDF-Seite 47 · Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
+      "pdfPage": 47,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "fw",
       "topicId": "foreign",
       "text": "Friedenssicherung oder -schaffung ist unser wichtigstes Ziel",
-      "locator": "Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
-      "pdfPage": null,
+      "locator": "PDF-Seite 58 · Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
+      "pdfPage": 58,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "fw",
       "topicId": "democracy",
       "text": "Grundgesetz als Basis allen Handelns verteidigen",
-      "locator": "Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
-      "pdfPage": null,
+      "locator": "PDF-Seite 47 · Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
+      "pdfPage": 47,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "fw",
       "topicId": "family",
       "text": "Familien in Krisenzeiten stabilisieren",
-      "locator": "Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
-      "pdfPage": null,
+      "locator": "PDF-Seite 11 · Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
+      "pdfPage": 11,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "fw",
       "topicId": "animals",
       "text": "Tierwohl",
-      "locator": "Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
-      "pdfPage": null,
+      "locator": "PDF-Seite 31 · Offizielles Bundestagswahlprogramm 2025 · thematischer Abschnitt",
+      "pdfPage": 31,
       "kind": "Originalzitat"
     },
     {
@@ -1329,9 +1361,10 @@
     {
       "sourceId": "tierschutz",
       "topicId": "family",
-      "text": "Wir fordern die Vereinbarkeit von Beruf und Familie.",
-      "locator": "PDF-Seite 23",
-      "kind": "Originalzitat"
+      "text": "Förderung der Vereinbarkeit von Beruf und Familie, Ausbau und Finanzierung der Kinder-, Kranken- und Altersbetreuung (ambulante Pflege, Pflegeheime)",
+      "locator": "Originalwebseite · Familie & Gleichstellung",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "tierschutz",
@@ -1359,10 +1392,11 @@
     {
       "sourceId": "basis",
       "topicId": "economy",
-      "text": "Wirtschaft soll den Menschen dienen, nicht umgekehrt.",
-      "locator": "Wirtschaft & Finanzen",
-      "kind": "Originalzitat",
-      "sourceUrl": "https://diebasis-partei.de/portfolio/wirtschaft-finanzen/"
+      "text": "eine Gesellschaft, in der die Wirtschaft und das Geld wieder uns Menschen dient, nicht umgekehrt!",
+      "locator": "Originalwebseite · Wirtschaft & Arbeit",
+      "kind": "Originalauszug",
+      "sourceUrl": "https://diebasis-partei.de/portfolio/wirtschaft-finanzen/",
+      "pdfPage": null
     },
     {
       "sourceId": "basis",
@@ -1450,19 +1484,19 @@
       "sourceId": "partei",
       "topicId": "education",
       "text": "Sondervermögen Bildung",
-      "locator": "Bundestagswahlprogramm 2025 · Bildung (satirisch)",
-      "pdfPage": null,
+      "locator": "PDF-Seite 2 · Bundestagswahlprogramm 2025 · Bildung (satirisch)",
+      "pdfPage": 2,
       "kind": "Originalzitat",
-      "sourceUrl": "https://www.die-partei.de/btw25/"
+      "sourceUrl": "https://www.die-partei.de/wp-content/uploads/2025/02/20250108_Trifold_Kanzler_web.pdf"
     },
     {
       "sourceId": "partei",
       "topicId": "economy",
       "text": "Wer arbeiten will, wird arbeiten dürfen!",
-      "locator": "Bundestagswahlprogramm 2025 · Wirtschaft (satirisch)",
-      "pdfPage": null,
+      "locator": "PDF-Seite 2 · Bundestagswahlprogramm 2025 · Wirtschaft (satirisch)",
+      "pdfPage": 2,
       "kind": "Originalzitat",
-      "sourceUrl": "https://www.die-partei.de/btw25/"
+      "sourceUrl": "https://www.die-partei.de/wp-content/uploads/2025/02/20250108_Trifold_Kanzler_web.pdf"
     },
     {
       "sourceId": "partei",
@@ -1477,54 +1511,54 @@
       "sourceId": "partei",
       "topicId": "health",
       "text": "Bleiben Sie ruhig und entspannen Sie sich bei einer Zigarette",
-      "locator": "Bundestagswahlprogramm 2025 · Gesundheit (satirisch)",
-      "pdfPage": null,
+      "locator": "PDF-Seite 2 · Bundestagswahlprogramm 2025 · Gesundheit (satirisch)",
+      "pdfPage": 2,
       "kind": "Originalzitat",
-      "sourceUrl": "https://www.die-partei.de/btw25/"
+      "sourceUrl": "https://www.die-partei.de/wp-content/uploads/2025/02/20250108_Trifold_Kanzler_web.pdf"
     },
     {
       "sourceId": "partei",
       "topicId": "climate",
       "text": "Energie kann man nie genug haben",
-      "locator": "Bundestagswahlprogramm 2025 · Energie (satirisch)",
-      "pdfPage": null,
+      "locator": "PDF-Seite 2 · Bundestagswahlprogramm 2025 · Energie (satirisch)",
+      "pdfPage": 2,
       "kind": "Originalzitat",
-      "sourceUrl": "https://www.die-partei.de/btw25/"
+      "sourceUrl": "https://www.die-partei.de/wp-content/uploads/2025/02/20250108_Trifold_Kanzler_web.pdf"
     },
     {
       "sourceId": "partei",
       "topicId": "social",
       "text": "Das wird schon!",
-      "locator": "Bundestagswahlprogramm 2025 · Rente (satirisch)",
-      "pdfPage": null,
+      "locator": "PDF-Seite 1 · Bundestagswahlprogramm 2025 · Rente (satirisch)",
+      "pdfPage": 1,
       "kind": "Originalzitat",
-      "sourceUrl": "https://www.die-partei.de/btw25/"
+      "sourceUrl": "https://www.die-partei.de/wp-content/uploads/2025/02/20250108_Trifold_Kanzler_web.pdf"
     },
     {
       "sourceId": "partei",
       "topicId": "security",
       "text": "Meta-Konzern erwerben",
-      "locator": "Bundestagswahlprogramm 2025 · Innere Sicherheit (satirisch)",
-      "pdfPage": null,
+      "locator": "PDF-Seite 2 · Bundestagswahlprogramm 2025 · Innere Sicherheit (satirisch)",
+      "pdfPage": 2,
       "kind": "Originalzitat",
-      "sourceUrl": "https://www.die-partei.de/btw25/"
+      "sourceUrl": "https://www.die-partei.de/wp-content/uploads/2025/02/20250108_Trifold_Kanzler_web.pdf"
     },
     {
       "sourceId": "partei",
       "topicId": "foreign",
-      "text": "Frieden schaffen mit Kriegswaffen!",
-      "locator": "Bundestagswahl 2025 · Außenpolitik (satirisch)",
+      "text": "keine weitere Militarisierung der EU!",
+      "locator": "Europawahlprogramm 2019 · Originalwebseite",
       "pdfPage": null,
-      "kind": "Originalzitat",
-      "sourceUrl": "https://www.die-partei.de/2025/02/10/das-partei-wahlprogramm-zur-bundestagswahl-2025/"
+      "kind": "Originalauszug",
+      "sourceUrl": "https://www.die-partei.de/2019/04/07/ordaaaaaaaaar/"
     },
     {
       "sourceId": "partei",
       "topicId": "democracy",
-      "text": "Facebook fairstaatlichen!",
-      "locator": "EU-Wahlprogramm 2019 · Digitales (satirisch)",
+      "text": "Facebook fairstattlichen!",
+      "locator": "Originalwebseite · Demokratie & Digitales",
       "pdfPage": null,
-      "kind": "Originalzitat",
+      "kind": "Originalauszug",
       "sourceUrl": "https://www.die-partei.de/2019/04/07/ordaaaaaaaaar/"
     },
     {
@@ -1549,88 +1583,97 @@
       "sourceId": "todenhoefer",
       "topicId": "migration",
       "text": "Weniger Flüchtlinge aufnehmen, aber die Aufgenommenen besser behandeln",
-      "locator": "PDF-Seite 20 · Punkt 18",
-      "pdfPage": 20,
+      "locator": "PDF-Seite 46 · Punkt 18",
+      "pdfPage": 46,
       "kind": "Originalüberschrift"
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "education",
       "text": "Deutschland braucht ein neues Schulsystem",
-      "locator": "PDF-Seite 15 · Punkt 13",
-      "pdfPage": 15,
+      "locator": "PDF-Seite 45 · Punkt 13",
+      "pdfPage": 45,
       "kind": "Originalüberschrift"
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "economy",
       "text": "Anreize für Unternehmen müssen geschaffen werden, damit Deutschland wieder ein wettbewerbsfähiger und innovativer Standort wird.",
-      "locator": "PDF-Seite 60",
-      "kind": "Originalauszug"
+      "locator": "PDF-Seite 61",
+      "kind": "Originalauszug",
+      "pdfPage": 61
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "housing",
       "text": "jedes Jahr ... eine Million klimafreundliche Wohnungen oder Häuser zu bauen.",
-      "locator": "PDF-Seite 66",
+      "locator": "PDF-Seite 67",
+      "pdfPage": 67,
       "kind": "Originalauszug"
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "health",
       "text": "Wir erklären den Pflegenotstand und fordern eine Gesundheitsreform",
-      "locator": "PDF-Seite 73 · Punkt 15",
+      "locator": "PDF-Seite 74 · Punkt 15",
+      "pdfPage": 74,
       "kind": "Originalüberschrift"
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "climate",
       "text": "Das Klimaproblem kann nur global gelöst werden",
-      "locator": "PDF-Seite 98",
+      "locator": "PDF-Seite 99",
+      "pdfPage": 99,
       "kind": "Originalüberschrift"
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "social",
       "text": "Der Staat muss der jungen Generation tatkräftig helfen, sich zusätzlich eine private Altersversorgung aufzubauen.",
-      "locator": "PDF-Seite 72",
+      "locator": "PDF-Seite 73",
+      "pdfPage": 73,
       "kind": "Originalauszug"
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "security",
-      "text": "Die Einrichtung einer unabhängigen Meldestelle würde sicherstellen, dass Vorwürfe gegen Polizeibeamte unvoreingenommen und transparent untersucht werden.",
-      "locator": "PDF-Seite 78",
-      "kind": "Originalauszug"
+      "text": "Die Einrichtung einer unabhängigen Meldestelle würde sicherstellen, dass Vorwürfe gegen Polizeibeamte und beamtinnen unvoreingenommen und transparent untersucht werden.",
+      "locator": "PDF-Seite 79 · Innere Sicherheit",
+      "kind": "Originalauszug",
+      "pdfPage": 79
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "foreign",
       "text": "Stopp aller Militäreinsätze im Ausland",
-      "locator": "PDF-Seite 23 · Punkt 19",
-      "pdfPage": 23,
+      "locator": "PDF-Seite 46 · Punkt 19",
+      "pdfPage": 46,
       "kind": "Originalüberschrift"
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "democracy",
       "text": "Wir setzen uns für ein Wahlrecht ab 16 Jahren, bundesweit für Landtags- und Bundestagswahlen ein.",
-      "locator": "PDF-Seite 73",
-      "kind": "Originalauszug"
+      "locator": "PDF-Seite 74",
+      "kind": "Originalauszug",
+      "pdfPage": 74
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "family",
       "text": "Junge Familien mit Kindern stärker unterstützen",
-      "locator": "PDF-Seite 67 · Punkt 12",
+      "locator": "PDF-Seite 68 · Punkt 12",
+      "pdfPage": 68,
       "kind": "Originalüberschrift"
     },
     {
       "sourceId": "todenhoefer",
       "topicId": "animals",
       "text": "führend in den Bereichen Medizin, Gesundheit sowie des Klima- und Tierschutzes.",
-      "locator": "PDF-Seite 113",
-      "kind": "Originalauszug"
+      "locator": "PDF-Seite 114",
+      "kind": "Originalauszug",
+      "pdfPage": 114
     },
     {
       "sourceId": "piraten",
@@ -1732,48 +1775,48 @@
       "sourceId": "volt",
       "topicId": "migration",
       "text": "Flucht und Migration sind zentrale Herausforderungen unserer Zeit.",
-      "locator": "PDF-Seite 134 · Flucht und Migration",
-      "pdfPage": 134,
+      "locator": "PDF-Seite 135 · Flucht und Migration",
+      "pdfPage": 135,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "volt",
       "topicId": "education",
       "text": "Bildung ist der Schlüssel zu einer gerechten Gesellschaft.",
-      "locator": "PDF-Seite 85 · Bildung",
-      "pdfPage": 85,
+      "locator": "PDF-Seite 86 · Bildung",
+      "pdfPage": 86,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "volt",
       "topicId": "economy",
       "text": "Klimaneutralität, Wettbewerbsfähigkeit und soziale Gerechtigkeit dürfen nicht gegeneinander ausgespielt werden.",
-      "locator": "PDF-Seite 47 · Wirtschaft",
-      "pdfPage": 47,
+      "locator": "PDF-Seite 48 · Wirtschaft",
+      "pdfPage": 48,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "volt",
       "topicId": "housing",
-      "text": "Wir brauchen neuen Wohnraum, der bezahlbar ist.",
-      "locator": "PDF-Seite 93 · Wohnen",
-      "pdfPage": 93,
-      "kind": "Originalzitat"
+      "text": "Dafür brauchen wir Wohnraum, der bezahlbar ist",
+      "locator": "PDF-Seite 94 · Wohnen & Mieten",
+      "pdfPage": 94,
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "volt",
       "topicId": "health",
       "text": "Gesundheit ist die Grundlage für ein würdevolles Leben und eine starke Gesellschaft.",
-      "locator": "PDF-Seite 122 · Gesundheit",
-      "pdfPage": 122,
+      "locator": "PDF-Seite 123 · Gesundheit",
+      "pdfPage": 123,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "volt",
       "topicId": "climate",
       "text": "Dafür ist es notwendig, dass wir die Emissionen in Deutschland in den nächsten Jahren stark senken.",
-      "locator": "PDF-Seite 47 · Klimaneutralität",
-      "pdfPage": 47,
+      "locator": "PDF-Seite 48 · Klimaneutralität",
+      "pdfPage": 48,
       "kind": "Originalzitat"
     },
     {
@@ -1788,136 +1831,136 @@
       "sourceId": "volt",
       "topicId": "security",
       "text": "Die innere Sicherheit muss vom Staat jederzeit gewährleistet werden.",
-      "locator": "PDF-Seite 31 · Innere Sicherheit",
-      "pdfPage": 31,
+      "locator": "PDF-Seite 32 · Innere Sicherheit",
+      "pdfPage": 32,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "volt",
       "topicId": "foreign",
       "text": "Das Einstimmigkeitsprinzip wird in zentralen Bereichen wie der Außen- und Haushaltspolitik abgeschafft.",
-      "locator": "PDF-Seite 11 · EU und Außenpolitik",
-      "pdfPage": 11,
+      "locator": "PDF-Seite 12 · EU und Außenpolitik",
+      "pdfPage": 12,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "volt",
       "topicId": "democracy",
       "text": "Eine starke Demokratie braucht gerechte Wahlen, transparente Entscheidungsprozesse und die aktive Beteiligung der Bürgerschaft.",
-      "locator": "PDF-Seite 16 · Demokratie stärken",
-      "pdfPage": 16,
+      "locator": "PDF-Seite 17 · Demokratie stärken",
+      "pdfPage": 17,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "volt",
       "topicId": "family",
       "text": "Eine Individualbesteuerung und ein höheres Kindergeld ersetzen das Ehegattensplitting.",
-      "locator": "PDF-Seite 150 · Familie und Gleichstellung",
-      "pdfPage": 150,
+      "locator": "PDF-Seite 151 · Familie und Gleichstellung",
+      "pdfPage": 151,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "volt",
       "topicId": "animals",
       "text": "Ein höheres Tierwohl in der Landwirtschaft ist essentiell für eine nachhaltige und verantwortungsbewusste Agrarwirtschaft.",
-      "locator": "PDF-Seite 82 · Tierwohl in der Landwirtschaft",
-      "pdfPage": 82,
+      "locator": "PDF-Seite 83 · Tierwohl in der Landwirtschaft",
+      "pdfPage": 83,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "oedp",
       "topicId": "migration",
       "text": "Wir fordern, bei der Integration das Schubladendenken zu beenden und leichter einen Spurwechsel vom Asyl zur Arbeitsmigration möglich zu machen.",
-      "locator": "PDF-Seite 29 · Migration und Integration",
-      "pdfPage": 29,
+      "locator": "PDF-Seite 27 · Migration und Integration",
+      "pdfPage": 27,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "oedp",
       "topicId": "education",
       "text": "Die ganzheitliche und altersgerechte Entwicklung der Persönlichkeit soll vorrangiges Bildungsziel sein.",
-      "locator": "PDF-Seite 21 · Ganzheitliche Bildung und Erziehung",
-      "pdfPage": 21,
+      "locator": "PDF-Seite 19 · Ganzheitliche Bildung und Erziehung",
+      "pdfPage": 19,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "oedp",
       "topicId": "economy",
-      "text": "Wachstumszwang stoppen: „Stetiges und angemessenes Wirtschaftswachstum“ darf kein Staatsziel mehr sein.",
-      "locator": "PDF-Seite 35 · Wirtschaft und Gemeinwohl",
-      "pdfPage": 35,
-      "kind": "Originalzitat"
+      "text": "Wachstumszwang stoppen: „Stetiges und angemessenes Wirtschaftswachstum“ (§ 1 StabG) darf kein Staatsziel mehr sein.",
+      "locator": "PDF-Seite 32 · Wirtschaft & Arbeit",
+      "pdfPage": 32,
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "oedp",
       "topicId": "housing",
       "text": "Die ÖDP fordert eine Bundesregelung, damit Kommunen preisgebundenen Wohnungsbau bis zu einem gewissen Prozentsatz der Wohnfläche bei Geschossbauten vorschreiben können.",
-      "locator": "PDF-Seite 13 · Verteilungsgerechtigkeit",
-      "pdfPage": 13,
+      "locator": "PDF-Seite 11 · Verteilungsgerechtigkeit",
+      "pdfPage": 11,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "oedp",
       "topicId": "health",
       "text": "Unser Gesundheitssystem ist Teil der allgemeinen Daseinsvorsorge und hat ausschließlich dem Menschen zu dienen.",
-      "locator": "PDF-Seite 19 · Gesundheit",
-      "pdfPage": 19,
+      "locator": "PDF-Seite 17 · Gesundheit",
+      "pdfPage": 17,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "oedp",
       "topicId": "climate",
       "text": "Einhaltung des 1,5-Grad-Ziels durch Klimaneutralität bis 2030.",
-      "locator": "PDF-Seite 6 · Klima-, Umwelt- und Artenschutz",
-      "pdfPage": 6,
+      "locator": "PDF-Seite 4 · Klima-, Umwelt- und Artenschutz",
+      "pdfPage": 4,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "oedp",
       "topicId": "social",
       "text": "Erziehende und Pflegende erbringen eine Leistung für die Gesellschaft. Dafür müssen sie angemessen entlohnt werden.",
-      "locator": "PDF-Seite 18 · Soziales Sicherungssystem",
-      "pdfPage": 18,
+      "locator": "PDF-Seite 16 · Soziales Sicherungssystem",
+      "pdfPage": 16,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "oedp",
       "topicId": "security",
       "text": "Psychische und körperliche Misshandlung von Kindern und Jugendlichen muss mit aller Kraft verhindert und intensiv bekämpft werden.",
-      "locator": "PDF-Seite 26 · Schutz von Kindern",
-      "pdfPage": 26,
+      "locator": "PDF-Seite 24 · Schutz von Kindern",
+      "pdfPage": 24,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "oedp",
       "topicId": "foreign",
       "text": "Die Bundeswehr ist diesem Ziel verpflichtet und darf nur im Notfall und zur Selbstverteidigung militärisch eingreifen.",
-      "locator": "PDF-Seite 30 · Außenpolitik",
-      "pdfPage": 30,
+      "locator": "PDF-Seite 28 · Außenpolitik",
+      "pdfPage": 28,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "oedp",
       "topicId": "democracy",
-      "text": "Wir fordern eine direktere Demokratie – Teilhabe an politischen Entscheidungsprozessen – durch Volksbegehren und Volksentscheide auf Bundesebene.",
-      "locator": "PDF-Seite 13 · Demokratie",
-      "pdfPage": 13,
-      "kind": "Originalzitat"
+      "text": "eine direktere Demokratie – Teilhabe an politischen Entscheidungsprozessen – durch Volksbegehren und Volksentscheide auf Bundesebene",
+      "locator": "PDF-Seite 11 · Demokratie & Digitales",
+      "pdfPage": 11,
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "oedp",
       "topicId": "family",
       "text": "Kindeswohl als entscheidendes Kriterium der Familienpolitik.",
-      "locator": "PDF-Seite 26 · Familie und Gesellschaft",
-      "pdfPage": 26,
+      "locator": "PDF-Seite 24 · Familie und Gesellschaft",
+      "pdfPage": 24,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "oedp",
       "topicId": "animals",
       "text": "Tierhaltung muss tiergerecht sein!",
-      "locator": "PDF-Seite 41 · Landwirtschaft und Tierschutz",
-      "pdfPage": 41,
+      "locator": "PDF-Seite 39 · Landwirtschaft und Tierschutz",
+      "pdfPage": 39,
       "kind": "Originalzitat"
     },
     {
@@ -1931,79 +1974,90 @@
     {
       "sourceId": "ssw",
       "topicId": "education",
-      "text": "Der SSW will gleiche Bildungschancen schaffen, den Bund stärker an Bildungsaufgaben beteiligen und Ausbildung sowie BAföG verlässlicher unterstützen.",
-      "locator": "Abschnitt „Bildungs- und Ausbildungspolitik muss gleiche Chancen für alle schaffen“",
-      "kind": "Belegte Position"
+      "text": "Bildungschancen dürfen nicht von regionalen Haushaltslagen abhängen.",
+      "locator": "PDF-Seite 84 · Bildung & Forschung",
+      "kind": "Originalauszug",
+      "pdfPage": 84
     },
     {
       "sourceId": "ssw",
       "topicId": "economy",
-      "text": "Der SSW setzt auf starke regionale Unternehmen, gute Arbeit und öffentliche Investitionen, damit wirtschaftliche Entwicklung auch außerhalb großer Zentren gelingt.",
-      "locator": "Abschnitt „Die Wirtschaftskrise meistern: Starke Unternehmen und gute Arbeit in allen Regionen des Landes“",
-      "kind": "Belegte Position"
+      "text": "Die Wirtschaftskrise meistern: Starke Unternehmen und gute Arbeit in allen Regionen des Landes",
+      "locator": "PDF-Seite 43 · Wirtschaft & Arbeit",
+      "kind": "Originalüberschrift",
+      "pdfPage": 43
     },
     {
       "sourceId": "ssw",
       "topicId": "housing",
-      "text": "Der SSW versteht bezahlbares Wohnen und eine starke öffentliche Daseinsvorsorge als zentrale soziale Aufgaben und will Kommunen dabei finanziell stärken.",
-      "locator": "Abschnitt „Kein Sozialabbau, sondern Daseinsvorsorge für alle“",
-      "kind": "Belegte Position"
+      "text": "Wir wollen, dass der Bund die Kommunen bei der Schaffung von bezahlbarem Wohnraum unterstützt",
+      "locator": "PDF-Seite 11 · Wohnen & Mieten",
+      "kind": "Originalauszug",
+      "pdfPage": 11
     },
     {
       "sourceId": "ssw",
       "topicId": "health",
-      "text": "Der SSW will eine verlässliche öffentliche Gesundheitsversorgung sichern und insbesondere die Versorgung im ländlichen Raum nicht von reiner Wirtschaftlichkeit abhängig machen.",
-      "locator": "Abschnitt „Kein Sozialabbau, sondern Daseinsvorsorge für alle“",
-      "kind": "Belegte Position"
+      "text": "die medizinische Versorgung im ländlichen Raum zu sichern",
+      "locator": "PDF-Seite 55 · Gesundheit & Pflege",
+      "kind": "Originalauszug",
+      "pdfPage": 55
     },
     {
       "sourceId": "ssw",
       "topicId": "climate",
-      "text": "Der SSW verbindet Klimaschutz mit sozialem Ausgleich und will erneuerbare Energien sowie die Energiewende so gestalten, dass alle mitmachen können.",
-      "locator": "Abschnitt „Klimaschutz muss sozial und gerecht für zukünftige Generationen sein“",
-      "kind": "Belegte Position"
+      "text": "Wir wollen Erneuerbare Energien überall dort fördern, wo es sinnvoll ist.",
+      "locator": "PDF-Seite 25 · Klima & Energie",
+      "kind": "Originalauszug",
+      "pdfPage": 25
     },
     {
       "sourceId": "ssw",
       "topicId": "social",
-      "text": "Der SSW lehnt Sozialabbau ab und orientiert seine Sozialpolitik an einem starken, solidarischen Wohlfahrtsstaat mit verlässlicher öffentlicher Daseinsvorsorge.",
-      "locator": "Abschnitt „Kein Sozialabbau, sondern Daseinsvorsorge für alle“",
-      "kind": "Belegte Position"
+      "text": "Wir stehen für einen solidarischen Wohlfahrtsstaat nach skandinavischem Vorbild.",
+      "locator": "PDF-Seite 8 · Rente & Soziales",
+      "kind": "Originalauszug",
+      "pdfPage": 8
     },
     {
       "sourceId": "ssw",
       "topicId": "security",
-      "text": "Der SSW setzt auf sachliche Innen- und Rechtspolitik, stärkere Justiz und politischen Extremismus- und Rassismusbekämpfung sowie besseren Schutz von Einsatzkräften.",
-      "locator": "Abschnitt „Sachliche Innen- und Rechtspolitik für alle Bürger:innen“",
-      "kind": "Belegte Position"
+      "text": "Wir stehen für eine Innen- und Rechtspolitik, bei der die Bürger:innen und ihre Rechte im Mittelpunkt stehen.",
+      "locator": "PDF-Seite 67 · Innere Sicherheit",
+      "kind": "Originalauszug",
+      "pdfPage": 67
     },
     {
       "sourceId": "ssw",
       "topicId": "foreign",
-      "text": "Der SSW stellt Frieden, Menschenrechte und soziale Gerechtigkeit in den Mittelpunkt der Außenpolitik und fordert stärkeren Schutz nationaler Minderheiten in Europa.",
-      "locator": "Abschnitte zu Außenpolitik und Europäischer Union",
-      "kind": "Belegte Position"
+      "text": "Frieden, soziale Gerechtigkeit, Demokratie und Menschenrechte müssen die grundlegenden Säulen der deutschen Außenpolitik sein.",
+      "locator": "PDF-Seite 64 · Europa & Außenpolitik",
+      "kind": "Originalauszug",
+      "pdfPage": 64
     },
     {
       "sourceId": "ssw",
       "topicId": "democracy",
-      "text": "Der SSW will politische Beteiligung ausbauen, Jugendliche stärker einbeziehen und Minderheitenrechte sowie demokratische Institutionen stärken.",
-      "locator": "Abschnitt „Nordisches Demokratieverständnis: Demokratie lebt vom Mitmachen“",
-      "kind": "Belegte Position"
+      "text": "Wir wollen, dass Jugendliche früh politisch gebildet werden, damit sie auch frühzeitig in politische Entscheidungen einbezogen werden können, die ihre Zukunft maßgeblich beeinflussen.",
+      "locator": "PDF-Seite 89 · Demokratie & Digitales",
+      "kind": "Originalauszug",
+      "pdfPage": 89
     },
     {
       "sourceId": "ssw",
       "topicId": "family",
-      "text": "Der SSW orientiert seine Gleichstellungspolitik am skandinavischen Vorbild und will gesellschaftliche Teilhabe und gleiche Chancen unabhängig von Geschlecht und Herkunft stärken.",
-      "locator": "Abschnitt „Gleichstellungspolitik nach skandinavischem Vorbild“",
-      "kind": "Belegte Position"
+      "text": "Gleichstellungspolitik nach skandinavischem Vorbild",
+      "locator": "PDF-Seite 80 · Familie & Gleichstellung",
+      "kind": "Originalüberschrift",
+      "pdfPage": 80
     },
     {
       "sourceId": "ssw",
       "topicId": "animals",
-      "text": "Der SSW will Landwirtschaft regionaler und nachhaltiger ausrichten und Umweltpolitik so gestalten, dass Natur, Küsten und natürliche Lebensgrundlagen konsequent geschützt werden.",
-      "locator": "Abschnitte „Regional und nachhaltig“ und „Umweltpolitik muss Mensch und Natur konsequent schützen“",
-      "kind": "Belegte Position"
+      "text": "Wir wollen so schnell wie möglich eine bäuerlich geprägte Landwirtschaft, die ressourcenschonend und nachhaltig arbeitet",
+      "locator": "PDF-Seite 52 · Tiere & Landwirtschaft",
+      "kind": "Originalauszug",
+      "pdfPage": 52
     },
     {
       "sourceId": "verjuengung",
@@ -2168,50 +2222,50 @@
     {
       "sourceId": "buendnisc",
       "topicId": "education",
-      "text": "Bildung ist nationale Zuständigkeit.",
-      "locator": "Offizielle Themenseite / Grundsätze · abgerufen 06.10.2026",
+      "text": "Bildungspflicht statt Schulpflicht – Hausunterricht zulassen!",
+      "locator": "Originalwebseite · Bildung & Forschung",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "buendnisc",
       "topicId": "economy",
-      "text": "Wir bekennen uns zu einer marktwirtschaftlichen Wirtschaftsordnung auf Grundlage biblischer Prinzipien und nach dem Grundsatz der sozialen Marktwirtschaft.",
-      "locator": "Offizielle Themenseite / Grundsätze · abgerufen 06.10.2026",
+      "text": "Bündnis C – Christen für Deutschland bekennt sich zu einer marktwirtschaftlichen Wirtschaftsordnung auf Grundlage biblischer Prinzipien und nach dem Grundsatz der sozialen Marktwirtschaft.",
+      "locator": "Originalwebseite · Wirtschaft & Arbeit",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "buendnisc",
-      "topicId": "housing",
-      "text": "Wir wollen Familien finanziell stärken und ihnen Freiraum für die Bildung und Erziehung ihrer Kinder geben.",
-      "locator": "Offizielle Themenseite / Grundsätze · abgerufen 06.10.2026",
+      "topicId": "family",
+      "text": "Deshalb richten wir unsere Politik generell an Familien aus und jede Gesetzgebung ist an ihren Effekten auf Familien zu prüfen.",
+      "locator": "Originalwebseite · Familie & Gleichstellung",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "buendnisc",
       "topicId": "health",
-      "text": "Herzstück unsrer Sozialpolitik ist ein bedingtes Grund- und Erziehungsgehalt.",
-      "locator": "Offizielle Themenseite / Grundsätze · abgerufen 06.10.2026",
+      "text": "Kernstück unsrer Sozialpolitik ist ein bedingtes Grund- und Erziehungsgehalt.",
+      "locator": "Originalwebseite · Gesundheit & Pflege",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "buendnisc",
       "topicId": "climate",
-      "text": "Wir wollen Mensch, Tier und Umwelt vor menschlich verursachten Schäden schützen und vorsorgen.",
-      "locator": "Offizielle Themenseite / Grundsätze · abgerufen 06.10.2026",
+      "text": "Für Bündnis C – Christen für Deutschland ist das Ziel einer verantwortlichen Umweltpolitik der wirksame Schutz von Mensch, Tier und Umwelt vor menschlich verursachten Schäden.",
+      "locator": "Originalwebseite · Klima & Energie",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "buendnisc",
       "topicId": "social",
-      "text": "Herzstück unsrer Sozialpolitik ist ein bedingtes Grund- und Erziehungsgehalt.",
-      "locator": "Offizielle Themenseite / Grundsätze · abgerufen 06.10.2026",
+      "text": "Kernstück unsrer Sozialpolitik ist ein bedingtes Grund- und Erziehungsgehalt.",
+      "locator": "Originalwebseite · Rente & Soziales",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "buendnisc",
@@ -2224,18 +2278,18 @@
     {
       "sourceId": "buendnisc",
       "topicId": "foreign",
-      "text": "Wir stehen an der Seite Israels und des jüdischen Volkes gegen Israel-Kritik und Antisemitismus.",
-      "locator": "Offizielle Themenseite / Grundsätze · abgerufen 06.10.2026",
+      "text": "Wir stehen an der Seite Israels in seiner zunehmenden Bedrohung und Diffamierung durch Israel-Kritik und Antisemitismus.",
+      "locator": "Originalwebseite · Europa & Außenpolitik",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "buendnisc",
       "topicId": "democracy",
-      "text": "Wir setzen uns mit Nachdruck für eine umfassende Meinungs- und Gewissensfreiheit sowie für Wahrhaftigkeit, Ausgewogenheit und Transparenz ein.",
-      "locator": "Offizielle Themenseite / Grundsätze · abgerufen 06.10.2026",
+      "text": "Freiheitsrechte wie Religions-, Meinungs- und Gewissensfreiheit sind für uns nicht verhandelbar.",
+      "locator": "Originalwebseite · Demokratie & Digitales",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "buendnisc",
@@ -2248,26 +2302,26 @@
     {
       "sourceId": "buendnisc",
       "topicId": "animals",
-      "text": "Tiere sind als empfindungsfähige Wesen zu achten.",
-      "locator": "Offizielle Themenseite / Grundsätze · abgerufen 06.10.2026",
+      "text": "Ein weiteres Zeichen sittlichen Verfalls ist der grausame, nicht artgerechte Umgang bei der Haltung und Aufzucht von Tieren, zum Beispiel bei der Produktion von Nahrungsmitteln.",
+      "locator": "Originalwebseite · Tiere & Landwirtschaft",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "bp",
       "topicId": "education",
       "text": "Stärkung des dualen Bildungssystems",
-      "locator": "PDF-Seite 3 · Bildungspolitik",
+      "locator": "PDF-Seite 5 · Bildungspolitik",
       "kind": "Originalzitat",
-      "pdfPage": 3
+      "pdfPage": 5
     },
     {
       "sourceId": "bp",
       "topicId": "economy",
       "text": "schlanke öffentliche Verwaltung",
-      "locator": "PDF-Seite 6 · Wirtschaftspolitik",
+      "locator": "PDF-Seite 3 · Wirtschaftspolitik",
       "kind": "Originalzitat",
-      "pdfPage": 6
+      "pdfPage": 3
     },
     {
       "sourceId": "bp",
@@ -2290,17 +2344,17 @@
       "sourceId": "bp",
       "topicId": "social",
       "text": "Lohnabstandsgebot",
-      "locator": "PDF-Seite 5 · Sozialpolitik",
+      "locator": "PDF-Seite 8 · Sozialpolitik",
       "kind": "Originalzitat",
-      "pdfPage": 7
+      "pdfPage": 8
     },
     {
       "sourceId": "bp",
       "topicId": "foreign",
       "text": "Europa der Regionen",
-      "locator": "PDF-Seite 1 · Unabhängigkeit für Bayern",
+      "locator": "PDF-Seite 4 · Unabhängigkeit für Bayern",
       "kind": "Originalzitat",
-      "pdfPage": 1
+      "pdfPage": 4
     },
     {
       "sourceId": "bp",
@@ -2323,9 +2377,9 @@
       "sourceId": "bp",
       "topicId": "animals",
       "text": "tiergerechten Tierhaltung",
-      "locator": "PDF-Seite 8 · Landwirtschaftspolitik",
+      "locator": "PDF-Seite 10 · Landwirtschaftspolitik",
       "kind": "Originalzitat",
-      "pdfPage": 9
+      "pdfPage": 10
     },
     {
       "sourceId": "mlpd",
@@ -2434,51 +2488,58 @@
     {
       "sourceId": "menschlichewelt",
       "topicId": "education",
-      "text": "alle Menschen ihre Grundbedürfnisse nach Nahrung, Wohnraum, medizinischer Versorgung und Bildung erfüllen können",
-      "locator": "Offizielles Wahlprogramm/Programmpunkt 2025",
-      "kind": "Originalzitat"
+      "text": "Das Ziel von Bildung ist die ganzheitliche Entwicklung der Lernenden.",
+      "locator": "PDF-Seite 30 · Bildung & Forschung",
+      "kind": "Originalauszug",
+      "pdfPage": 30
     },
     {
       "sourceId": "menschlichewelt",
       "topicId": "economy",
-      "text": "Gerechte Vermögensverteilung. Armut beseitigen.",
-      "locator": "Offizielles Wahlprogramm/Programmpunkt 2025",
-      "kind": "Originalzitat"
+      "text": "Eine gerechte Vermögensverteilung bedeutet zum einen, dass alle Menschen ihre Grundbedürfnisse gedeckt bekommen.",
+      "locator": "PDF-Seite 16 · Wirtschaft & Arbeit",
+      "kind": "Originalauszug",
+      "pdfPage": 16
     },
     {
       "sourceId": "menschlichewelt",
       "topicId": "housing",
-      "text": "alle Menschen ihre Grundbedürfnisse nach Nahrung, Wohnraum, medizinischer Versorgung und Bildung erfüllen können",
-      "locator": "Offizielles Wahlprogramm/Programmpunkt 2025",
-      "kind": "Originalzitat"
+      "text": "Bezahlbare Mieten für Wohnraum in einer kinderfreundlichen Umgebung",
+      "locator": "PDF-Seite 22 · Wohnen & Mieten",
+      "kind": "Originalauszug",
+      "pdfPage": 22
     },
     {
       "sourceId": "menschlichewelt",
       "topicId": "health",
       "text": "Einführung eines medizinischen Zweiges für frauenspezifische Medizin und Gesundheitsvorsorge",
-      "locator": "Offizielles Wahlprogramm/Programmpunkt 2025",
+      "locator": "PDF-Seite 32 · Offizielles Wahlprogramm/Programmpunkt 2025",
+      "pdfPage": 32,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "menschlichewelt",
       "topicId": "climate",
-      "text": "Umweltzerstörung und Lebensmittelvergiftung beenden. Regenwälder und Meere schützen.",
-      "locator": "Offizielles Wahlprogramm/Programmpunkt 2025",
-      "kind": "Originalzitat"
+      "text": "Wir können unsere Umwelt wirksam durch eine ökologische Agrarpolitik schützen.",
+      "locator": "PDF-Seite 25 · Klima & Energie",
+      "kind": "Originalauszug",
+      "pdfPage": 25
     },
     {
       "sourceId": "menschlichewelt",
       "topicId": "social",
-      "text": "Armut beseitigen.",
-      "locator": "Offizielles Wahlprogramm/Programmpunkt 2025",
-      "kind": "Originalzitat"
+      "text": "Entsprechend des letzten Berichtes des Club of Rome könnte die globale Armut damit beendet werden.",
+      "locator": "PDF-Seite 16 · Rente & Soziales",
+      "kind": "Originalauszug",
+      "pdfPage": 16
     },
     {
       "sourceId": "menschlichewelt",
       "topicId": "security",
-      "text": "Keine Kriegsbeteiligung. Völkerrecht einhalten. Verhandlungen statt militärischer Konfrontation.",
-      "locator": "Offizielles Wahlprogramm/Programmpunkt 2025",
-      "kind": "Originalzitat"
+      "text": "Frieden sichern. Völkerrecht einhalten.",
+      "locator": "PDF-Seite 4 · Innere Sicherheit",
+      "kind": "Originalüberschrift",
+      "pdfPage": 4
     },
     {
       "sourceId": "menschlichewelt",
@@ -2500,7 +2561,8 @@
       "sourceId": "menschlichewelt",
       "topicId": "family",
       "text": "Mehr Unterstützung für Mütter, Väter und Kinder.",
-      "locator": "Offizielles Wahlprogramm/Programmpunkt 2025",
+      "locator": "PDF-Seite 21 · Offizielles Wahlprogramm/Programmpunkt 2025",
+      "pdfPage": 21,
       "kind": "Originalzitat"
     },
     {
@@ -2515,8 +2577,8 @@
       "sourceId": "pdf",
       "topicId": "migration",
       "text": "„Schnelle Integration durch Arbeit und Ausbildung“",
-      "locator": "PDF-Seite 11 · Migration",
-      "pdfPage": 11,
+      "locator": "PDF-Seite 52 · Migration",
+      "pdfPage": 52,
       "kind": "Originalzitat"
     },
     {
@@ -2531,47 +2593,47 @@
       "sourceId": "pdf",
       "topicId": "economy",
       "text": "„Bekämpfung der Deindustrialisierung“",
-      "locator": "PDF-Seite 9 · Kurzfassung Wirtschaft und Finanzen",
-      "pdfPage": 9,
+      "locator": "PDF-Seite 10 · Kurzfassung Wirtschaft und Finanzen",
+      "pdfPage": 10,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "pdf",
       "topicId": "housing",
       "text": "„Bezahlbarer Wohnraum und Jugendzuschüsse“",
-      "locator": "PDF-Seite 14 · Jugendpolitik und Perspektiven für junge Menschen",
-      "pdfPage": 14,
+      "locator": "PDF-Seite 15 · Jugendpolitik und Perspektiven für junge Menschen",
+      "pdfPage": 15,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "pdf",
       "topicId": "health",
       "text": "„Stärkung der Gesundheitsversorgung“",
-      "locator": "PDF-Seite 16 · Gesundheit, Ernährung und Drogenpolitik",
-      "pdfPage": 16,
+      "locator": "PDF-Seite 17 · Gesundheit, Ernährung und Drogenpolitik",
+      "pdfPage": 17,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "pdf",
       "topicId": "climate",
       "text": "„Biodiversität schützen“",
-      "locator": "PDF-Seite 17 · Umwelt, Klima und Energie",
-      "pdfPage": 17,
+      "locator": "PDF-Seite 18 · Umwelt, Klima und Energie",
+      "pdfPage": 18,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "pdf",
       "topicId": "social",
       "text": "„Flexibles Renteneintrittsalter“",
-      "locator": "PDF-Seite 13 · Soziales und Familie",
-      "pdfPage": 13,
+      "locator": "PDF-Seite 14 · Soziales und Familie",
+      "pdfPage": 14,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "pdf",
       "topicId": "security",
       "text": "„Personalmangel und technische Defizite beheben“",
-      "locator": "PDF-Seite 10–11 · Innere Sicherheit",
+      "locator": "PDF-Seite 11–11 · Innere Sicherheit",
       "pdfPage": 11,
       "kind": "Originalzitat"
     },
@@ -2579,7 +2641,7 @@
       "sourceId": "pdf",
       "topicId": "foreign",
       "text": "„Globale Zusammenarbeit stärken“",
-      "locator": "PDF-Seite 20–21 · Auswärtige Angelegenheiten",
+      "locator": "PDF-Seite 21–21 · Auswärtige Angelegenheiten",
       "pdfPage": 21,
       "kind": "Originalzitat"
     },
@@ -2587,24 +2649,24 @@
       "sourceId": "pdf",
       "topicId": "democracy",
       "text": "„Stärkung basisdemokratischer Strukturen“",
-      "locator": "PDF-Seite 12 · Demokratie, Bürgerbeteiligung und Transparenz",
-      "pdfPage": 12,
+      "locator": "PDF-Seite 13 · Demokratie, Bürgerbeteiligung und Transparenz",
+      "pdfPage": 13,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "pdf",
       "topicId": "family",
       "text": "„Familienförderung und moderne Lebensrealitäten“",
-      "locator": "PDF-Seite 13 · Soziales und Familie",
-      "pdfPage": 13,
+      "locator": "PDF-Seite 14 · Soziales und Familie",
+      "pdfPage": 14,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "pdf",
       "topicId": "animals",
       "text": "„Tierschutz verbessern“",
-      "locator": "PDF-Seite 18 · Umwelt, Klima und Energie",
-      "pdfPage": 18,
+      "locator": "PDF-Seite 19 · Umwelt, Klima und Energie",
+      "pdfPage": 19,
       "kind": "Originalzitat"
     },
     {
@@ -2618,64 +2680,78 @@
       "sourceId": "sgp",
       "topicId": "education",
       "text": "Bildung und vernünftiger Wohnraum für alle",
-      "locator": "Grundsatzerklärung, Übergangsforderungen",
-      "kind": "Originalzitat"
+      "locator": "Grundsätze der SGP · Originalwebseite",
+      "kind": "Originalzitat",
+      "sourceUrl": "https://www.gleichheit.de/principles.html",
+      "pdfPage": null
     },
     {
       "sourceId": "sgp",
       "topicId": "economy",
-      "text": "die großen Banken und Konzerne enteignen",
-      "locator": "Wahlprogramm/Wahlaufruf 2025 · dokumentiert bei WSWS",
-      "kind": "Originalzitat"
+      "text": "die großen Banken und Konzerne enteignet und unter demokratische Kontrolle gestellt werden",
+      "locator": "Originalwebseite · Wirtschaft & Arbeit",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "sgp",
       "topicId": "housing",
       "text": "vernünftiger Wohnraum für alle",
-      "locator": "Grundsatzerklärung, Übergangsforderungen",
-      "kind": "Originalzitat"
+      "locator": "Grundsätze der SGP · Originalwebseite",
+      "kind": "Originalzitat",
+      "sourceUrl": "https://www.gleichheit.de/principles.html",
+      "pdfPage": null
     },
     {
       "sourceId": "sgp",
       "topicId": "health",
       "text": "Zugang zu erstklassiger medizinischer Versorgung",
-      "locator": "Grundsatzerklärung, Übergangsforderungen",
-      "kind": "Originalzitat"
+      "locator": "Grundsätze der SGP · Originalwebseite",
+      "kind": "Originalzitat",
+      "sourceUrl": "https://www.gleichheit.de/principles.html",
+      "pdfPage": null
     },
     {
       "sourceId": "sgp",
       "topicId": "climate",
       "text": "Das Profitsystem ist nicht mit dem Überleben der Menschheit zu vereinbaren",
-      "locator": "Grundsatzerklärung, Abschnitt Umweltkrise",
-      "kind": "Originalzitat"
+      "locator": "Grundsätze der SGP · Originalwebseite",
+      "kind": "Originalzitat",
+      "sourceUrl": "https://www.gleichheit.de/principles.html",
+      "pdfPage": null
     },
     {
       "sourceId": "sgp",
       "topicId": "social",
       "text": "Vollbeschäftigung",
-      "locator": "Grundsatzerklärung, Übergangsforderungen",
-      "kind": "Originalzitat"
+      "locator": "Grundsätze der SGP · Originalwebseite",
+      "kind": "Originalzitat",
+      "sourceUrl": "https://www.gleichheit.de/principles.html",
+      "pdfPage": null
     },
     {
       "sourceId": "sgp",
       "topicId": "security",
-      "text": "Auflösung der Nato und der Bundeswehr",
-      "locator": "Grundsatzerklärung, Übergangsforderungen",
-      "kind": "Originalzitat"
+      "text": "die Auflösung der Nato",
+      "locator": "Originalwebseite · Innere Sicherheit",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "sgp",
       "topicId": "foreign",
-      "text": "Stoppt den Krieg",
-      "locator": "Wahlaufruf 2025 · dokumentiert bei WSWS",
-      "kind": "Originalzitat"
+      "text": "Stoppt den Nato-Krieg in der Ukraine! Keine Sanktionen und Waffenlieferungen!",
+      "locator": "Originalwebseite · Europa & Außenpolitik",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "sgp",
       "topicId": "foreign",
-      "text": "Für die Vereinigten Sozialistischen Staaten Europas!",
-      "locator": "Wahlaufruf 2025 · dokumentiert bei WSWS",
-      "kind": "Originalzitat"
+      "text": "Für die Vereinigten Sozialistischen Staaten von Europa!",
+      "locator": "Originalwebseite · Europa & Außenpolitik",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "sgp",
@@ -2705,9 +2781,11 @@
     {
       "sourceId": "bueso",
       "topicId": "economy",
-      "text": "Deutschland muss mit den BRICS-Staaten kooperieren",
-      "locator": "Bundestagswahl 2025 · Wirtschaftsentwicklung",
-      "kind": "Originalzitat"
+      "text": "Enge Zusammenarbeit Deutschlands mit den BRICS+-Staaten",
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
+      "kind": "Originalauszug",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/",
+      "pdfPage": null
     },
     {
       "sourceId": "bueso",
@@ -2722,8 +2800,10 @@
       "sourceId": "bueso",
       "topicId": "health",
       "text": "Erhöhung der Investitionen für Gesundheit und Sozialsystem",
-      "locator": "Bundestagswahl 2025 · Gesundheit hat Vorrang",
-      "kind": "Originalzitat"
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
+      "kind": "Originalzitat",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/",
+      "pdfPage": null
     },
     {
       "sourceId": "bueso",
@@ -2737,17 +2817,20 @@
       "sourceId": "bueso",
       "topicId": "social",
       "text": "Erhöhung der Investitionen für Gesundheit und Sozialsystem.",
-      "locator": "BüSo-Forderungen zur Bundestagswahl 2025 · Abschnitt „Gesundheit hat Vorrang!“",
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
       "kind": "Originalzitat",
-      "sourceUrl": "https://www.bueso.de/sites/default/files/bundestagswahl2025.pdf",
-      "sourceTitle": "BüSo · offizielle Quelle"
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/",
+      "sourceTitle": "BüSo · offizielle Quelle",
+      "pdfPage": null
     },
     {
       "sourceId": "bueso",
       "topicId": "security",
       "text": "Zuerst brauchen wir Frieden. Vor allem muß ein dritter, atomarer Weltkrieg verhindert werden.",
-      "locator": "Bundestagswahl 2025 · Frieden durch Entwicklung",
-      "kind": "Originalzitat"
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
+      "kind": "Originalzitat",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/",
+      "pdfPage": null
     },
     {
       "sourceId": "bueso",
@@ -2769,16 +2852,17 @@
     {
       "sourceId": "bueso",
       "topicId": "animals",
-      "text": "Produktive Landwirtschaft schützen",
-      "locator": "Bundestagswahl 2025 · Produktive Landwirtschaft schützen",
-      "kind": "Originalzitat"
+      "text": "Grundlage der Landwirtschaft in Deutschland und Europa muß der bäuerliche Familienbetrieb bleiben bzw. wieder werden.",
+      "locator": "Originalwebseite · Tiere & Landwirtschaft",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "bd",
       "topicId": "migration",
       "text": "Migration",
-      "locator": "PDF-Seite 44 · Kapitel „Illegale Migration stoppen“",
-      "pdfPage": 44,
+      "locator": "PDF-Seite 45 · Kapitel „Illegale Migration stoppen“",
+      "pdfPage": 45,
       "kind": "Originalzitat"
     },
     {
@@ -2857,8 +2941,8 @@
       "sourceId": "bd",
       "topicId": "family",
       "text": "Familie & Kinder",
-      "locator": "PDF-Seite 61 · Kapitel „Familie & Kinder“",
-      "pdfPage": 61,
+      "locator": "PDF-Seite 62 · Kapitel „Familie & Kinder“",
+      "pdfPage": 62,
       "kind": "Originalzitat"
     },
     {
@@ -2881,7 +2965,8 @@
       "sourceId": "bsw",
       "topicId": "education",
       "text": "Die Schulen Bildung fürs Leben vermitteln",
-      "locator": "PDF S. 3",
+      "locator": "PDF-Seite 2 · PDF S. 3",
+      "pdfPage": 2,
       "kind": "Originalzitat"
     },
     {
@@ -2904,64 +2989,73 @@
       "sourceId": "bsw",
       "topicId": "health",
       "text": "Schluss mit Renditejagd und Zwei-Klassen-Medizin",
-      "locator": "PDF S. 25",
+      "locator": "PDF-Seite 26 · PDF S. 25",
+      "pdfPage": 26,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "bsw",
       "topicId": "climate",
       "text": "Wir brauchen eine durchdachte Klima- und Umweltpolitik, die den Klimawandel ernst nimmt",
-      "locator": "PDF S. 3",
+      "locator": "PDF-Seite 3 · PDF S. 3",
+      "pdfPage": 3,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "bsw",
       "topicId": "social",
       "text": "Unser Ziel ist ein leistungsfähiger Sozialstaat, der niemanden zurücklässt",
-      "locator": "PDF S. 22",
+      "locator": "PDF-Seite 22 · PDF S. 22",
+      "pdfPage": 22,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "bsw",
       "topicId": "security",
       "text": "Unser Ziel sind sichere Straßen und Plätze",
-      "locator": "PDF S. 3",
+      "locator": "PDF-Seite 3 · PDF S. 3",
+      "pdfPage": 3,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "bsw",
       "topicId": "foreign",
       "text": "Europa benötigt eine stabile Sicherheitsarchitektur, die längerfristig auch Russland einschließen sollte",
-      "locator": "PDF S. 5",
-      "kind": "Originalzitat"
+      "locator": "PDF-Seite 5 · PDF S. 5",
+      "kind": "Originalzitat",
+      "pdfPage": 5
     },
     {
       "sourceId": "bsw",
       "topicId": "democracy",
       "text": "Diesen Weg in die völlige Überwachung wollen wir stoppen",
-      "locator": "PDF S. 42",
+      "locator": "PDF-Seite 43 · PDF S. 42",
+      "pdfPage": 43,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "bsw",
       "topicId": "family",
       "text": "Das BSW will Deutschland zu einem kinder- und familienfreundlichen Land machen",
-      "locator": "PDF S. 31",
+      "locator": "PDF-Seite 31 · PDF S. 31",
+      "pdfPage": 31,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "bsw",
       "topicId": "animals",
       "text": "Tierleid in Ställen und Schlachthöfen wollen wir beenden",
-      "locator": "PDF S. 19",
+      "locator": "PDF-Seite 20 · PDF S. 19",
+      "pdfPage": 20,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "mera",
       "topicId": "migration",
-      "text": "Wir wollen, dass gleiche Rechte für Asylsuchende gelten.",
-      "locator": "Offizielle MERA25-Programmdarstellung · Migration",
-      "kind": "Originalzitat"
+      "text": "Wir wollen schnelle und faire Asylverfahren ohne Aushöhlung der Rechtsgarantien der Asylsuchenden umsetzen.",
+      "locator": "PDF-Seite 68 · Migration & Asyl",
+      "kind": "Originalauszug",
+      "pdfPage": 68
     },
     {
       "sourceId": "mera",
@@ -2975,21 +3069,24 @@
       "sourceId": "mera",
       "topicId": "education",
       "text": "Offene Bildung über Grenzen hinweg",
-      "locator": "Grundsatzprogramm · Gemeingüter",
+      "locator": "PDF-Seite 41 · Grundsatzprogramm · Gemeingüter",
+      "pdfPage": 41,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "mera",
       "topicId": "economy",
       "text": "Die Schuldenbremse abschaffen",
-      "locator": "Grundsatzprogramm · Investieren",
+      "locator": "PDF-Seite 7 · Grundsatzprogramm · Investieren",
+      "pdfPage": 7,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "mera",
       "topicId": "housing",
       "text": "Wohnen ist keine Ware, sondern ein Menschenrecht.",
-      "locator": "Grundsatzprogramm · Wohnen",
+      "locator": "PDF-Seite 29 · Grundsatzprogramm · Wohnen",
+      "pdfPage": 29,
       "kind": "Originalzitat"
     },
     {
@@ -3004,57 +3101,65 @@
       "sourceId": "mera",
       "topicId": "health",
       "text": "Der Zugriff auf die persönlichen Daten darf nur auf expliziten Wunsch der Patient:innen erfolgen.",
-      "locator": "Grundsatzprogramm · Gesundheit und Pflege",
-      "kind": "Originalzitat"
+      "locator": "PDF-Seite 35 · Grundsatzprogramm · Gesundheit und Pflege",
+      "kind": "Originalzitat",
+      "pdfPage": 35
     },
     {
       "sourceId": "mera",
       "topicId": "climate",
       "text": "Klimaneutralität bis spätestens 2030",
-      "locator": "Grundsatzprogramm · Green New Deal",
+      "locator": "PDF-Seite 13 · Grundsatzprogramm · Green New Deal",
+      "pdfPage": 13,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "mera",
       "topicId": "social",
-      "text": "Eine staatliche Rentengarantie, um Altersarmut endlich abzuschaffen",
-      "locator": "Grundsatzprogramm · Soziale Sicherheit",
-      "kind": "Originalzitat"
+      "text": "Eine staatliche Rentengarantie",
+      "locator": "PDF-Seite 27 · Rente & Soziales",
+      "kind": "Originalauszug",
+      "pdfPage": 27
     },
     {
       "sourceId": "mera",
       "topicId": "security",
       "text": "Wir wollen privaten Waffenbesitz stark reglementieren.",
-      "locator": "Grundsatzprogramm · Frieden",
+      "locator": "PDF-Seite 65 · Grundsatzprogramm · Frieden",
+      "pdfPage": 65,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "mera",
       "topicId": "foreign",
       "text": "Für ein blockfreies Europa ohne NATO",
-      "locator": "Grundsatzprogramm · Frieden",
+      "locator": "PDF-Seite 71 · Grundsatzprogramm · Frieden",
+      "pdfPage": 71,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "mera",
       "topicId": "democracy",
       "text": "Ein Mensch, eine Stimme",
-      "locator": "Grundsatzprogramm · Demokratie",
+      "locator": "PDF-Seite 54 · Grundsatzprogramm · Demokratie",
+      "pdfPage": 54,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "mera",
       "topicId": "family",
       "text": "Sorgearbeit sollte gerecht verteilt sein.",
-      "locator": "Grundsatzprogramm · Gleichstellung",
+      "locator": "PDF-Seite 38 · Grundsatzprogramm · Gleichstellung",
+      "pdfPage": 38,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "mera",
       "topicId": "animals",
       "text": "Die Massentierhaltung muss in Deutschland umgehend beendet werden.",
-      "locator": "Grundsatzprogramm · Landwirtschaft und Ökosysteme",
-      "kind": "Originalzitat"
+      "locator": "PDF-Seite 25 · Grundsatzprogramm · Landwirtschaft und Ökosysteme",
+      "kind": "Originalzitat",
+      "pdfPage": 25
     },
     {
       "sourceId": "werteunion",
@@ -3075,51 +3180,58 @@
     {
       "sourceId": "werteunion",
       "topicId": "economy",
-      "text": "Weniger Bürokratie, verlässliche Rahmenbedingungen und bezahlbare Energie",
-      "locator": "Offizielle politische Ziele",
-      "kind": "Originalzitat"
+      "text": "Es gilt das Prinzip: so viel Markt wie möglich und so wenig Staat wie nötig.",
+      "locator": "PDF-Seite 6 · Wirtschaft & Arbeit",
+      "kind": "Originalauszug",
+      "pdfPage": 6
     },
     {
       "sourceId": "werteunion",
       "topicId": "housing",
-      "text": "Bauen ermöglichen statt verhindern, Eigentum fördern",
-      "locator": "Offizielle politische Positionen; Wohnpolitik",
-      "kind": "Originalzitat"
+      "text": "Die Schaffung von Wohnraum darf daher nicht länger durch überzogene Regulierungen und durch überhöhte Grunderwerbsteuer behindert werden.",
+      "locator": "PDF-Seite 7 · Wohnen & Mieten",
+      "kind": "Originalauszug",
+      "pdfPage": 7
     },
     {
       "sourceId": "werteunion",
       "topicId": "health",
-      "text": "Selbstbestimmung, Eigenverantwortlichkeit und das Wohl der Patienten",
-      "locator": "Themen: Medizinische Versorgung, Gesundheit und Pflege",
-      "kind": "Originalzitat"
+      "text": "Die Prinzipien der evidenzbasierten Medizin",
+      "locator": "PDF-Seite 8 · Gesundheit & Pflege",
+      "kind": "Originalauszug",
+      "pdfPage": 8
     },
     {
       "sourceId": "werteunion",
       "topicId": "climate",
       "text": "kostengünstige und ständig verfügbare Energie",
-      "locator": "Offizielle politische Ziele: Energie- und Klimapolitik",
+      "locator": "PDF-Seite 7 · Offizielle politische Ziele: Energie- und Klimapolitik",
+      "pdfPage": 7,
       "kind": "Originalzitat"
     },
     {
       "sourceId": "werteunion",
       "topicId": "social",
-      "text": "Nachhaltige Reformen bei Rente, Haushalt und Sozialstaat",
-      "locator": "Offizielle politische Ziele",
-      "kind": "Originalzitat"
+      "text": "Unser Rentensystem muss zukunftsfähig aufgestellt werden, damit auch kommende Generationen noch eine auskömmliche Rente erwarten können.",
+      "locator": "PDF-Seite 6 · Rente & Soziales",
+      "kind": "Originalauszug",
+      "pdfPage": 6
     },
     {
       "sourceId": "werteunion",
       "topicId": "security",
-      "text": "Sicherheit der Bürger als verfassungsmäßige Verpflichtung und Kernaufgabe des Staates",
-      "locator": "Parteiprogramm, Kapitel Innere Sicherheit",
-      "kind": "Originalzitat"
+      "text": "Der Staat hat die Sicherheit der Bürger zu garantieren und so ihre individuelle Freiheit zu schützen.",
+      "locator": "PDF-Seite 2 · Innere Sicherheit",
+      "kind": "Originalauszug",
+      "pdfPage": 2
     },
     {
       "sourceId": "werteunion",
       "topicId": "democracy",
-      "text": "Wir stehen für eine freiheitliche, rechtsstaatliche und pluralistische Demokratie",
-      "locator": "Offizielle Parteiseite",
-      "kind": "Originalzitat"
+      "text": "Sie setzt sich für ein rechtsstaatliches und demokratisches Deutschland ein, das von der Menschenwürde und der Freiheit seiner Bürger ausgeht.",
+      "locator": "PDF-Seite 2 · Demokratie & Digitales",
+      "kind": "Originalauszug",
+      "pdfPage": 2
     },
     {
       "sourceId": "werteunion",
@@ -3132,32 +3244,36 @@
     {
       "sourceId": "werteunion",
       "topicId": "animals",
-      "text": "Wir wollen unsere Landwirtschaft wieder mehr Autonomie und Eigenverantwortung zurückgeben",
-      "locator": "Offizielle Positionen: Agrarpolitik",
-      "kind": "Originalzitat"
+      "text": "Das Leitbild der WerteUnion ist der bäuerliche Familienbetrieb und Agrargenossenschaften mit seiner Verbindung aus Eigentum und Arbeit, aus Privatinitiative und Nachhaltigkeit in Generationenverantwortung.",
+      "locator": "PDF-Seite 8 · Tiere & Landwirtschaft",
+      "kind": "Originalauszug",
+      "pdfPage": 8
     },
     {
       "sourceId": "bueso_btw25",
       "topicId": "migration",
-      "text": "Das Flüchtlingsproblem soll durch eine gezielte Entwicklungs- und Wiederaufbaupolitik auf humane Weise gelöst werden.",
-      "locator": "Bundestagswahl 2025 · Frieden durch Entwicklung",
+      "text": "Nur durch eine gezielte Entwicklungs- und Wiederaufbaupolitik werden wir auch das Flüchtlingsproblem auf humane Weise lösen können",
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/"
     },
     {
       "sourceId": "bueso_btw25",
       "topicId": "education",
-      "text": "Eine massive Steigerung der Investitionen in Bildung (Kitas, Schulen, Hochschulen) und Wissenschaft.",
-      "locator": "Bundestagswahl 2025 · Bildung und Wissenschaft",
+      "text": "Eine massive Steigerung der Investitionen in Bildung (Kitas, Schulen, Hochschulen) und Wissenschaft (Schwerpunkte Weltraumforschung, Grundlagenforschung, Lebenswissenschaften).",
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/"
     },
     {
       "sourceId": "sgp_principles",
       "topicId": "education",
-      "text": "Bildung ist ein grundlegendes Menschenrecht.",
-      "locator": "Grundsatzerklärung · Abschnitt 45 bzw. 11",
-      "kind": "Originalzitat"
+      "text": "Bildung und vernünftiger Wohnraum für alle",
+      "locator": "Originalwebseite · Bildung & Forschung",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "spd_ii",
@@ -3169,25 +3285,29 @@
     {
       "sourceId": "bueso_btw25",
       "topicId": "economy",
-      "text": "Deutschland muss wieder eine moderne Industrie- und Kulturnation werden.",
-      "locator": "Bundestagswahl 2025 · Reindustrialisierung",
+      "text": "Wissenschaft und Forschung als Motor einer produktiven Industrie",
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/"
     },
     {
       "sourceId": "werteunion_programm_2024_official",
       "topicId": "economy",
       "text": "Soziale Marktwirtschaft",
-      "locator": "Parteiprogramm 2024 · Wirtschaft und Finanzen",
-      "kind": "Originalzitat"
+      "locator": "PDF-Seite 2 · Gründungsprogramm 2024 · Archivkopie",
+      "kind": "Originalzitat",
+      "sourceUrl": "https://abakusdotnews.wordpress.com/wp-content/uploads/2024/02/gruendungsprogramm_17022024_endg.pdf",
+      "pdfPage": 2
     },
     {
       "sourceId": "bueso_btw25",
       "topicId": "housing",
-      "text": "Deshalb brauchen wir große öffentliche Investitionen in den kommunalen Wohnungsbau.",
-      "locator": "Bundestagswahl 2025 · Sozialen Wohnungsbau fördern",
+      "text": "Deshalb brauchen wir große öffentliche Investitionen in den kommunalen Wohnungsbau",
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/"
     },
     {
       "sourceId": "sgp_principles",
@@ -3199,17 +3319,20 @@
     {
       "sourceId": "werteunion_programm_2024_official",
       "topicId": "housing",
-      "text": "Anreize für Eigentumsbildung",
-      "locator": "Parteiprogramm 2024 · Familie und Erziehung",
-      "kind": "Originalzitat"
+      "text": "Wohneigentum ist ein Vermögensbestandteil, der nicht nur wirtschaftlich unabhängig macht und der Altersvorsorge dient, sondern auch zur sozialen Stabilität beiträgt.",
+      "locator": "PDF-Seite 7 · Wohnen & Mieten",
+      "kind": "Originalauszug",
+      "sourceUrl": "https://abakusdotnews.wordpress.com/wp-content/uploads/2024/02/gruendungsprogramm_17022024_endg.pdf",
+      "pdfPage": 7
     },
     {
       "sourceId": "bueso_btw25",
       "topicId": "health",
       "text": "Gesundheit hat Vorrang!",
-      "locator": "Bundestagswahl 2025 · Gesundheit hat Vorrang",
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalzitat",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/"
     },
     {
       "sourceId": "sgp_principles",
@@ -3221,9 +3344,11 @@
     {
       "sourceId": "werteunion_programm_2024_official",
       "topicId": "health",
-      "text": "hochwertigen, flächendeckenden Versorgung",
-      "locator": "Parteiprogramm 2024 · Gesundheitspolitik",
-      "kind": "Originalzitat"
+      "text": "Die Prinzipien der evidenzbasierten Medizin",
+      "locator": "PDF-Seite 8 · Gesundheit & Pflege",
+      "kind": "Originalauszug",
+      "sourceUrl": "https://abakusdotnews.wordpress.com/wp-content/uploads/2024/02/gruendungsprogramm_17022024_endg.pdf",
+      "pdfPage": 8
     },
     {
       "sourceId": "sgp_principles",
@@ -3235,9 +3360,10 @@
     {
       "sourceId": "werteunion_info_official",
       "topicId": "climate",
-      "text": "zuverlässigen Energiemix",
-      "locator": "Politische Ziele · Energie- und Klimapolitik",
-      "kind": "Originalzitat"
+      "text": "Wir benötigen deshalb grundlastfähige Kraftwerke mit niedrigen Betriebskosten.",
+      "locator": "Originalwebseite · Klima & Energie",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "spd_ii",
@@ -3250,31 +3376,36 @@
       "sourceId": "bueso_btw25",
       "topicId": "social",
       "text": "Erhöhung der Investitionen für Gesundheit und Sozialsystem.",
-      "locator": "Bundestagswahl 2025 · Gesundheit hat Vorrang",
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalzitat",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/"
     },
     {
       "sourceId": "sgp_principles",
       "topicId": "social",
-      "text": "Vollbeschäftigung, automatische Anpassung der Löhne an die Inflationsrate",
-      "locator": "Grundsatzerklärung · Abschnitt 45 bzw. 11",
-      "kind": "Originalzitat"
+      "text": "automatische Anpassung der Löhne an die Inflationsrate",
+      "locator": "Originalwebseite · Rente & Soziales",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "werteunion_programm_2024_official",
       "topicId": "social",
-      "text": "Rentensystem durch eine grundlegende Reform zukunftsfähig",
-      "locator": "Parteiprogramm 2024 · Wirtschaft und Finanzen",
-      "kind": "Originalzitat"
+      "text": "Unser Rentensystem muss zukunftsfähig aufgestellt werden, damit auch kommende Generationen noch eine auskömmliche Rente erwarten können.",
+      "locator": "PDF-Seite 6 · Rente & Soziales",
+      "kind": "Originalauszug",
+      "sourceUrl": "https://abakusdotnews.wordpress.com/wp-content/uploads/2024/02/gruendungsprogramm_17022024_endg.pdf",
+      "pdfPage": 6
     },
     {
       "sourceId": "bueso_btw25",
       "topicId": "security",
       "text": "Vor allem muß ein dritter, atomarer Weltkrieg verhindert werden.",
-      "locator": "Bundestagswahl 2025 · Frieden durch Entwicklung",
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalzitat",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/"
     },
     {
       "sourceId": "sgp_principles",
@@ -3300,9 +3431,10 @@
     {
       "sourceId": "werteunion_flyer_official",
       "topicId": "foreign",
-      "text": "nationalen Interessen den Vorrang",
-      "locator": "Parteiprogramm-Flyer 2025 · Europa- und Außenpolitik",
-      "kind": "Originalzitat"
+      "text": "Wahrung unserer nationalen Interessen",
+      "locator": "PDF-Seite 2 · Europa & Außenpolitik",
+      "kind": "Originalauszug",
+      "pdfPage": 2
     },
     {
       "sourceId": "spd_v",
@@ -3313,18 +3445,19 @@
     },
     {
       "sourceId": "bueso_grundsatz",
-      "topicId": "democracy",
-      "text": "eine republikanisch-demokratische Staatsordnung",
-      "locator": "Grundsatzprogramm · Ziele der Partei",
+      "topicId": "security",
+      "text": "Das Grundgesetz verbietet den Angriffskrieg.",
+      "locator": "Originalwebseite · Innere Sicherheit",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug"
     },
     {
       "sourceId": "werteunion_flyer_official",
       "topicId": "democracy",
-      "text": "klare Gewaltenteilung",
-      "locator": "Parteiprogramm-Flyer 2025 · Verfassung, Recht und Volksabstimmungen",
-      "kind": "Originalzitat"
+      "text": "Kultur ermöglicht lebendige Demokratie.",
+      "locator": "PDF-Seite 2 · Demokratie & Digitales",
+      "kind": "Originalauszug",
+      "pdfPage": 2
     },
     {
       "sourceId": "spd_iv",
@@ -3344,17 +3477,19 @@
     {
       "sourceId": "spd_iii",
       "topicId": "family",
-      "text": "Wir wollen Eltern und Familien entlasten.",
-      "locator": "SPD-Programm, Abschnitt Familien",
-      "kind": "Originalzitat"
+      "text": "Beschäftigte und ihre Familien entlasten",
+      "locator": "Originalwebseite · Familie & Gleichstellung",
+      "kind": "Originalüberschrift",
+      "pdfPage": null
     },
     {
       "sourceId": "bueso_btw25",
       "topicId": "animals",
-      "text": "Der landwirtschaftliche Familienbetrieb hat sich als beste und verläßlichste Basis für die Nahrungsmittelsicherheit erwiesen.",
-      "locator": "Bundestagswahl 2025 · Produktive Landwirtschaft schützen",
+      "text": "Der landwirtschaftliche Familienbetrieb hat sich als beste und verläßlichste Basis für die Nahrungmittelsicherheit erwiesen.",
+      "locator": "Wahlaufruf zur Bundestagswahl 2025 · Originalwebseite",
       "pdfPage": null,
-      "kind": "Originalzitat"
+      "kind": "Originalauszug",
+      "sourceUrl": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/"
     },
     {
       "sourceId": "werteunion_info_official",
@@ -3366,9 +3501,10 @@
     {
       "sourceId": "spd_iv",
       "topicId": "animals",
-      "text": "Wir wollen eine moderne Land- und Forstwirtschaft sowie ökologische Vielfalt stärken.",
-      "locator": "SPD-Programm, Abschnitt Landwirtschaft",
-      "kind": "Originalzitat"
+      "text": "Ziel ist eine stärkere Honorierung und Vergütung von Leistungen, die ... dem Tierschutz zugutekommen.",
+      "locator": "Originalwebseite · Tiere & Landwirtschaft",
+      "kind": "Originalauszug",
+      "pdfPage": null
     },
     {
       "sourceId": "bp",
@@ -3382,7 +3518,8 @@
       "sourceId": "bp",
       "topicId": "health",
       "text": "Die Profitorientierung im Gesundheitswesen muss zurückgedrängt werden!",
-      "locator": "Wahlprogramm zur Bayerischen Landtagswahl 2023 · Gesundheitsversorgung",
+      "locator": "PDF-Seite 8 · Wahlprogramm zur Bayerischen Landtagswahl 2023 · Gesundheitsversorgung",
+      "pdfPage": 8,
       "kind": "Originalzitat",
       "sourceUrl": "https://bayernpartei.de/wp-content/uploads/2023/07/Wahlprogramm-der-Bayernpartei-zur-Landtagswahl-2023.pdf"
     },
@@ -3446,6 +3583,11 @@
       "sourceId": "sgp",
       "topicId": "animals",
       "reason": "Nach Prüfung der verwendeten Partei- und Wahlquellen wurde für dieses Themenfeld keine ausreichend konkrete öffentliche Parteiposition gefunden."
+    },
+    {
+      "sourceId": "buendnisc",
+      "topicId": "housing",
+      "reason": "Die bisher hier eingeordnete Aussage betrifft Familienpolitik und wurde dorthin verschoben. In der verwendeten Quelle ist keine konkrete Aussage zum Wohnungsbau belegt."
     }
   ]
 }

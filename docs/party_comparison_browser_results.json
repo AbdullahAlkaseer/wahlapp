@@ -1,0 +1,1362 @@
+{
+  "checkedOn": "2026-10-19",
+  "datasetSha256": "7f11f161c16622c77142f6070ec0c353d00eb9aff4f0d42647eae97c7f603b70",
+  "cases": [
+    {
+      "index": 0,
+      "sourceId": "spd",
+      "topicId": "migration",
+      "url": "https://www.spd.de/fileadmin/Dokumente/Beschluesse/Programm/2025_SPD_Regierungsprogramm.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 54,
+      "controllerPage": 54,
+      "visiblePages": [
+        53,
+        54
+      ],
+      "annotationPages": [
+        54
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 12,
+      "sourceId": "gruene",
+      "topicId": "migration",
+      "url": "https://cms.gruene.de/uploads/assets/20250318_Regierungsprogramm_DIGITAL_DINA5.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 129,
+      "controllerPage": 129,
+      "visiblePages": [
+        128,
+        129,
+        130
+      ],
+      "annotationPages": [
+        129
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 24,
+      "sourceId": "fdp",
+      "topicId": "migration",
+      "url": "https://www.fdp.de/das-wahlprogramm-der-freien-demokraten-zur-bundestagswahl-2025",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 36,
+      "sourceId": "afd",
+      "topicId": "migration",
+      "url": "https://www.afd.de/wp-content/uploads/2025/02/AfD_Bundestagswahlprogramm2025_web.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 103,
+      "controllerPage": 103,
+      "visiblePages": [
+        102,
+        103,
+        104
+      ],
+      "annotationPages": [
+        103
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 48,
+      "sourceId": "cdu",
+      "topicId": "migration",
+      "url": "https://www.cdu.de/app/uploads/2025/01/km_btw_2025_wahlprogramm_langfassung_ansicht.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 42,
+      "controllerPage": 42,
+      "visiblePages": [
+        41,
+        42
+      ],
+      "annotationPages": [
+        42
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 60,
+      "sourceId": "linke",
+      "topicId": "migration",
+      "url": "https://www.die-linke.de/bundestagswahl-2025/wahlprogramm/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 72,
+      "sourceId": "fw",
+      "topicId": "migration",
+      "url": "https://wp.freiewaehler.eu/wp-content/uploads/2025/09/FREIE-WAeHLER-Wahlprogramm-2025.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 59,
+      "controllerPage": 59,
+      "visiblePages": [
+        58,
+        59
+      ],
+      "annotationPages": [
+        59
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.6
+    },
+    {
+      "index": 84,
+      "sourceId": "tierschutz",
+      "topicId": "migration",
+      "url": "https://www.tierschutzpartei.de/btw2025/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 96,
+      "sourceId": "basis",
+      "topicId": "migration",
+      "url": "https://diebasis-partei.de/portfolio/inneres-heimat/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 97,
+      "sourceId": "basis",
+      "topicId": "education",
+      "url": "https://diebasis-partei.de/portfolio/bildung-forschung/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 98,
+      "sourceId": "basis",
+      "topicId": "economy",
+      "url": "https://diebasis-partei.de/portfolio/wirtschaft-finanzen/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 99,
+      "sourceId": "basis",
+      "topicId": "housing",
+      "url": "https://diebasis-partei.de/portfolio/wohnen/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 100,
+      "sourceId": "basis",
+      "topicId": "health",
+      "url": "https://diebasis-partei.de/portfolio/gesundheit/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 101,
+      "sourceId": "basis",
+      "topicId": "climate",
+      "url": "https://diebasis-partei.de/wahlen/themen-und-anliegen/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 102,
+      "sourceId": "basis",
+      "topicId": "social",
+      "url": "https://diebasis-partei.de/portfolio/familie/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 103,
+      "sourceId": "basis",
+      "topicId": "security",
+      "url": "https://diebasis-partei.de/portfolio/frieden-sicherheit/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 104,
+      "sourceId": "basis",
+      "topicId": "foreign",
+      "url": "https://diebasis-partei.de/wp-content/uploads/2025/01/dieBasis-Programm-BTW-2025-final.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 8,
+      "controllerPage": 8,
+      "visiblePages": [
+        8
+      ],
+      "annotationPages": [
+        8
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 108,
+      "sourceId": "partei",
+      "topicId": "migration",
+      "url": "https://www.die-partei.de/2019/04/07/ordaaaaaaaaar/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 109,
+      "sourceId": "partei",
+      "topicId": "education",
+      "url": "https://www.die-partei.de/wp-content/uploads/2025/02/20250108_Trifold_Kanzler_web.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 2,
+      "controllerPage": 2,
+      "visiblePages": [
+        1,
+        2
+      ],
+      "annotationPages": [
+        2
+      ],
+      "zoom": 1,
+      "viewerWidth": 1084
+    },
+    {
+      "index": 120,
+      "sourceId": "todenhoefer",
+      "topicId": "migration",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/1389280d-bc3a-47a3-8189-5be85f279255/die_gerechtigkeitspartei_team_todenhoefer.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 46,
+      "controllerPage": 46,
+      "visiblePages": [
+        46
+      ],
+      "annotationPages": [
+        46
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.70084
+    },
+    {
+      "index": 132,
+      "sourceId": "piraten",
+      "topicId": "migration",
+      "url": "https://wikimirror.piraten.tools/Bundestagswahl_2025/Wahlprogramm",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 144,
+      "sourceId": "volt",
+      "topicId": "migration",
+      "url": "https://voltdeutschland.org/storage/assets-btw25/volt_wahlprogramm_btw2025.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 135,
+      "controllerPage": 135,
+      "visiblePages": [
+        134,
+        135
+      ],
+      "annotationPages": [
+        135
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 156,
+      "sourceId": "oedp",
+      "topicId": "migration",
+      "url": "https://www.oedp.de/fileadmin/user_upload/01-instanzen/00/programm/programme/OEDPWahlprogrammBundestagswahl2025.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 27,
+      "controllerPage": 27,
+      "visiblePages": [
+        27,
+        28
+      ],
+      "annotationPages": [
+        27
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 168,
+      "sourceId": "ssw",
+      "topicId": "migration",
+      "url": "https://www.ssw.de/fileadmin/user_upload/daten/aktuelles/2025/BTW25/SSW-Wahlprogramm_BTW_2025.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 75,
+      "controllerPage": 75,
+      "visiblePages": [
+        75
+      ],
+      "annotationPages": [
+        75
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.6666666666666
+    },
+    {
+      "index": 180,
+      "sourceId": "verjuengung",
+      "topicId": "education",
+      "url": "https://verjuengungsforschung.de/wahlprogramm-fuer-die-bundestagswahl-2025",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 187,
+      "sourceId": "pdh",
+      "topicId": "migration",
+      "url": "https://www.pdh.eu/wp-content/uploads/PdH_Wahlprogramm_Bundestagswahl_2025_Digital.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 4,
+      "controllerPage": 4,
+      "visiblePages": [
+        4
+      ],
+      "annotationPages": [
+        4
+      ],
+      "zoom": 1,
+      "viewerWidth": 794.6666666666666
+    },
+    {
+      "index": 199,
+      "sourceId": "buendnisc",
+      "topicId": "migration",
+      "url": "https://buendnis-c.de/themen/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 211,
+      "sourceId": "bp",
+      "topicId": "education",
+      "url": "https://bayernpartei.de/wp-content/uploads/2025/01/Wahlprogramm-der-Bayernpartei-zur-Bundestagswahl-2025.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 5,
+      "controllerPage": 5,
+      "visiblePages": [
+        4,
+        5
+      ],
+      "annotationPages": [
+        5
+      ],
+      "zoom": 1,
+      "viewerWidth": 816.48
+    },
+    {
+      "index": 213,
+      "sourceId": "bp",
+      "topicId": "housing",
+      "url": "https://bayernpartei.de/wir-brauchen-wieder-eine-politik-aus-der-mitte-fuer-die-menschen/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 218,
+      "sourceId": "bp",
+      "topicId": "family",
+      "url": "https://bayernpartei.de/vereinbarkeit-von-familie-und-beruf-ja-aber-mit-echter-wahlfreiheit-fuer-eltern/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 220,
+      "sourceId": "mlpd",
+      "topicId": "migration",
+      "url": "https://www.mlpd.de/broschueren/wahlprogramm-bundestagswahl-2025",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 232,
+      "sourceId": "menschlichewelt",
+      "topicId": "migration",
+      "url": "https://www.menschlichewelt.de/wp-content/uploads/2025/02/Wahlprogramm-Bundestagswahl.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 23,
+      "controllerPage": 23,
+      "visiblePages": [
+        22,
+        23
+      ],
+      "annotationPages": [
+        23
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7385826771653
+    },
+    {
+      "index": 244,
+      "sourceId": "pdf",
+      "topicId": "migration",
+      "url": "https://partei-des-fortschritts.de/wp-content/uploads/2025/02/PdF-Bundestagswahl-2025-Wahlprogramm_final-2.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 52,
+      "controllerPage": 52,
+      "visiblePages": [
+        51,
+        52
+      ],
+      "annotationPages": [
+        52
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.6
+    },
+    {
+      "index": 256,
+      "sourceId": "sgp",
+      "topicId": "migration",
+      "url": "https://www.wsws.org/de/articles/2025/01/16/wahl-j16.html",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 257,
+      "sourceId": "sgp",
+      "topicId": "education",
+      "url": "https://www.gleichheit.de/principles.html",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 267,
+      "sourceId": "bueso",
+      "topicId": "migration",
+      "url": "https://bueso.de/bueso-forderungen-bundestagswahl-2025-frieden-entwicklung/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 272,
+      "sourceId": "bueso",
+      "topicId": "climate",
+      "url": "https://bueso.de/grundsatzprogramm/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 278,
+      "sourceId": "bd",
+      "topicId": "migration",
+      "url": "https://buendnis-deutschland.de/wp-content/uploads/2025/01/btw25-a5-final-einzelseiten-final.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 45,
+      "controllerPage": 45,
+      "visiblePages": [
+        44,
+        45,
+        46
+      ],
+      "annotationPages": [
+        45
+      ],
+      "zoom": 1,
+      "viewerWidth": 582.0466666666666
+    },
+    {
+      "index": 290,
+      "sourceId": "bsw",
+      "topicId": "migration",
+      "url": "https://bsw-vg.de/wp-content/themes/bsw/assets/downloads/BSW%20Wahlprogramm%202025.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 36,
+      "controllerPage": 36,
+      "visiblePages": [
+        35,
+        36
+      ],
+      "annotationPages": [
+        36
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 302,
+      "sourceId": "mera",
+      "topicId": "migration",
+      "url": "https://mera25.de/wp-content/uploads/2026/02/241130_Grundsatzprogramm_MERA25_final.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 68,
+      "controllerPage": 68,
+      "visiblePages": [
+        68
+      ],
+      "annotationPages": [
+        68
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 316,
+      "sourceId": "werteunion",
+      "topicId": "migration",
+      "url": "https://abakusdotnews.wordpress.com/wp-content/uploads/2024/02/gruendungsprogramm_17022024_endg.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 5,
+      "controllerPage": 5,
+      "visiblePages": [
+        5
+      ],
+      "annotationPages": [
+        5
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7600133333334
+    },
+    {
+      "index": 330,
+      "sourceId": "spd_ii",
+      "topicId": "education",
+      "url": "https://www.spd.de/bundestagswahl/programm/uebersicht/ii-ein-neuer-aufschwung-fuer-deutschland",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 340,
+      "sourceId": "werteunion_info_official",
+      "topicId": "climate",
+      "url": "https://werteunion.de/informationen-ueber-uns/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 348,
+      "sourceId": "spd_iv",
+      "topicId": "security",
+      "url": "https://www.spd.de/bundestagswahl/programm/uebersicht/iv-sich-in-deutschland-sicher-und-zu-hause-fuehlen",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 349,
+      "sourceId": "werteunion_flyer_official",
+      "topicId": "foreign",
+      "url": "https://werteunion.de/wp-content/uploads/2025/11/Flyer-Parteiprogramm.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 2,
+      "controllerPage": 1,
+      "visiblePages": [
+        1,
+        2
+      ],
+      "annotationPages": [
+        2
+      ],
+      "zoom": 1,
+      "viewerWidth": 1084
+    },
+    {
+      "index": 350,
+      "sourceId": "spd_v",
+      "topicId": "foreign",
+      "url": "https://www.spd.de/bundestagswahl/programm/uebersicht/v-unsere-internationale-verantwortung-in-der-zeitenwende",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 355,
+      "sourceId": "spd_iii",
+      "topicId": "family",
+      "url": "https://www.spd.de/bundestagswahl/programm/uebersicht/iii-beschaeftigte-und-ihre-familien-entlasten",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 359,
+      "sourceId": "bp",
+      "topicId": "migration",
+      "url": "https://bayernpartei.de/die-fluechtlingspolitik-der-bayernpartei-rechtsstaat-statt-ideologie-landtagswahl-2018/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 360,
+      "sourceId": "bp",
+      "topicId": "health",
+      "url": "https://bayernpartei.de/wp-content/uploads/2023/07/Wahlprogramm-der-Bayernpartei-zur-Landtagswahl-2023.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 8,
+      "controllerPage": 8,
+      "visiblePages": [
+        7,
+        8
+      ],
+      "annotationPages": [
+        8
+      ],
+      "zoom": 1,
+      "viewerWidth": 816.48
+    },
+    {
+      "index": 361,
+      "sourceId": "bp",
+      "topicId": "security",
+      "url": "https://bayernpartei.de/programm-zur-landtagswahl-2018/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 362,
+      "sourceId": "bueso",
+      "topicId": "democracy",
+      "url": "https://bueso.de/bueso-bundestagswahlen-2025-teilnehmen/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 363,
+      "sourceId": "werteunion",
+      "topicId": "foreign",
+      "url": "https://werteunion.de/themen/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 1,
+      "sourceId": "spd",
+      "topicId": "education",
+      "url": "https://www.spd.de/fileadmin/Dokumente/Beschluesse/Programm/2025_SPD_Regierungsprogramm.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 15,
+      "controllerPage": 15,
+      "visiblePages": [
+        15
+      ],
+      "annotationPages": [
+        15
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 14,
+      "sourceId": "gruene",
+      "topicId": "economy",
+      "url": "https://cms.gruene.de/uploads/assets/20250318_Regierungsprogramm_DIGITAL_DINA5.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 20,
+      "controllerPage": 20,
+      "visiblePages": [
+        19,
+        20,
+        21
+      ],
+      "annotationPages": [
+        20
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 16,
+      "sourceId": "gruene",
+      "topicId": "health",
+      "url": "https://cms.gruene.de/uploads/assets/20250318_Regierungsprogramm_DIGITAL_DINA5.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 87,
+      "controllerPage": 87,
+      "visiblePages": [
+        86,
+        87,
+        88
+      ],
+      "annotationPages": [
+        87
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 21,
+      "sourceId": "gruene",
+      "topicId": "democracy",
+      "url": "https://cms.gruene.de/uploads/assets/20250318_Regierungsprogramm_DIGITAL_DINA5.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 105,
+      "controllerPage": 105,
+      "visiblePages": [
+        104,
+        105,
+        106
+      ],
+      "annotationPages": [
+        105
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 42,
+      "sourceId": "afd",
+      "topicId": "social",
+      "url": "https://www.afd.de/wp-content/uploads/2025/02/AfD_Bundestagswahlprogramm2025_web.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 10,
+      "controllerPage": 10,
+      "visiblePages": [
+        10,
+        11
+      ],
+      "annotationPages": [
+        10
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 44,
+      "sourceId": "afd",
+      "topicId": "foreign",
+      "url": "https://www.afd.de/wp-content/uploads/2025/02/AfD_Bundestagswahlprogramm2025_web.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 87,
+      "controllerPage": 87,
+      "visiblePages": [
+        86,
+        87,
+        88
+      ],
+      "annotationPages": [
+        87
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 45,
+      "sourceId": "afd",
+      "topicId": "democracy",
+      "url": "https://www.afd.de/wp-content/uploads/2025/02/AfD_Bundestagswahlprogramm2025_web.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 128,
+      "controllerPage": 128,
+      "visiblePages": [
+        127,
+        128,
+        129
+      ],
+      "annotationPages": [
+        128
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 46,
+      "sourceId": "afd",
+      "topicId": "family",
+      "url": "https://www.afd.de/wp-content/uploads/2025/02/AfD_Bundestagswahlprogramm2025_web.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 144,
+      "controllerPage": 144,
+      "visiblePages": [
+        143,
+        144,
+        145
+      ],
+      "annotationPages": [
+        144
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 47,
+      "sourceId": "afd",
+      "topicId": "animals",
+      "url": "https://www.afd.de/wp-content/uploads/2025/02/AfD_Bundestagswahlprogramm2025_web.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 77,
+      "controllerPage": 77,
+      "visiblePages": [
+        76,
+        77,
+        78
+      ],
+      "annotationPages": [
+        77
+      ],
+      "zoom": 1,
+      "viewerWidth": 559.3706666666667
+    },
+    {
+      "index": 55,
+      "sourceId": "cdu",
+      "topicId": "security",
+      "url": "https://www.cdu.de/app/uploads/2025/01/km_btw_2025_wahlprogramm_langfassung_ansicht.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 38,
+      "controllerPage": 38,
+      "visiblePages": [
+        37,
+        38
+      ],
+      "annotationPages": [
+        38
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 75,
+      "sourceId": "fw",
+      "topicId": "housing",
+      "url": "https://wp.freiewaehler.eu/wp-content/uploads/2025/09/FREIE-WAeHLER-Wahlprogramm-2025.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 85,
+      "controllerPage": 85,
+      "visiblePages": [
+        84,
+        85
+      ],
+      "annotationPages": [
+        85
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.6
+    },
+    {
+      "index": 80,
+      "sourceId": "fw",
+      "topicId": "foreign",
+      "url": "https://wp.freiewaehler.eu/wp-content/uploads/2025/09/FREIE-WAeHLER-Wahlprogramm-2025.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 58,
+      "controllerPage": 58,
+      "visiblePages": [
+        57,
+        58
+      ],
+      "annotationPages": [
+        58,
+        59
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.6
+    },
+    {
+      "index": 117,
+      "sourceId": "partei",
+      "topicId": "democracy",
+      "url": "https://www.die-partei.de/2019/04/07/ordaaaaaaaaar/",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 170,
+      "sourceId": "ssw",
+      "topicId": "economy",
+      "url": "https://www.ssw.de/fileadmin/user_upload/daten/aktuelles/2025/BTW25/SSW-Wahlprogramm_BTW_2025.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 43,
+      "controllerPage": 43,
+      "visiblePages": [
+        42,
+        43
+      ],
+      "annotationPages": [
+        43
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.6666666666666
+    },
+    {
+      "index": 178,
+      "sourceId": "ssw",
+      "topicId": "family",
+      "url": "https://www.ssw.de/fileadmin/user_upload/daten/aktuelles/2025/BTW25/SSW-Wahlprogramm_BTW_2025.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 80,
+      "controllerPage": 80,
+      "visiblePages": [
+        80
+      ],
+      "annotationPages": [
+        80
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.6666666666666
+    },
+    {
+      "index": 308,
+      "sourceId": "mera",
+      "topicId": "health",
+      "url": "https://mera25.de/wp-content/uploads/2026/02/241130_Grundsatzprogramm_MERA25_final.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 35,
+      "controllerPage": 35,
+      "visiblePages": [
+        34,
+        35
+      ],
+      "annotationPages": [
+        35,
+        36
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 312,
+      "sourceId": "mera",
+      "topicId": "foreign",
+      "url": "https://mera25.de/wp-content/uploads/2026/02/241130_Grundsatzprogramm_MERA25_final.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 71,
+      "controllerPage": 71,
+      "visiblePages": [
+        71
+      ],
+      "annotationPages": [
+        71
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 313,
+      "sourceId": "mera",
+      "topicId": "democracy",
+      "url": "https://mera25.de/wp-content/uploads/2026/02/241130_Grundsatzprogramm_MERA25_final.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 54,
+      "controllerPage": 54,
+      "visiblePages": [
+        53,
+        54
+      ],
+      "annotationPages": [
+        54
+      ],
+      "zoom": 1,
+      "viewerWidth": 793.7013333333333
+    },
+    {
+      "index": 352,
+      "sourceId": "werteunion_flyer_official",
+      "topicId": "democracy",
+      "url": "https://werteunion.de/wp-content/uploads/2025/11/Flyer-Parteiprogramm.pdf",
+      "viewport": "1100px",
+      "passed": true,
+      "targetPage": 2,
+      "controllerPage": 1,
+      "visiblePages": [
+        1,
+        2
+      ],
+      "annotationPages": [
+        2
+      ],
+      "zoom": 1,
+      "viewerWidth": 1084
+    },
+    {
+      "index": 0,
+      "sourceId": "spd",
+      "topicId": "migration",
+      "url": "https://www.spd.de/fileadmin/Dokumente/Beschluesse/Programm/2025_SPD_Regierungsprogramm.pdf",
+      "viewport": "390px",
+      "passed": true,
+      "targetPage": 54,
+      "controllerPage": 54,
+      "visiblePages": [
+        53,
+        54,
+        55
+      ],
+      "annotationPages": [
+        54
+      ],
+      "zoom": 1,
+      "viewerWidth": 390
+    },
+    {
+      "index": 36,
+      "sourceId": "afd",
+      "topicId": "migration",
+      "url": "https://www.afd.de/wp-content/uploads/2025/02/AfD_Bundestagswahlprogramm2025_web.pdf",
+      "viewport": "390px",
+      "passed": true,
+      "targetPage": 103,
+      "controllerPage": 103,
+      "visiblePages": [
+        102,
+        103,
+        104
+      ],
+      "annotationPages": [
+        103
+      ],
+      "zoom": 1,
+      "viewerWidth": 390
+    },
+    {
+      "index": 55,
+      "sourceId": "cdu",
+      "topicId": "security",
+      "url": "https://www.cdu.de/app/uploads/2025/01/km_btw_2025_wahlprogramm_langfassung_ansicht.pdf",
+      "viewport": "390px",
+      "passed": true,
+      "targetPage": 38,
+      "controllerPage": 38,
+      "visiblePages": [
+        37,
+        38,
+        39
+      ],
+      "annotationPages": [
+        38
+      ],
+      "zoom": 1,
+      "viewerWidth": 390
+    },
+    {
+      "index": 80,
+      "sourceId": "fw",
+      "topicId": "foreign",
+      "url": "https://wp.freiewaehler.eu/wp-content/uploads/2025/09/FREIE-WAeHLER-Wahlprogramm-2025.pdf",
+      "viewport": "390px",
+      "passed": true,
+      "targetPage": 58,
+      "controllerPage": 58,
+      "visiblePages": [
+        57,
+        58,
+        59
+      ],
+      "annotationPages": [
+        58,
+        59
+      ],
+      "zoom": 1,
+      "viewerWidth": 390
+    },
+    {
+      "index": 117,
+      "sourceId": "partei",
+      "topicId": "democracy",
+      "url": "https://www.die-partei.de/2019/04/07/ordaaaaaaaaar/",
+      "viewport": "390px",
+      "passed": true,
+      "targetPage": null,
+      "controllerPage": null,
+      "visiblePages": [],
+      "annotationPages": [],
+      "zoom": null,
+      "viewerWidth": null
+    },
+    {
+      "index": 308,
+      "sourceId": "mera",
+      "topicId": "health",
+      "url": "https://mera25.de/wp-content/uploads/2026/02/241130_Grundsatzprogramm_MERA25_final.pdf",
+      "viewport": "390px",
+      "passed": true,
+      "targetPage": 35,
+      "controllerPage": 35,
+      "visiblePages": [
+        34,
+        35,
+        36
+      ],
+      "annotationPages": [
+        35,
+        36
+      ],
+      "zoom": 1,
+      "viewerWidth": 390
+    },
+    {
+      "index": 349,
+      "sourceId": "werteunion_flyer_official",
+      "topicId": "foreign",
+      "url": "https://werteunion.de/wp-content/uploads/2025/11/Flyer-Parteiprogramm.pdf",
+      "viewport": "390px",
+      "passed": true,
+      "targetPage": 2,
+      "controllerPage": 1,
+      "visiblePages": [
+        1,
+        2
+      ],
+      "annotationPages": [
+        2
+      ],
+      "zoom": 1,
+      "viewerWidth": 390
+    },
+    {
+      "index": 352,
+      "sourceId": "werteunion_flyer_official",
+      "topicId": "democracy",
+      "url": "https://werteunion.de/wp-content/uploads/2025/11/Flyer-Parteiprogramm.pdf",
+      "viewport": "390px",
+      "passed": true,
+      "targetPage": 2,
+      "controllerPage": 1,
+      "visiblePages": [
+        1,
+        2
+      ],
+      "annotationPages": [
+        2
+      ],
+      "zoom": 1,
+      "viewerWidth": 390
+    }
+  ],
+  "fontWarnings": [
+    "Warning: TT: undefined function: 21",
+    "Warning: TT: invalid function id: 136",
+    "Warning: TT: undefined function: 32",
+    "Warning: TT: undefined function: 32",
+    "Warning: TT: undefined function: 32",
+    "Warning: TT: undefined function: 32",
+    "Warning: TT: undefined function: 32"
+  ],
+  "runtimeErrors": []
+}

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/party_comparison.dart';
+import 'source_pdf_screen.dart';
+import 'source_web_screen.dart';
 
 const _ink = Color(0xFF172B42);
 const _muted = Color(0xFF596C80);
@@ -147,7 +149,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
               ),
               const SizedBox(height: 14),
               const Text(
-                'Seitenlinks verwenden die PDF-Seitenzählung. Gedruckte Seitenzahlen können davon abweichen; die Fundstelle nennt beides, soweit geprüft. Manche PDF-Apps ignorieren den Seitensprung.',
+                'Seitenlinks verwenden die PDF-Seitenzählung. Gedruckte Seitenzahlen können davon abweichen; die Fundstelle nennt beides, soweit geprüft. PDF-Zitate öffnen sich direkt innerhalb der App; Webseiten im Browser.',
               ),
               const SizedBox(height: 18),
               OutlinedButton.icon(
@@ -783,10 +785,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
               noPosition == null
                   ? 'Hier fehlen uns noch geprüfte Zitate.'
                   : 'Keine konkrete öffentliche Position gefunden.',
-              style: const TextStyle(
-                color: _ink,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(color: _ink, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
@@ -815,7 +814,43 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
               style: const TextStyle(fontSize: 12, color: _muted, height: 1.5),
             ),
             const SizedBox(height: 8),
-            _sourceButton(quote.sourceUri(source), 'Im Original lesen'),
+            TextButton.icon(
+              onPressed: () {
+                final url = quote.sourceUrl ?? source.url;
+                final original = data.sources
+                    .where((s) => s.url == url)
+                    .firstOrNull;
+                final title =
+                    original?.title ??
+                    (url.contains('/2019/')
+                        ? 'Originalquelle 2019 · ${party.name}'
+                        : 'Originalquelle · ${party.name}');
+                if (!Uri.parse(url).path.toLowerCase().endsWith('.pdf')) {
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => SourceWebScreen(
+                        url: url,
+                        title: title,
+                        quote: quote.text,
+                      ),
+                    ),
+                  );
+                  return;
+                }
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => SourcePdfScreen(
+                      url: quote.sourceUrl ?? source.url,
+                      pdfPage: quote.pdfPage,
+                      quote: quote.text,
+                      title: title,
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+              label: const Text('Im Original lesen'),
+            ),
             const SizedBox(height: 8),
           ],
           if (source.note.isNotEmpty) ...[
