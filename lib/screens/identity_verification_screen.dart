@@ -450,9 +450,23 @@ class _IdentityVerificationScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Theme(
+      data: Theme.of(context).copyWith(
+        scaffoldBackgroundColor: const Color(0xFF0B1930),
+        cardColor: const Color(0xFF192A43),
+        textTheme: Theme.of(context).textTheme.apply(
+          bodyColor: const Color(0xFFF5F8FF),
+          displayColor: const Color(0xFFF5F8FF),
+        ),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF79B8FF),
+          brightness: Brightness.dark,
+          surface: const Color(0xFF192A43),
+        ),
+      ),
+      child: Builder(builder: (context) => Scaffold(
       backgroundColor:
-          const Color(0xFFF4F6FA),
+          const Color(0xFF0B1930),
       appBar: AppBar(
         backgroundColor:
             const Color(0xFF0D47A1),
@@ -514,11 +528,11 @@ class _IdentityVerificationScreenState
                 height: 220,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFF192A43),
                   borderRadius:
                       BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.grey.shade300,
+                    color: const Color(0xFF34445E),
                   ),
                 ),
                 child: const Center(
@@ -584,9 +598,9 @@ class _IdentityVerificationScreenState
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFF192A43),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.grey.shade300),
+                  border: Border.all(color: const Color(0xFF34445E)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -627,11 +641,11 @@ class _IdentityVerificationScreenState
                 padding:
                     const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFF192A43),
                   borderRadius:
                       BorderRadius.circular(18),
                   border: Border.all(
-                    color: Colors.grey.shade300,
+                    color: const Color(0xFF34445E),
                   ),
                 ),
                 child: Column(
@@ -757,14 +771,14 @@ class _IdentityVerificationScreenState
                   height: 180,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: const Color(0xFF192A43),
                     borderRadius:
                         BorderRadius.circular(
                       16,
                     ),
                     border: Border.all(
                       color:
-                          Colors.grey.shade300,
+                          const Color(0xFF34445E),
                     ),
                   ),
                   child: const Center(
@@ -926,6 +940,7 @@ class _IdentityVerificationScreenState
           ],
         ),
       ),
+    )),
     );
   }
 }

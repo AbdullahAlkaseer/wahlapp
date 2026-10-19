@@ -58,8 +58,23 @@ class VotingInfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
+    return Theme(
+      data: Theme.of(context).copyWith(
+        scaffoldBackgroundColor: const Color(0xFF0B1930),
+        cardColor: const Color(0xFF192A43),
+        canvasColor: const Color(0xFF0B1930),
+        textTheme: Theme.of(context).textTheme.apply(
+          bodyColor: const Color(0xFFF5F8FF),
+          displayColor: const Color(0xFFF5F8FF),
+        ),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF79B8FF),
+          brightness: Brightness.dark,
+          surface: const Color(0xFF192A43),
+        ),
+      ),
+      child: Scaffold(
+      backgroundColor: const Color(0xFF0B1930),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0D47A1),
         foregroundColor: Colors.white,
@@ -139,6 +154,7 @@ class VotingInfoScreen extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

@@ -223,14 +223,16 @@ Future<void> startBundestagswahl(
     final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
+      backgroundColor: const Color(0x00000000),
 
       // =========================
       // OBERE LEISTE
       // =========================
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0D47A1),
+        backgroundColor: const Color(0xFF071B33),
         foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         title: const Text('Wahl-App'),
 
         // Profil + Abmelden
@@ -271,44 +273,88 @@ Future<void> startBundestagswahl(
                     // =========================
                     // WILLKOMMENSBEREICH
                     // =========================
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0D47A1),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.how_to_vote,
-                            color: Colors.white,
-                            size: 70,
-                          ),
-
-                          const SizedBox(height: 20),
-
-                          const Text(
-                            'Willkommen zur Wahl-App',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final compact = constraints.maxWidth < 560;
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: SizedBox(
+                            width: double.infinity,
+                            height: compact ? 190 : 230,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                // Reichstag-Foto: auch auf schmalen Handys sichtbar.
+                                Image.asset(
+                                  'assets/images/reichstag_nacht.png',
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.centerRight,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      const ColoredBox(
+                                    color: Color(0xFF142B49),
+                                  ),
+                                ),
+                                // Dunkler Verlauf schützt die Lesbarkeit.
+                                const DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.centerLeft,
+                                      end: Alignment.centerRight,
+                                      colors: [
+                                        Color(0xF5081931),
+                                        Color(0xD60C2341),
+                                        Color(0x590C2341),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.all(compact ? 20 : 30),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        width: 4,
+                                        height: 30,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF60A5FA),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 14),
+                                      Text(
+                                        'Willkommen zur Wahl-App',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: compact ? 23 : 29,
+                                          fontWeight: FontWeight.bold,
+                                          shadows: const [
+                                            Shadow(
+                                              color: Colors.black54,
+                                              blurRadius: 8,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        user?.email ?? '',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Color(0xFFD4E5F8),
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-
-                          const SizedBox(height: 8),
-
-                          Text(
-                            user?.email ?? '',
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
 
                     const SizedBox(height: 30),

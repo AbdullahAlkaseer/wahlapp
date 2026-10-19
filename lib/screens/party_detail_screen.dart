@@ -63,7 +63,7 @@ class PartyDetailScreen extends StatelessWidget {
                   height: 42,
                   decoration: const BoxDecoration(
                     color: Color(
-                      0xFFEAF2FF,
+                      0xFF243A5A,
                     ),
                     shape: BoxShape.circle,
                   ),
@@ -99,7 +99,7 @@ class PartyDetailScreen extends StatelessWidget {
                 fontSize: 16,
                 height: 1.5,
                 color: Color(
-                  0xFF333333,
+                  0xFFE3ECFA,
                 ),
               ),
             ),
@@ -113,9 +113,24 @@ class PartyDetailScreen extends StatelessWidget {
   Widget build(
     BuildContext context,
   ) {
-    return Scaffold(
+    return Theme(
+      data: Theme.of(context).copyWith(
+        scaffoldBackgroundColor: const Color(0xFF0B1930),
+        cardColor: const Color(0xFF192A43),
+        canvasColor: const Color(0xFF0B1930),
+        textTheme: Theme.of(context).textTheme.apply(
+          bodyColor: const Color(0xFFF5F8FF),
+          displayColor: const Color(0xFFF5F8FF),
+        ),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF79B8FF),
+          brightness: Brightness.dark,
+          surface: const Color(0xFF192A43),
+        ),
+      ),
+      child: Scaffold(
       backgroundColor: const Color(
-        0xFFF4F6FA,
+        0xFF0B1930,
       ),
       appBar: AppBar(
         backgroundColor: const Color(
@@ -226,7 +241,7 @@ class PartyDetailScreen extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: const Color(
-                      0xFFEAF2FF,
+                      0xFF243A5A,
                     ),
                     borderRadius:
                         BorderRadius.circular(
@@ -269,6 +284,7 @@ class PartyDetailScreen extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

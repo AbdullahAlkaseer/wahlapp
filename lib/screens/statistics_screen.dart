@@ -121,12 +121,12 @@ class _StatisticsScreenState
               radius: 24,
               backgroundColor:
                   const Color(
-                0xFFEAF2FF,
+                0xFF243A5A,
               ),
               child: Icon(
                 icon,
                 color:
-                    const Color(
+                    Color(
                   0xFF0D47A1,
                 ),
               ),
@@ -156,7 +156,7 @@ class _StatisticsScreenState
                     style:
                         const TextStyle(
                       color:
-                          Colors.black54,
+                          Color(0xFFB4C4DC),
                     ),
                   ),
                 ],
@@ -218,7 +218,7 @@ class _StatisticsScreenState
                           style:
                               const TextStyle(
                             color:
-                                Colors.black54,
+                                Color(0xFFB4C4DC),
                           ),
                         ),
                     ],
@@ -251,7 +251,7 @@ class _StatisticsScreenState
               ),
               backgroundColor:
                   const Color(
-                0xFFE3E9F3,
+                0xFF34445E,
               ),
               valueColor:
                   const AlwaysStoppedAnimation<
@@ -270,7 +270,7 @@ class _StatisticsScreenState
               style:
                   const TextStyle(
                 color:
-                    Colors.black54,
+                    Color(0xFFB4C4DC),
               ),
             ),
           ],
@@ -405,7 +405,7 @@ class _StatisticsScreenState
                     decoration:
                         BoxDecoration(
                       color:
-                          const Color(
+                          Color(
                         0xFF0D47A1,
                       ),
                       borderRadius:
@@ -576,7 +576,7 @@ class _StatisticsScreenState
                     style:
                         const TextStyle(
                       color:
-                          Colors.black54,
+                          Color(0xFFB4C4DC),
                     ),
                   ),
 
@@ -634,7 +634,7 @@ class _StatisticsScreenState
                     style:
                         TextStyle(
                       color:
-                          Colors.black54,
+                          Color(0xFFB4C4DC),
                     ),
                   ),
 
@@ -700,10 +700,26 @@ class _StatisticsScreenState
   Widget build(
     BuildContext context,
   ) {
-    return Scaffold(
+    return Theme(
+      data: Theme.of(context).copyWith(
+        scaffoldBackgroundColor: const Color(0xFF0B1930),
+        cardColor: const Color(0xFF192A43),
+        canvasColor: const Color(0xFF0B1930),
+        textTheme: Theme.of(context).textTheme.apply(
+          bodyColor: const Color(0xFFF5F8FF),
+          displayColor: const Color(0xFFF5F8FF),
+        ),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF79B8FF),
+          brightness: Brightness.dark,
+          surface: const Color(0xFF192A43),
+        ),
+      ),
+      child: Builder(
+        builder: (context) => Scaffold(
       backgroundColor:
           const Color(
-        0xFFF4F6FA,
+        0xFF0B1930,
       ),
       appBar: AppBar(
         backgroundColor:
@@ -733,6 +749,8 @@ class _StatisticsScreenState
       ),
       body:
           buildContent(),
+    ),
+      ),
     );
   }
 }

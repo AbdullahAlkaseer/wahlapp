@@ -6,11 +6,12 @@ import '../models/party_comparison.dart';
 import 'source_pdf_screen.dart';
 import 'source_web_screen.dart';
 
-const _ink = Color(0xFF172B42);
-const _muted = Color(0xFF596C80);
-const _teal = Color(0xFF087F83);
-const _line = Color(0xFFE2E9EF);
-const _paper = Color(0xFFF5F7FB);
+const _ink = Color(0xFFF5F8FF);
+const _muted = Color(0xFFB4C4DC);
+const _teal = Color(0xFF79B8FF);
+const _line = Color(0xFF34445E);
+const _paper = Color(0xFF0B1930);
+const _card = Color(0xFF192A43);
 
 class PartyComparisonScreen extends StatefulWidget {
   const PartyComparisonScreen({super.key, this.data});
@@ -95,7 +96,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _card,
       builder: (context) =>
           _PartyPicker(data: data, selected: left ? _leftId : _rightId),
     );
@@ -116,7 +117,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _card,
       builder: (context) => SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
@@ -169,9 +170,14 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
     return Theme(
       data: Theme.of(context).copyWith(
         scaffoldBackgroundColor: _paper,
+        cardColor: _card,
+        canvasColor: _paper,
+        textTheme: Theme.of(context).textTheme.apply(bodyColor: _ink, displayColor: _ink),
+        iconTheme: const IconThemeData(color: _muted),
+        inputDecorationTheme: const InputDecorationTheme(hintStyle: TextStyle(color: _muted), labelStyle: TextStyle(color: _muted), prefixIconColor: _muted, suffixIconColor: _muted),
         colorScheme: ColorScheme.fromSeed(
           seedColor: _teal,
-          brightness: Brightness.light,
+          brightness: Brightness.dark,
         ),
         dividerColor: _line,
       ),
@@ -375,7 +381,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                           icon: const Icon(Icons.close),
                         ),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: _card,
                   contentPadding: const EdgeInsets.all(18),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
@@ -402,12 +408,12 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                       selected: _filter == entry.key,
                       onSelected: (_) => setState(() => _filter = entry.key),
                       showCheckmark: false,
-                      selectedColor: const Color(0xFFD9F0ED),
+                      selectedColor: const Color(0xFF1B426C),
                       side: BorderSide(
                         color: _filter == entry.key ? _teal : _line,
                       ),
                       labelStyle: TextStyle(
-                        color: _filter == entry.key ? _teal : _muted,
+                        color: _filter == entry.key ? _ink : _muted,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -527,7 +533,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
   Widget _tab(String title, IconData icon, bool selected, VoidCallback onTap) =>
       Expanded(
         child: Material(
-          color: selected ? _ink : Colors.white,
+          color: selected ? const Color(0xFF174A9C) : _card,
           borderRadius: BorderRadius.circular(14),
           child: InkWell(
             onTap: onTap,
@@ -537,13 +543,13 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, color: selected ? Colors.white : _muted, size: 20),
+                  Icon(icon, color: selected ? _ink : _muted, size: 20),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
                       title,
                       style: TextStyle(
-                        color: selected ? Colors.white : _muted,
+                        color: selected ? _ink : _muted,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -565,7 +571,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
         .where((t) => data.quotes(party, t).isNotEmpty)
         .length;
     return Material(
-      color: Colors.white,
+      color: _card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: _line),
@@ -645,7 +651,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _card,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _line),
       ),
@@ -670,7 +676,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                     Container(
                       padding: const EdgeInsets.all(11),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEDF5F6),
+                        color: const Color(0xFF243A5A),
                         borderRadius: BorderRadius.circular(13),
                       ),
                       child: Icon(_topicIcon(topic.id), color: _teal, size: 22),
@@ -749,7 +755,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAFBFD),
+        color: const Color(0xFF14233B),
         borderRadius: BorderRadius.circular(16),
         border: Border(top: BorderSide(color: Color(party.color), width: 3)),
       ),
@@ -882,7 +888,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _line),
       ),
@@ -933,7 +939,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
   Widget _emptyResults() => Container(
     padding: const EdgeInsets.all(28),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: _card,
       borderRadius: BorderRadius.circular(20),
     ),
     child: Column(

@@ -287,9 +287,9 @@ class _SecondVoteScreenState
       color:
           selected
               ? const Color(
-                  0xFFEAF2FF,
+                  0xFF243A5A,
                 )
-              : Colors.white,
+              : const Color(0xFF18273F),
       elevation:
           selected ? 4 : 2,
       borderRadius:
@@ -326,7 +326,7 @@ class _SecondVoteScreenState
                           0xFF0D47A1,
                         )
                       : const Color(
-                          0xFFE0E4EA,
+                          0xFF34445E,
                         ),
               width:
                   selected ? 2 : 1,
@@ -348,7 +348,7 @@ class _SecondVoteScreenState
                               0xFF0D47A1,
                             )
                           : const Color(
-                              0xFFEAF2FF,
+                              0xFF243A5A,
                             ),
                   shape:
                       BoxShape.circle,
@@ -360,9 +360,7 @@ class _SecondVoteScreenState
                     color:
                         selected
                             ? Colors.white
-                            : const Color(
-                                0xFF0D47A1,
-                              ),
+                            : const Color(0xFF60A5FA),
                     fontSize: 16,
                     fontWeight:
                         FontWeight.bold,
@@ -386,6 +384,7 @@ class _SecondVoteScreenState
                       style:
                           const TextStyle(
                         fontSize: 17,
+                        color: Colors.white,
                         fontWeight:
                             FontWeight.bold,
                       ),
@@ -401,7 +400,7 @@ class _SecondVoteScreenState
                           const TextStyle(
                         fontSize: 14,
                         color:
-                            Colors.black54,
+                            const Color(0xFFABBAD0),
                         height: 1.3,
                       ),
                     ),
@@ -416,7 +415,7 @@ class _SecondVoteScreenState
                           const TextStyle(
                         fontSize: 12,
                         color:
-                            Colors.black45,
+                            Color(0xFF60A5FA),
                       ),
                     ),
                   ],
@@ -434,7 +433,7 @@ class _SecondVoteScreenState
                     selectedPartyId,
                 activeColor:
                     const Color(
-                  0xFF0D47A1,
+                  0xFF60A5FA,
                 ),
                 onChanged:
                     (value) {
@@ -454,8 +453,9 @@ class _SecondVoteScreenState
 
   Widget buildMainContent() {
 
-    return Center(
-      child: ConstrainedBox(
+    return SingleChildScrollView(
+      child: Center(
+        child: ConstrainedBox(
         constraints:
             const BoxConstraints(
           maxWidth: 760,
@@ -474,6 +474,7 @@ class _SecondVoteScreenState
               ),
               child: Card(
                 elevation: 4,
+                color: const Color(0xFF18273F),
                 shape:
                     RoundedRectangleBorder(
                   borderRadius:
@@ -514,6 +515,7 @@ class _SecondVoteScreenState
                         style:
                             TextStyle(
                           fontSize: 28,
+                          color: Colors.white,
                           fontWeight:
                               FontWeight
                                   .bold,
@@ -534,7 +536,7 @@ class _SecondVoteScreenState
                             TextStyle(
                           fontSize: 16,
                           color:
-                              Colors.black54,
+                              const Color(0xFFABBAD0),
                         ),
                       ),
 
@@ -553,7 +555,7 @@ class _SecondVoteScreenState
                             BoxDecoration(
                           color:
                               const Color(
-                            0xFFEAF2FF,
+                            0xFF243A5A,
                           ),
                           borderRadius:
                               BorderRadius
@@ -565,10 +567,7 @@ class _SecondVoteScreenState
                           widget.bundesland,
                           style:
                               const TextStyle(
-                            color:
-                                Color(
-                              0xFF0D47A1,
-                            ),
+                            color: Color(0xFF60A5FA),
                             fontWeight:
                                 FontWeight.bold,
                           ),
@@ -585,7 +584,7 @@ class _SecondVoteScreenState
                         style:
                             const TextStyle(
                           color:
-                              Colors.black54,
+                              const Color(0xFFABBAD0),
                         ),
                       ),
                     ],
@@ -611,6 +610,7 @@ class _SecondVoteScreenState
                     style:
                         TextStyle(
                       fontSize: 21,
+                      color: Colors.white,
                       fontWeight:
                           FontWeight.bold,
                     ),
@@ -627,7 +627,7 @@ class _SecondVoteScreenState
                     style:
                         TextStyle(
                       color:
-                          Colors.black54,
+                          const Color(0xFFABBAD0),
                     ),
                   ),
                 ],
@@ -638,40 +638,43 @@ class _SecondVoteScreenState
               height: 14,
             ),
 
-            Expanded(
-              child: ListView.separated(
-                padding:
-                    const EdgeInsets
-                        .fromLTRB(
-                  20,
-                  0,
-                  20,
-                  20,
-                ),
-                itemCount:
-                    partyLists.length,
-                separatorBuilder:
-                    (
-                  context,
-                  index,
-                ) =>
-                        const SizedBox(
-                  height: 12,
-                ),
-                itemBuilder:
-                    (
-                  context,
-                  index,
-                ) {
-
-                  return buildPartyCard(
-                    partyLists[index],
-                  );
-                },
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
+                  for (int index = 0; index < partyLists.length; index++) ...[
+                    buildPartyCard(partyLists[index]),
+                    const SizedBox(height: 12),
+                  ],
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: ElevatedButton.icon(
+                      onPressed: selectedPartyId == null
+                          ? null
+                          : continueWithSelection,
+                      icon: const Icon(Icons.arrow_forward),
+                      label: const Text(
+                        'Weiter zur Zusammenfassung',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0D47A1),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
               ),
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -683,10 +686,7 @@ class _SecondVoteScreenState
   ) {
 
     return Scaffold(
-      backgroundColor:
-          const Color(
-        0xFFF4F6FA,
-      ),
+      backgroundColor: const Color(0xFF0B1930),
 
       appBar: AppBar(
         backgroundColor:
@@ -708,93 +708,6 @@ class _SecondVoteScreenState
                   ? buildError()
                   : buildMainContent(),
 
-      bottomNavigationBar:
-          isLoading ||
-                  errorMessage != null
-              ? null
-              : SafeArea(
-                  child: Container(
-                    decoration:
-                        const BoxDecoration(
-                      color:
-                          Colors.white,
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                              Color(
-                            0x22000000,
-                          ),
-                          blurRadius: 8,
-                          offset:
-                              Offset(
-                            0,
-                            -2,
-                          ),
-                        ),
-                      ],
-                    ),
-                    padding:
-                        const EdgeInsets
-                            .all(
-                      14,
-                    ),
-                    child: Center(
-                      heightFactor: 1,
-                      child:
-                          ConstrainedBox(
-                        constraints:
-                            const BoxConstraints(
-                          maxWidth: 720,
-                        ),
-                        child:
-                            SizedBox(
-                          width:
-                              double.infinity,
-                          height: 52,
-                          child:
-                              ElevatedButton.icon(
-                            onPressed:
-                                selectedPartyId ==
-                                        null
-                                    ? null
-                                    : continueWithSelection,
-                            icon:
-                                const Icon(
-                              Icons
-                                  .arrow_forward,
-                            ),
-                            label:
-                                const Text(
-                              'Weiter zur Zusammenfassung',
-                              style:
-                                  TextStyle(
-                                fontSize: 16,
-                              ),
-                            ),
-                            style:
-                                ElevatedButton
-                                    .styleFrom(
-                              backgroundColor:
-                                  const Color(
-                                0xFF0D47A1,
-                              ),
-                              foregroundColor:
-                                  Colors.white,
-                              shape:
-                                  RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius
-                                        .circular(
-                                  14,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
     );
   }
 }

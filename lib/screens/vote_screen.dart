@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 
 import 'second_vote_screen.dart';
@@ -54,6 +53,9 @@ class _VoteScreenState extends State<VoteScreen> {
   int? selectedSecondVotePosition;
 
   // Ladezustände
+  bool addressValidationAttempted = false;
+  String? addressErrorMessage;
+
   bool isLoading = false;
   bool candidatesLoading = false;
 
@@ -67,131 +69,38 @@ class _VoteScreenState extends State<VoteScreen> {
   bool voteSubmitted = false;
   String? voteSubmissionMessage;
 
-  // OCR-Adresse aus dem Benutzerprofil laden.
-  bool _ocrAddressLoading = true;
-  bool _ocrAddressLoaded = false;
-  String? _ocrAddressMessage;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadOcrAddress();
-  }
-
-  Future<void> _loadOcrAddress() async {
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        if (!mounted) return;
-        setState(() {
-          _ocrAddressMessage = 'Bitte melden Sie sich an.';
-        });
-        return;
-      }
-
-      final snapshot = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .get();
-      final userData = snapshot.data();
-      final candidate = userData?['ocrAddressCandidate'];
-      if (!mounted) return;
-
-      if (candidate is Map) {
-        String readField(String key) =>
-            candidate[key]?.toString().trim() ?? '';
-
-        final strasse = readField('strasse');
-        final hausnummer = readField('hausnummer');
-        final plz = readField('plz');
-        final ort = readField('ort');
-
-        if ([strasse, hausnummer, plz, ort]
-            .every((value) => value.isNotEmpty)) {
-          setState(() {
-            strasseController.text = strasse;
-            hausnummerController.text = hausnummer;
-            plzController.text = plz;
-            ortController.text = ort;
-            _ocrAddressLoaded = true;
-            _ocrAddressMessage =
-                'Adresse automatisch aus dem Ausweis übernommen. '
-                'Bitte prüfen und mit „Adresse prüfen“ bestätigen.';
-          });
-        } else {
-          setState(() {
-            _ocrAddressMessage =
-                'Keine vollständige OCR-Adresse vorhanden. '
-                'Bitte geben Sie die Adresse manuell ein.';
-          });
-        }
-      } else {
-        setState(() {
-          _ocrAddressMessage =
-              'Keine OCR-Adresse gespeichert. '
-              'Bitte geben Sie die Adresse manuell ein.';
-        });
-      }
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _ocrAddressMessage =
-            'OCR-Adresse konnte nicht geladen werden. '
-            'Sie können die Adresse manuell eingeben.';
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _ocrAddressLoading = false;
-        });
-      }
-    }
-  }
-
-  // Wird die Adresse geändert, ist die bisherige Zuordnung ungültig.
-  void _onAddressChanged(String _) {
-    if (wahlkreisNummer == null && wahlkreisName == null) return;
-    setState(() {
-      wahlkreisName = null;
-      wahlkreisNummer = null;
-      bundesland = null;
-      candidates = [];
-      selectedCandidateId = null;
-      selectedCandidateName = null;
-      selectedCandidateParty = null;
-      selectedSecondVotePartyId = null;
-      selectedSecondVoteShortName = null;
-      selectedSecondVotePartyName = null;
-      selectedSecondVotePosition = null;
-      voteValidated = false;
-      voteValidationMessage = null;
-    });
-  }
-
   // =========================================================
   // WAHLKREIS FINDEN
   // =========================================================
 
+  void onAddressChanged(String _) {
+    if (addressValidationAttempted || addressErrorMessage != null) {
+      setState(() {
+        addressErrorMessage = null;
+      });
+    }
+  }
+
   Future<void> findeWahlkreis() async {
+    if (isLoading || candidatesLoading) return;
     final strasse = strasseController.text.trim();
     final hausnummer = hausnummerController.text.trim();
     final plz = plzController.text.trim();
     final ort = ortController.text.trim();
 
-    if (strasse.isEmpty ||
-        hausnummer.isEmpty ||
-        plz.isEmpty ||
-        ort.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Bitte füllen Sie alle Felder aus.',
-          ),
-        ),
-      );
-
+    if (strasse.isEmpty || hausnummer.isEmpty || plz.isEmpty || ort.isEmpty) {
+      setState(() {
+        addressValidationAttempted = true;
+        addressErrorMessage = 'Bitte füllen Sie alle rot markierten Felder aus.';
+      });
       return;
     }
+
+    FocusScope.of(context).unfocus();
+    setState(() {
+      addressValidationAttempted = false;
+      addressErrorMessage = null;
+    });
 
     setState(() {
       isLoading = true;
@@ -250,28 +159,21 @@ class _VoteScreenState extends State<VoteScreen> {
           bundesland =
               data['wahlkreis']['bundesland'];
         });
+        await ladeKandidaten();
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              data['message']?.toString() ??
-                  'Ihr Wahlkreis konnte nicht gefunden werden.',
-            ),
-          ),
-        );
+        setState(() {
+          addressErrorMessage = data['message']?.toString() ??
+              'Ihr Wahlkreis konnte nicht gefunden werden.';
+        });
       }
     } catch (e) {
       if (!mounted) {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Die Verbindung zum Server ist fehlgeschlagen.',
-          ),
-        ),
-      );
+      setState(() {
+        addressErrorMessage = 'Die Verbindung zum Server ist fehlgeschlagen.';
+      });
     }
 
     if (!mounted) {
@@ -443,6 +345,9 @@ class _VoteScreenState extends State<VoteScreen> {
 
       currentStep = 3;
     });
+
+    // Auswahl beim Öffnen der Zusammenfassung automatisch prüfen.
+    await validateCurrentVote();
   }
 
   // =========================================================
@@ -504,8 +409,7 @@ class _VoteScreenState extends State<VoteScreen> {
         setState(() {
           voteValidated = true;
 
-          voteValidationMessage =
-              'Ihre Auswahl wurde erfolgreich geprüft.';
+          voteValidationMessage = null;
         });
       } else {
         setState(() {
@@ -784,7 +688,7 @@ class _VoteScreenState extends State<VoteScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: const Color(
-                      0xFFEAF2FF,
+                      0xFF243A5A,
                     ),
                     borderRadius:
                         BorderRadius.circular(
@@ -868,7 +772,7 @@ class _VoteScreenState extends State<VoteScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: const Color(
-                      0xFFEAF2FF,
+                      0xFF243A5A,
                     ),
                     borderRadius:
                         BorderRadius.circular(
@@ -1058,7 +962,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     style: TextStyle(
                       fontSize: 15,
                       color:
-                          Colors.black54,
+                          Color(0xFFABBAD0),
                     ),
                   ),
 
@@ -1066,34 +970,18 @@ class _VoteScreenState extends State<VoteScreen> {
                     height: 28,
                   ),
 
-                   if (_ocrAddressLoading) ...[
-                     const CircularProgressIndicator(),
-                     const SizedBox(height: 14),
-                     const Text('OCR-Adresse wird geladen ...'),
-                     const SizedBox(height: 20),
-                   ] else if (_ocrAddressMessage != null) ...[
-                     Row(
-                       crossAxisAlignment: CrossAxisAlignment.start,
-                       children: [
-                         Icon(
-                           _ocrAddressLoaded
-                               ? Icons.info_outline
-                               : Icons.edit_location_alt_outlined,
-                           color: const Color(0xFF0D47A1),
-                         ),
-                         const SizedBox(width: 10),
-                         Expanded(child: Text(_ocrAddressMessage!)),
-                       ],
-                     ),
-                     const SizedBox(height: 20),
-                   ],
-
                   TextField(
                     controller:
                         strasseController,
-                     onChanged: _onAddressChanged,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => findeWahlkreis(),
+                    onChanged: onAddressChanged,
                     decoration:
-                        const InputDecoration(
+                        InputDecoration(
+                      errorText: addressValidationAttempted &&
+                              strasseController.text.trim().isEmpty
+                          ? 'Bitte Straße eingeben'
+                          : null,
                       labelText:
                           'Straße',
                       prefixIcon:
@@ -1112,9 +1000,15 @@ class _VoteScreenState extends State<VoteScreen> {
                   TextField(
                     controller:
                         hausnummerController,
-                     onChanged: _onAddressChanged,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => findeWahlkreis(),
+                    onChanged: onAddressChanged,
                     decoration:
-                        const InputDecoration(
+                        InputDecoration(
+                      errorText: addressValidationAttempted &&
+                              hausnummerController.text.trim().isEmpty
+                          ? 'Bitte Hausnummer eingeben'
+                          : null,
                       labelText:
                           'Hausnummer',
                       prefixIcon:
@@ -1133,11 +1027,17 @@ class _VoteScreenState extends State<VoteScreen> {
                   TextField(
                     controller:
                         plzController,
-                     onChanged: _onAddressChanged,
                     keyboardType:
                         TextInputType.number,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => findeWahlkreis(),
+                    onChanged: onAddressChanged,
                     decoration:
-                        const InputDecoration(
+                        InputDecoration(
+                      errorText: addressValidationAttempted &&
+                              plzController.text.trim().isEmpty
+                          ? 'Bitte Postleitzahl eingeben'
+                          : null,
                       labelText:
                           'Postleitzahl',
                       prefixIcon:
@@ -1156,9 +1056,15 @@ class _VoteScreenState extends State<VoteScreen> {
                   TextField(
                     controller:
                         ortController,
-                     onChanged: _onAddressChanged,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => findeWahlkreis(),
+                    onChanged: onAddressChanged,
                     decoration:
-                        const InputDecoration(
+                        InputDecoration(
+                      errorText: addressValidationAttempted &&
+                              ortController.text.trim().isEmpty
+                          ? 'Bitte Ort eingeben'
+                          : null,
                       labelText:
                           'Ort',
                       prefixIcon:
@@ -1169,6 +1075,31 @@ class _VoteScreenState extends State<VoteScreen> {
                           OutlineInputBorder(),
                     ),
                   ),
+
+                  if (addressErrorMessage != null) ...[
+                    const SizedBox(height: 14),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF47283A),
+                        border: Border.all(color: const Color(0xFFEF5350)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.error_outline, color: Color(0xFFFF8A80)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              addressErrorMessage!,
+                              style: const TextStyle(color: Color(0xFFFFCDD2)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
 
                   const SizedBox(
                     height: 25,
@@ -1244,7 +1175,7 @@ class _VoteScreenState extends State<VoteScreen> {
                           BoxDecoration(
                         color:
                             const Color(
-                          0xFFE8F5E9,
+                          0xFF153F3B,
                         ),
                         borderRadius:
                             BorderRadius.circular(
@@ -1308,7 +1239,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                         const TextStyle(
                                       fontSize: 15,
                                       color:
-                                          Colors.black54,
+                                          Color(0xFFABBAD0),
                                     ),
                                   ),
                               ],
@@ -1410,6 +1341,7 @@ class _VoteScreenState extends State<VoteScreen> {
               // =====================================
 
               Card(
+                color: const Color(0xFF18273F),
                 elevation: 4,
                 shape: RoundedRectangleBorder(
                   borderRadius:
@@ -1439,6 +1371,7 @@ class _VoteScreenState extends State<VoteScreen> {
                       const Text(
                         'Erststimme',
                         style: TextStyle(
+                          color: Colors.white,
                           fontSize: 28,
                           fontWeight:
                               FontWeight.bold,
@@ -1458,7 +1391,7 @@ class _VoteScreenState extends State<VoteScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           color:
-                              Colors.black54,
+                              Color(0xFFB7C6DD),
                           height: 1.4,
                         ),
                       ),
@@ -1478,7 +1411,7 @@ class _VoteScreenState extends State<VoteScreen> {
                             BoxDecoration(
                           color:
                               const Color(
-                            0xFFEAF2FF,
+                            0xFF243A5A,
                           ),
                           borderRadius:
                               BorderRadius
@@ -1496,7 +1429,7 @@ class _VoteScreenState extends State<VoteScreen> {
                               const TextStyle(
                             color:
                                 Color(
-                              0xFF0D47A1,
+                              0xFF93C5FD,
                             ),
                             fontWeight:
                                 FontWeight.bold,
@@ -1514,7 +1447,7 @@ class _VoteScreenState extends State<VoteScreen> {
                         style:
                             const TextStyle(
                           color:
-                              Colors.black54,
+                              Color(0xFFB7C6DD),
                         ),
                       ),
                     ],
@@ -1529,6 +1462,7 @@ class _VoteScreenState extends State<VoteScreen> {
               const Text(
                 'Direktkandidierende',
                 style: TextStyle(
+                  color: Colors.white,
                   fontSize: 21,
                   fontWeight:
                       FontWeight.bold,
@@ -1543,7 +1477,7 @@ class _VoteScreenState extends State<VoteScreen> {
                 'Wählen Sie genau eine Person aus.',
                 style: TextStyle(
                   color:
-                      Colors.black54,
+                      Color(0xFFB7C6DD),
                 ),
               ),
 
@@ -1590,9 +1524,9 @@ class _VoteScreenState extends State<VoteScreen> {
                       color:
                           selected
                               ? const Color(
-                                  0xFFEAF2FF,
+                                  0xFF203C62,
                                 )
-                              : Colors.white,
+                              : const Color(0xFF18273F),
                       elevation:
                           selected ? 4 : 2,
                       borderRadius:
@@ -1644,7 +1578,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                           0xFF0D47A1,
                                         )
                                       : const Color(
-                                          0xFFE0E4EA,
+                                          0xFF34445E,
                                         ),
                               width:
                                   selected
@@ -1663,7 +1597,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                             0xFF0D47A1,
                                           )
                                         : const Color(
-                                            0xFFEAF2FF,
+                                            0xFF243A5A,
                                           ),
                                 child: Icon(
                                   Icons.person,
@@ -1672,7 +1606,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                           ? Colors
                                               .white
                                           : const Color(
-                                              0xFF0D47A1,
+                                              0xFF93C5FD,
                                             ),
                                 ),
                               ),
@@ -1693,6 +1627,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                       style:
                                           const TextStyle(
                                         fontSize: 17,
+                                        color: Colors.white,
                                         fontWeight:
                                             FontWeight
                                                 .bold,
@@ -1709,8 +1644,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                           const TextStyle(
                                         fontSize: 15,
                                         color:
-                                            Colors
-                                                .black54,
+                                            Color(0xFFB7C6DD),
                                       ),
                                     ),
 
@@ -1724,8 +1658,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                           TextStyle(
                                         fontSize: 12,
                                         color:
-                                            Colors
-                                                .black45,
+                                            Color(0xFF93A8C5),
                                       ),
                                     ),
                                   ],
@@ -1739,7 +1672,10 @@ class _VoteScreenState extends State<VoteScreen> {
                                     selectedCandidateId,
                                 activeColor:
                                     const Color(
-                                  0xFF0D47A1,
+                                  0xFF60A5FA,
+                                ),
+                                fillColor: WidgetStateProperty.all(
+                                  const Color(0xFF93C5FD),
                                 ),
                                 onChanged:
                                     (value) {
@@ -1785,7 +1721,7 @@ class _VoteScreenState extends State<VoteScreen> {
                       BoxDecoration(
                     color:
                         const Color(
-                      0xFFE8F5E9,
+                      0xFF153F3B,
                     ),
                     borderRadius:
                         BorderRadius
@@ -1816,6 +1752,7 @@ class _VoteScreenState extends State<VoteScreen> {
                             fontWeight:
                                 FontWeight
                                     .bold,
+                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -1997,7 +1934,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     style:
                         const TextStyle(
                       color:
-                          Colors.black54,
+                          Color(0xFFABBAD0),
                     ),
                   ),
 
@@ -2046,7 +1983,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     style:
                         const TextStyle(
                       color:
-                          Colors.black54,
+                          Color(0xFFABBAD0),
                     ),
                   ),
 
@@ -2060,7 +1997,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     style:
                         const TextStyle(
                       color:
-                          Colors.black54,
+                          Color(0xFFABBAD0),
                     ),
                   ),
 
@@ -2081,10 +2018,10 @@ class _VoteScreenState extends State<VoteScreen> {
                         color:
                             voteValidated
                                 ? const Color(
-                                    0xFFE8F5E9,
+                                    0xFF153F3B,
                                   )
                                 : const Color(
-                                    0xFFFFEBEE,
+                                    0xFF47283A,
                                   ),
                         borderRadius:
                             BorderRadius.circular(
@@ -2136,11 +2073,10 @@ class _VoteScreenState extends State<VoteScreen> {
                         ElevatedButton.icon(
                       onPressed:
                           voteValidationLoading ||
-                                  voteSubmissionLoading
+                                  voteSubmissionLoading ||
+                                  !voteValidated
                               ? null
-                              : voteValidated
-                                  ? submitCurrentVote
-                                  : validateCurrentVote,
+                              : submitCurrentVote,
 
                       icon:
                           voteValidationLoading ||
@@ -2164,9 +2100,7 @@ class _VoteScreenState extends State<VoteScreen> {
                             ? 'Stimme wird gespeichert ...'
                             : voteValidationLoading
                                 ? 'Auswahl wird geprüft ...'
-                                : voteValidated
-                                    ? 'Stimme abgeben'
-                                    : 'Auswahl prüfen',
+                                : 'Stimme abgeben',
                       ),
 
                       style:
@@ -2318,7 +2252,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     style:
                         TextStyle(
                       color:
-                          Colors.black54,
+                          Color(0xFFABBAD0),
                     ),
                   ),
                 ],
@@ -2342,7 +2276,7 @@ class _VoteScreenState extends State<VoteScreen> {
     return Scaffold(
       backgroundColor:
           const Color(
-        0xFFF4F6FA,
+        0x00000000,
       ),
       appBar: AppBar(
         backgroundColor:
