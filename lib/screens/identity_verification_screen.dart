@@ -9,7 +9,7 @@ import '../services/auth_token_service.dart';
 import 'liveness_screen.dart';
 
 class IdentityVerificationScreen extends StatefulWidget {
-  const IdentityVerificationScreen({super.key});
+  IdentityVerificationScreen({super.key});
 
   @override
   State<IdentityVerificationScreen> createState() =>
@@ -19,6 +19,13 @@ class IdentityVerificationScreen extends StatefulWidget {
 class _IdentityVerificationScreenState
     extends State<IdentityVerificationScreen> {
   final ImagePicker _picker = ImagePicker();
+
+  String tr(String de, String en, String ar) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'ar') return ar;
+    return language == 'en' ? en : de;
+  }
+
 
   Uint8List? _imageBytes;
   Uint8List? _selfieBytes;
@@ -54,7 +61,8 @@ class _IdentityVerificationScreenState
 
     if (token == null || token.isEmpty) {
       throw Exception(
-        'Benutzer ist nicht angemeldet.',
+        tr('Benutzer ist nicht angemeldet.', 'User is not signed in.',
+                      'المستخدم غير مسجل الدخول.'),
       );
     }
 
@@ -131,9 +139,10 @@ class _IdentityVerificationScreenState
   Future<void> sendImageToOcr() async {
     if (_imageBytes == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Bitte zuerst ein Ausweisbild auswählen.',
+            tr('Bitte zuerst ein Ausweisbild auswählen.', 'Please select an ID document image first.',
+                      'يرجى اختيار صورة لوثيقة الهوية أولاً.'),
           ),
         ),
       );
@@ -225,17 +234,19 @@ class _IdentityVerificationScreenState
 
         if (_ocrSuccessful) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'OCR-Erkennung erfolgreich.',
+                tr('OCR-Erkennung erfolgreich.', 'OCR recognition successful.',
+                      'تم التعرف على بيانات الوثيقة بنجاح.'),
               ),
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'Das Ausweisdokument konnte nicht vollständig erkannt werden.',
+                tr('Das Ausweisdokument konnte nicht vollständig erkannt werden.', 'The ID document could not be fully recognized.',
+                      'تعذر التعرف على وثيقة الهوية بالكامل.'),
               ),
             ),
           );
@@ -243,7 +254,8 @@ class _IdentityVerificationScreenState
       } else {
         throw Exception(
           result['message'] ??
-              'OCR-Erkennung fehlgeschlagen.',
+              tr('OCR-Erkennung fehlgeschlagen.', 'OCR recognition failed.',
+                      'فشل التعرف على بيانات الوثيقة.'),
         );
       }
     } catch (e) {
@@ -252,7 +264,8 @@ class _IdentityVerificationScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Fehler bei der OCR-Erkennung: $e',
+            tr('Fehler bei der OCR-Erkennung: $e', 'OCR recognition error: $e',
+                      'خطأ أثناء التعرف على بيانات الوثيقة: $e'),
           ),
         ),
       );
@@ -272,9 +285,10 @@ class _IdentityVerificationScreenState
   Future<void> verifyFace() async {
     if (!_ocrSuccessful) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Bitte zuerst die OCR-Prüfung erfolgreich abschließen.',
+            tr('Bitte zuerst die OCR-Prüfung erfolgreich abschließen.', 'Please complete the OCR check successfully first.',
+                      'يرجى إكمال فحص الوثيقة بنجاح أولاً.'),
           ),
         ),
       );
@@ -283,9 +297,10 @@ class _IdentityVerificationScreenState
 
     if (_imageBytes == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Bitte zuerst ein Ausweisbild auswählen.',
+            tr('Bitte zuerst ein Ausweisbild auswählen.', 'Please select an ID document image first.',
+                      'يرجى اختيار صورة لوثيقة الهوية أولاً.'),
           ),
         ),
       );
@@ -294,9 +309,10 @@ class _IdentityVerificationScreenState
 
     if (_selfieBytes == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Bitte zuerst ein Selfie aufnehmen.',
+            tr('Bitte zuerst ein Selfie aufnehmen.', 'Please take a selfie first.',
+                      'يرجى التقاط صورة شخصية أولاً.'),
           ),
         ),
       );
@@ -366,17 +382,19 @@ class _IdentityVerificationScreenState
 
         if (_faceMatch == true) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'Gesichtsvergleich erfolgreich.',
+                tr('Gesichtsvergleich erfolgreich.', 'Face comparison successful.',
+                      'نجحت مطابقة الوجه.'),
               ),
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'Die Gesichter stimmen nicht überein.',
+                tr('Die Gesichter stimmen nicht überein.', 'The faces do not match.',
+                      'الوجهان غير متطابقين.'),
               ),
             ),
           );
@@ -384,7 +402,8 @@ class _IdentityVerificationScreenState
       } else {
         throw Exception(
           result['message'] ??
-              'Gesichtsvergleich fehlgeschlagen.',
+              tr('Gesichtsvergleich fehlgeschlagen.', 'Face comparison failed.',
+                      'فشلت مطابقة الوجه.'),
         );
       }
     } catch (e) {
@@ -393,7 +412,8 @@ class _IdentityVerificationScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Fehler beim Gesichtsvergleich: $e',
+            tr('Fehler beim Gesichtsvergleich: $e', 'Face comparison error: $e',
+                      'خطأ أثناء مطابقة الوجه: $e'),
           ),
         ),
       );
@@ -416,11 +436,12 @@ class _IdentityVerificationScreenState
   ) {
     final displayValue =
         value == null || value.trim().isEmpty
-            ? 'Nicht erkannt'
+            ? tr('Nicht erkannt', 'Not recognized',
+                      'لم يتم التعرف عليه')
             : value;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         vertical: 8,
       ),
       child: Row(
@@ -431,7 +452,7 @@ class _IdentityVerificationScreenState
             width: 130,
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -452,61 +473,63 @@ class _IdentityVerificationScreenState
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(
-        scaffoldBackgroundColor: const Color(0xFF0B1930),
-        cardColor: const Color(0xFF192A43),
+        scaffoldBackgroundColor: Color(0xFF0B1930),
+        cardColor: Color(0xFF192A43),
         textTheme: Theme.of(context).textTheme.apply(
-          bodyColor: const Color(0xFFF5F8FF),
-          displayColor: const Color(0xFFF5F8FF),
+          bodyColor: Color(0xFFF5F8FF),
+          displayColor: Color(0xFFF5F8FF),
         ),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF79B8FF),
+          seedColor: Color(0xFF79B8FF),
           brightness: Brightness.dark,
-          surface: const Color(0xFF192A43),
+          surface: Color(0xFF192A43),
         ),
       ),
       child: Builder(builder: (context) => Scaffold(
       backgroundColor:
-          const Color(0xFF0B1930),
+          Color(0xFF0B1930),
       appBar: AppBar(
         backgroundColor:
-            const Color(0xFF0D47A1),
+            Color(0xFF0D47A1),
         foregroundColor: Colors.white,
-        title: const Text(
-          'Identitätsprüfung',
+        title: Text(
+          tr('Identitätsprüfung', 'Identity verification',
+                      'التحقق من الهوية'),
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.badge,
               size: 80,
               color: Color(0xFF0D47A1),
             ),
 
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
 
-            const Text(
-              'Personalausweis prüfen',
+            Text(
+              tr('Personalausweis prüfen', 'Verify identity document',
+                      'فحص وثيقة الهوية'),
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
               ),
             ),
 
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
 
-            const Text(
-              'Wähle ein Bild deines Ausweisdokuments aus. '
-              'Die relevanten Daten werden automatisch erkannt.',
+            Text(
+              tr('Wähle ein Bild deines Ausweisdokuments aus. Die relevanten Daten werden automatisch erkannt.', 'Select an image of your identity document. The relevant information will be recognized automatically.',
+                      'اختر صورة لوثيقة هويتك. سيتم التعرف على البيانات المطلوبة تلقائياً.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
               ),
             ),
 
-            const SizedBox(height: 25),
+            SizedBox(height: 25),
 
             // ===============================================
             // AUSWEISVORSCHAU
@@ -528,21 +551,22 @@ class _IdentityVerificationScreenState
                 height: 220,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF192A43),
+                  color: Color(0xFF192A43),
                   borderRadius:
                       BorderRadius.circular(16),
                   border: Border.all(
-                    color: const Color(0xFF34445E),
+                    color: Color(0xFF34445E),
                   ),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    'Noch kein Bild ausgewählt',
+                    tr('Noch kein Bild ausgewählt', 'No image selected yet',
+                      'لم يتم اختيار صورة بعد'),
                   ),
                 ),
               ),
 
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
 
             SizedBox(
               width: double.infinity,
@@ -550,16 +574,17 @@ class _IdentityVerificationScreenState
               child: ElevatedButton.icon(
                 onPressed:
                     _isLoading ? null : pickImage,
-                icon: const Icon(
+                icon: Icon(
                   Icons.photo_library,
                 ),
-                label: const Text(
-                  'Ausweisbild auswählen',
+                label: Text(
+                  tr('Ausweisbild auswählen', 'Select ID document image',
+                      'اختيار صورة الهوية'),
                 ),
               ),
             ),
 
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
 
             SizedBox(
               width: double.infinity,
@@ -569,20 +594,22 @@ class _IdentityVerificationScreenState
                     _isLoading
                         ? null
                         : sendImageToOcr,
-                icon: const Icon(
+                icon: Icon(
                   Icons.document_scanner,
                 ),
                 label: Text(
                   _isLoading
-                      ? 'OCR läuft...'
-                      : 'Ausweis prüfen',
+                      ? tr('OCR läuft...', 'OCR in progress...',
+                      'جارٍ فحص الوثيقة...')
+                      : tr('Ausweis prüfen', 'Check ID document',
+                      'فحص الهوية'),
                 ),
               ),
             ),
 
             if (_isLoading) ...[
-              const SizedBox(height: 25),
-              const CircularProgressIndicator(),
+              SizedBox(height: 25),
+              CircularProgressIndicator(),
             ],
 
             // ===============================================
@@ -593,35 +620,42 @@ class _IdentityVerificationScreenState
             // OCR-ADRESSE (NOCH NICHT BESTÄTIGT)
             // ===============================================
             if (_ocrProcessed) ...[
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF192A43),
+                  color: Color(0xFF192A43),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFF34445E)),
+                  border: Border.all(color: Color(0xFF34445E)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Adresse aus dem Ausweis (OCR)',
+                    Text(
+                      tr('Adresse aus dem Ausweis (OCR)', 'Address from ID document (OCR)',
+                      'العنوان المستخرج من وثيقة الهوية'),
                       style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const Divider(height: 24),
-                    dataRow('Straße:', _strasse),
-                    dataRow('Hausnummer:', _hausnummer),
-                    dataRow('PLZ:', _plz),
-                    dataRow('Ort:', _ort),
-                    const SizedBox(height: 10),
+                    Divider(height: 24),
+                    dataRow(tr('Straße:', 'Street:',
+                      'الشارع:'), _strasse),
+                    dataRow(tr('Hausnummer:', 'House number:',
+                      'رقم المبنى:'), _hausnummer),
+                    dataRow(tr('PLZ:', 'Postal code:',
+                      'الرمز البريدي:'), _plz),
+                    dataRow(tr('Ort:', 'City:',
+                      'المدينة:'), _ort),
+                    SizedBox(height: 10),
                     Text(
                       _addressComplete
-                          ? 'Adresse erkannt. Bitte vor der Wahlkreisermittlung prüfen und bestätigen.'
-                          : 'Adresse unvollständig erkannt. Bitte später manuell ergänzen oder korrigieren.',
+                          ? tr('Adresse erkannt. Bitte vor der Wahlkreisermittlung prüfen und bestätigen.', 'Address recognized. Please check and confirm it before determining your constituency.',
+                      'تم التعرف على العنوان. يرجى مراجعته وتأكيده قبل تحديد الدائرة الانتخابية.')
+                          : tr('Adresse unvollständig erkannt. Bitte später manuell ergänzen oder korrigieren.', 'Address not fully recognized. Please complete or correct it manually later.',
+                      'لم يتم التعرف على العنوان بالكامل. يرجى استكماله أو تصحيحه يدوياً لاحقاً.'),
                       style: TextStyle(
                         color: _addressComplete
                             ? Colors.orange.shade800
@@ -634,25 +668,25 @@ class _IdentityVerificationScreenState
             ],
 
             if (_ocrSuccessful) ...[
-              const SizedBox(height: 30),
+              SizedBox(height: 30),
 
               Container(
                 width: double.infinity,
                 padding:
-                    const EdgeInsets.all(20),
+                    EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF192A43),
+                  color: Color(0xFF192A43),
                   borderRadius:
                       BorderRadius.circular(18),
                   border: Border.all(
-                    color: const Color(0xFF34445E),
+                    color: Color(0xFF34445E),
                   ),
                 ),
                 child: Column(
                   crossAxisAlignment:
                       CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons
@@ -662,7 +696,8 @@ class _IdentityVerificationScreenState
                         ),
                         SizedBox(width: 10),
                         Text(
-                          'Erkannte Daten',
+                          tr('Erkannte Daten', 'Recognized data',
+                      'البيانات المستخرجة'),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight:
@@ -672,25 +707,29 @@ class _IdentityVerificationScreenState
                       ],
                     ),
 
-                    const Divider(height: 30),
+                    Divider(height: 30),
 
                     dataRow(
-                      'Nachname:',
+                      tr('Nachname:', 'Last name:',
+                      'اسم العائلة:'),
                       _surname,
                     ),
 
                     dataRow(
-                      'Vorname:',
+                      tr('Vorname:', 'First name:',
+                      'الاسم الأول:'),
                       _forename,
                     ),
 
                     dataRow(
-                      'Geburtsdatum:',
+                      tr('Geburtsdatum:', 'Date of birth:',
+                      'تاريخ الميلاد:'),
                       _dateOfBirth,
                     ),
 
                     dataRow(
-                      'Nationalität:',
+                      tr('Nationalität:', 'Nationality:',
+                      'الجنسية:'),
                       _nationality,
                     ),
                   ],
@@ -698,17 +737,18 @@ class _IdentityVerificationScreenState
               ),
 
               if (_rawText.isNotEmpty) ...[
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
 
                 ExpansionTile(
-                  title: const Text(
-                    'OCR-Rohtext anzeigen',
+                  title: Text(
+                    tr('OCR-Rohtext anzeigen', 'Show raw OCR text',
+                      'عرض النص المستخرج من الوثيقة'),
                   ),
                   children: [
                     Container(
                       width: double.infinity,
                       padding:
-                          const EdgeInsets.all(
+                          EdgeInsets.all(
                         16,
                       ),
                       child: SelectableText(
@@ -723,37 +763,38 @@ class _IdentityVerificationScreenState
               // SELFIE
               // =============================================
 
-              const SizedBox(height: 30),
+              SizedBox(height: 30),
 
-              const Divider(),
+              Divider(),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
 
-              const Icon(
+              Icon(
                 Icons.face,
                 size: 60,
                 color: Color(0xFF0D47A1),
               ),
 
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
 
-              const Text(
-                'Selfie aufnehmen',
+              Text(
+                tr('Selfie aufnehmen', 'Take a selfie',
+                      'التقاط صورة شخصية'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                 ),
               ),
 
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
 
-              const Text(
-                'Nimm ein Selfie auf. Das Gesicht wird '
-                'mit dem Foto auf dem Ausweisdokument verglichen.',
+              Text(
+                tr('Nimm ein Selfie auf. Das Gesicht wird mit dem Foto auf dem Ausweisdokument verglichen.', 'Take a selfie. Your face will be compared with the photo on your identity document.',
+                      'التقط صورة شخصية. ستتم مقارنة وجهك بالصورة الموجودة في وثيقة الهوية.'),
                 textAlign: TextAlign.center,
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
 
               if (_selfieBytes != null)
                 ClipRRect(
@@ -771,40 +812,42 @@ class _IdentityVerificationScreenState
                   height: 180,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF192A43),
+                    color: Color(0xFF192A43),
                     borderRadius:
                         BorderRadius.circular(
                       16,
                     ),
                     border: Border.all(
                       color:
-                          const Color(0xFF34445E),
+                          Color(0xFF34445E),
                     ),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
-                      'Noch kein Selfie aufgenommen',
+                      tr('Noch kein Selfie aufgenommen', 'No selfie taken yet',
+                      'لم يتم التقاط صورة شخصية بعد'),
                     ),
                   ),
                 ),
 
-              const SizedBox(height: 15),
+              SizedBox(height: 15),
 
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton.icon(
                   onPressed: takeSelfie,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.camera_alt,
                   ),
-                  label: const Text(
-                    'Selfie aufnehmen',
+                  label: Text(
+                    tr('Selfie aufnehmen', 'Take a selfie',
+                      'التقاط صورة شخصية'),
                   ),
                 ),
               ),
 
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
 
               SizedBox(
                 width: double.infinity,
@@ -814,21 +857,23 @@ class _IdentityVerificationScreenState
                       _isFaceChecking
                           ? null
                           : verifyFace,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons
                         .face_retouching_natural,
                   ),
                   label: Text(
                     _isFaceChecking
-                        ? 'Gesichter werden verglichen...'
-                        : 'Gesichter vergleichen',
+                        ? tr('Gesichter werden verglichen...', 'Comparing faces...',
+                      'جارٍ مقارنة الوجهين...')
+                        : tr('Gesichter vergleichen', 'Compare faces',
+                      'مقارنة الوجهين'),
                   ),
                 ),
               ),
 
               if (_isFaceChecking) ...[
-                const SizedBox(height: 20),
-                const CircularProgressIndicator(),
+                SizedBox(height: 20),
+                CircularProgressIndicator(),
               ],
 
               // =============================================
@@ -836,18 +881,18 @@ class _IdentityVerificationScreenState
               // =============================================
 
               if (_faceMatch != null) ...[
-                const SizedBox(height: 25),
+                SizedBox(height: 25),
 
                 Container(
                   width: double.infinity,
                   padding:
-                      const EdgeInsets.all(18),
+                      EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     color: _faceMatch == true
-                        ? const Color(
+                        ? Color(
                             0xFFE8F5E9,
                           )
-                        : const Color(
+                        : Color(
                             0xFFFFEBEE,
                           ),
                     borderRadius:
@@ -869,18 +914,20 @@ class _IdentityVerificationScreenState
                                 : Colors.red,
                       ),
 
-                      const SizedBox(
+                      SizedBox(
                         height: 10,
                       ),
 
                       Text(
                         _faceMatch == true
-                            ? 'Gesicht erfolgreich bestätigt'
-                            : 'Gesichter stimmen nicht überein',
+                            ? tr('Gesicht erfolgreich bestätigt', 'Face successfully verified',
+                      'تم التحقق من الوجه بنجاح')
+                            : tr('Gesichter stimmen nicht überein', 'Faces do not match',
+                      'الوجهان غير متطابقين'),
                         textAlign:
                             TextAlign.center,
                         style:
-                            const TextStyle(
+                            TextStyle(
                           fontSize: 18,
                           fontWeight:
                               FontWeight.bold,
@@ -889,12 +936,12 @@ class _IdentityVerificationScreenState
 
                       if (_similarity !=
                           null) ...[
-                        const SizedBox(
+                        SizedBox(
                           height: 8,
                         ),
                         Text(
-                          'Ähnlichkeitswert: '
-                          '${_similarity!.toStringAsFixed(3)}',
+                          '${tr('Ähnlichkeitswert', 'Similarity score',
+                      'درجة التشابه')}: ${_similarity!.toStringAsFixed(3)}',
                         ),
                       ],
                     ],
@@ -906,7 +953,7 @@ class _IdentityVerificationScreenState
                 // ===========================================
 
                 if (_faceMatch == true) ...[
-                  const SizedBox(
+                  SizedBox(
                     height: 20,
                   ),
 
@@ -922,15 +969,16 @@ class _IdentityVerificationScreenState
                           MaterialPageRoute(
                             builder:
                                 (context) =>
-                                    const LivenessScreen(),
+                                    LivenessScreen(),
                           ),
                         );
                       },
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.security,
                       ),
-                      label: const Text(
-                        'Liveness-Prüfung starten',
+                      label: Text(
+                        tr('Liveness-Prüfung starten', 'Start liveness check',
+                      'بدء فحص حيوية الوجه'),
                       ),
                     ),
                   ),

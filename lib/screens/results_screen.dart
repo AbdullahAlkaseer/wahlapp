@@ -17,6 +17,13 @@ class ResultsScreen extends StatefulWidget {
 class _ResultsScreenState
     extends State<ResultsScreen> {
 
+  String tr(String de, String en, String ar) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'ar') return ar;
+    if (language == 'en') return en;
+    return de;
+  }
+
   static const String electionId =
       'btw_2025';
 
@@ -71,11 +78,7 @@ class _ResultsScreenState
       }
 
       setState(() {
-        errorMessage =
-            error.toString().replaceFirst(
-          'Exception: ',
-          '',
-        );
+        errorMessage = error.toString().replaceFirst('Exception: ', '');
 
         isLoading = false;
       });
@@ -130,10 +133,10 @@ class _ResultsScreenState
   ) {
 
     if (votes == 1) {
-      return '1 Stimme';
+      return tr('1 Stimme', '1 vote', 'صوت واحد');
     }
 
-    return '$votes Stimmen';
+    return tr('$votes Stimmen', '$votes votes', '$votes أصوات');
   }
 
 
@@ -152,8 +155,8 @@ class _ResultsScreenState
                   icon: const Icon(
                     Icons.person,
                   ),
-                  label: const Text(
-                    'Erststimme',
+                  label: Text(
+                    tr('Erststimme', 'First vote', 'الصوت الأول'),
                   ),
                   style:
                       ElevatedButton.styleFrom(
@@ -180,8 +183,8 @@ class _ResultsScreenState
                   icon: const Icon(
                     Icons.person,
                   ),
-                  label: const Text(
-                    'Erststimme',
+                  label: Text(
+                    tr('Erststimme', 'First vote', 'الصوت الأول'),
                   ),
                   style:
                       OutlinedButton
@@ -206,8 +209,8 @@ class _ResultsScreenState
                   icon: const Icon(
                     Icons.groups,
                   ),
-                  label: const Text(
-                    'Zweitstimme',
+                  label: Text(
+                    tr('Zweitstimme', 'Second vote', 'الصوت الثاني'),
                   ),
                   style:
                       ElevatedButton.styleFrom(
@@ -234,8 +237,8 @@ class _ResultsScreenState
                   icon: const Icon(
                     Icons.groups,
                   ),
-                  label: const Text(
-                    'Zweitstimme',
+                  label: Text(
+                    tr('Zweitstimme', 'Second vote', 'الصوت الثاني'),
                   ),
                   style:
                       OutlinedButton
@@ -281,18 +284,18 @@ class _ResultsScreenState
 
       title =
           item['name']?.toString() ??
-              'Unbekannte Kandidatur';
+              tr('Unbekannte Kandidatur', 'Unknown candidate', 'مرشح غير معروف');
 
       subtitle =
           item['party']?.toString() ??
-              'Parteilos';
+              tr('Parteilos', 'Independent', 'مستقل');
 
     } else {
 
       title =
           item['shortName']
                   ?.toString() ??
-              'Unbekannte Partei';
+              tr('Unbekannte Partei', 'Unknown party', 'حزب غير معروف');
 
       final fullName =
           item['name']?.toString() ??
@@ -529,8 +532,8 @@ class _ResultsScreenState
                 ),
 
                 label:
-                    const Text(
-                  'Erneut versuchen',
+                    Text(
+                  tr('Erneut versuchen', 'Try again', 'إعادة المحاولة'),
                 ),
               ),
             ],
@@ -621,8 +624,8 @@ class _ResultsScreenState
 
                             children: [
 
-                              const Text(
-                                'Bundestagswahl 2025',
+                              Text(
+                                tr('Bundestagswahl 2025', 'German federal election 2025', 'انتخابات البوندستاغ 2025'),
 
                                 style:
                                     TextStyle(
@@ -639,9 +642,8 @@ class _ResultsScreenState
                                 height: 4,
                               ),
 
-                              const Text(
-                                'Aktueller Stand der im '
-                                'Prototyp gespeicherten Stimmen',
+                              Text(
+                                tr('Aktueller Stand der im Prototyp gespeicherten Stimmen', 'Current results of votes stored in the prototype', 'النتائج الحالية للأصوات المحفوظة في النسخة التجريبية'),
 
                                 style:
                                     TextStyle(
@@ -657,8 +659,8 @@ class _ResultsScreenState
 
                               Text(
                                 totalBallots == 1
-                                    ? '1 abgegebener Stimmzettel'
-                                    : '$totalBallots abgegebene Stimmzettel',
+                                    ? tr('1 abgegebener Stimmzettel', '1 ballot cast', 'ورقة اقتراع واحدة مُدلى بها')
+                                    : tr('$totalBallots abgegebene Stimmzettel', '$totalBallots ballots cast', '$totalBallots أوراق اقتراع مُدلى بها'),
 
                                 style:
                                     const TextStyle(
@@ -689,8 +691,8 @@ class _ResultsScreenState
                   Text(
                     selectedVoteType ==
                             'first'
-                        ? 'Ergebnisse der Erststimme'
-                        : 'Ergebnisse der Zweitstimme',
+                        ? tr('Ergebnisse der Erststimme', 'First vote results', 'نتائج الصوت الأول')
+                        : tr('Ergebnisse der Zweitstimme', 'Second vote results', 'نتائج الصوت الثاني'),
 
                     style:
                         const TextStyle(
@@ -707,8 +709,8 @@ class _ResultsScreenState
                   Text(
                     selectedVoteType ==
                             'first'
-                        ? 'Direktkandidaturen nach Anzahl der gespeicherten Erststimmen.'
-                        : 'Landeslisten nach Anzahl der gespeicherten Zweitstimmen.',
+                        ? tr('Direktkandidaturen nach Anzahl der gespeicherten Erststimmen.', 'Direct candidates ranked by stored first votes.', 'ترتيب المرشحين المباشرين حسب عدد أصوات الاختيار الأول المسجلة.')
+                        : tr('Landeslisten nach Anzahl der gespeicherten Zweitstimmen.', 'Party lists ranked by stored second votes.', 'ترتيب القوائم الحزبية حسب عدد أصوات الاختيار الثاني المسجلة.'),
 
                     style:
                         const TextStyle(
@@ -749,8 +751,8 @@ class _ResultsScreenState
                             Text(
                               selectedVoteType ==
                                       'first'
-                                  ? 'Noch keine Erststimmen vorhanden.'
-                                  : 'Noch keine Zweitstimmen vorhanden.',
+                                  ? tr('Noch keine Erststimmen vorhanden.', 'No first votes recorded yet.', 'لم تُسجّل أي أصوات أولى بعد.')
+                                  : tr('Noch keine Zweitstimmen vorhanden.', 'No second votes recorded yet.', 'لم تُسجّل أي أصوات ثانية بعد.'),
                             ),
                           ],
                         ),
@@ -819,15 +821,15 @@ class _ResultsScreenState
             Colors.white,
 
         title:
-            const Text(
-          'Wahlergebnisse',
+            Text(
+          tr('Wahlergebnisse', 'Election results', 'نتائج الانتخابات'),
         ),
 
         actions: [
 
           IconButton(
             tooltip:
-                'Aktualisieren',
+                tr('Aktualisieren', 'Refresh', 'تحديث'),
 
             onPressed:
                 isLoading

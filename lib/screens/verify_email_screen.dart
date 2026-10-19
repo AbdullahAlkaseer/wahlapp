@@ -15,13 +15,19 @@ class VerifyEmailScreen extends StatefulWidget {
 class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   Timer? timer;
   bool isChecking = false;
+  bool isSending = false;
+
+  String tr(String de, String en, String ar) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'ar') return ar;
+    if (language == 'en') return en;
+    return de;
+  }
 
   @override
   void initState() {
     super.initState();
 
-    // Alle 2 Sekunden automatisch prüfen,
-    // ob die E-Mail bestätigt wurde.
     timer = Timer.periodic(
       const Duration(seconds: 2),
       (_) => checkVerification(),
@@ -36,12 +42,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     try {
       final user = FirebaseAuth.instance.currentUser;
 
-      if (user == null) {
-        isChecking = false;
-        return;
-      }
+      if (user == null) return;
 
-      // Neuesten Status von Firebase holen
       await user.reload();
 
       final updatedUser = FirebaseAuth.instance.currentUser;
@@ -49,16 +51,18 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       if (updatedUser != null && updatedUser.emailVerified) {
         timer?.cancel();
 
-        // Nach erfolgreicher Bestätigung ausloggen,
-        // damit der Benutzer sich normal anmelden kann.
         await FirebaseAuth.instance.signOut();
 
         if (!mounted) return;
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'E-Mail erfolgreich bestätigt ✅',
+              tr(
+                'E-Mail erfolgreich bestätigt ✅',
+                'Email successfully verified ✅',
+                'تم تأكيد البريد الإلكتروني بنجاح ✅',
+              ),
             ),
           ),
         );
@@ -72,15 +76,17 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         );
       }
     } catch (e) {
-      debugPrint(
-        'Fehler beim Prüfen der E-Mail-Bestätigung: $e',
-      );
+      debugPrint('Email verification check failed: $e');
     } finally {
       isChecking = false;
     }
   }
 
   Future<void> sendVerificationEmail() async {
+    if (isSending) return;
+
+    setState(() => isSending = true);
+
     try {
       final user = FirebaseAuth.instance.currentUser;
 
@@ -91,28 +97,40 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Bestätigungs-E-Mail wurde erneut gesendet.',
+            tr(
+              'Bestätigungs-E-Mail wurde erneut gesendet.',
+              'Verification email has been sent again.',
+              'تم إرسال رسالة تأكيد البريد الإلكتروني مرة أخرى.',
+            ),
           ),
         ),
       );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
-      String message =
-          'Bestätigungs-E-Mail konnte nicht gesendet werden.';
+      String message = tr(
+        'Bestätigungs-E-Mail konnte nicht gesendet werden.',
+        'Could not send verification email.',
+        'تعذّر إرسال رسالة تأكيد البريد الإلكتروني.',
+      );
 
       if (e.code == 'too-many-requests') {
-        message =
-            'Zu viele Versuche. Bitte warte einen Moment.';
+        message = tr(
+          'Zu viele Versuche. Bitte warte einen Moment.',
+          'Too many attempts. Please wait a moment.',
+          'محاولات كثيرة جدًا. يُرجى الانتظار قليلًا.',
+        );
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-        ),
+        SnackBar(content: Text(message)),
       );
+    } finally {
+      if (mounted) {
+        setState(() => isSending = false);
+      }
     }
   }
 
@@ -147,9 +165,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF0D47A1),
         foregroundColor: Colors.white,
-        title: const Text('E-Mail bestätigen'),
+        title: Text(
+          tr('E-Mail bestätigen', 'Verify email', 'تأكيد البريد الإلكتروني'),
+        ),
         actions: [
           IconButton(
+            tooltip: tr('Abmelden', 'Log out', 'تسجيل الخروج'),
             icon: const Icon(Icons.logout),
             onPressed: logout,
           ),
@@ -157,10 +178,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 600,
-          ),
-          child: Padding(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -170,45 +189,60 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                   size: 100,
                   color: Color(0xFF0D47A1),
                 ),
-
                 const SizedBox(height: 20),
-
-                const Text(
-                  'Bestätige deine E-Mail-Adresse',
+                Text(
+                  tr(
+                    'Bestätige deine E-Mail-Adresse',
+                    'Verify your email address',
+                    'أكّد عنوان بريدك الإلكتروني',
+                  ),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
                 const SizedBox(height: 10),
-
                 Text(
                   user?.email ?? '',
                   textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
                 ),
-
                 const SizedBox(height: 25),
-
                 const CircularProgressIndicator(),
-
                 const SizedBox(height: 20),
-
-                const Text(
-                  'Wir warten auf deine Bestätigung.\n'
-                  'Sobald du den Link in der E-Mail bestätigst, '
-                  'wirst du automatisch zum Login weitergeleitet.',
+                Text(
+                  tr(
+                    'Wir warten auf deine Bestätigung.\n'
+                    'Sobald du den Link in der E-Mail bestätigst, '
+                    'wirst du automatisch zum Login weitergeleitet.',
+                    'We are waiting for your confirmation.\n'
+                    'Once you verify your email using the link, '
+                    'you will automatically be redirected to login.',
+                    'ننتظر تأكيد بريدك الإلكتروني.\n'
+                    'بمجرد الضغط على رابط التأكيد في رسالة البريد الإلكتروني، '
+                    'سيتم توجيهك تلقائيًا إلى صفحة تسجيل الدخول.',
+                  ),
                   textAlign: TextAlign.center,
                 ),
-
                 const SizedBox(height: 30),
-
                 OutlinedButton.icon(
-                  onPressed: sendVerificationEmail,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text(
-                    'Bestätigungs-E-Mail erneut senden',
+                  onPressed: isSending ? null : sendVerificationEmail,
+                  icon: isSending
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Icon(Icons.refresh),
+                  label: Text(
+                    tr(
+                      'Bestätigungs-E-Mail erneut senden',
+                      'Resend verification email',
+                      'إعادة إرسال رسالة التأكيد',
+                    ),
                   ),
                 ),
               ],

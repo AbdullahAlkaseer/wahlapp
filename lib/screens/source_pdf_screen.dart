@@ -26,6 +26,13 @@ class SourcePdfScreen extends StatefulWidget {
 }
 
 class _SourcePdfScreenState extends State<SourcePdfScreen> {
+  String tr(String de, String en, String ar) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'ar') return ar;
+    if (language == 'en') return en;
+    return de;
+  }
+
   final _controller = PdfViewerController();
   late Future<Uint8List> _bytes;
   VerifiedPdfLocation? _verified;
@@ -73,12 +80,12 @@ class _SourcePdfScreenState extends State<SourcePdfScreen> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Originalquelle'),
+        title: Text(tr('Originalquelle', 'Original source', 'المصدر الأصلي')),
         content: SelectableText(widget.url),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Schließen'),
+            child: Text(tr('Schließen', 'Close', 'إغلاق')),
           ),
         ],
       ),
@@ -109,9 +116,9 @@ class _SourcePdfScreenState extends State<SourcePdfScreen> {
     setState(() {
       _loadError = null;
       _pageNotice = _targetPage == null
-          ? 'Keine gültige PDF-Seite hinterlegt. Das Dokument wird trotzdem angezeigt.'
+          ? tr('Keine gültige PDF-Seite hinterlegt. Das Dokument wird trotzdem angezeigt.', 'No valid PDF page is specified. The document will still be displayed.', 'لم يتم تحديد صفحة PDF صالحة. سيظل المستند معروضًا.')
           : null;
-      _searchNotice = 'Das vollständige Zitat wird im Dokument gesucht …';
+      _searchNotice = tr('Das vollständige Zitat wird im Dokument gesucht …', 'Searching the document for the full quote …', 'جارٍ البحث عن الاقتباس الكامل في المستند…');
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -129,8 +136,8 @@ class _SourcePdfScreenState extends State<SourcePdfScreen> {
         setState(() {
           _pageNotice = null;
           _searchNotice = RegExp(r'\.{3}|…').hasMatch(widget.quote)
-              ? 'Die zitierten Textstellen sind gelb markiert.'
-              : 'Das vollständige Zitat ist gelb markiert.';
+              ? tr('Die zitierten Textstellen sind gelb markiert.', 'The quoted passages are highlighted in yellow.', 'تم تمييز المقاطع المقتبسة باللون الأصفر.')
+              : tr('Das vollständige Zitat ist gelb markiert.', 'The full quote is highlighted in yellow.', 'تم تمييز الاقتباس الكامل باللون الأصفر.');
         });
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _targetPage != null) {
@@ -140,7 +147,7 @@ class _SourcePdfScreenState extends State<SourcePdfScreen> {
         return;
       }
       if (widget.quote.trim().isEmpty) {
-        setState(() => _searchNotice = 'Es ist kein Zitattext hinterlegt.');
+        setState(() => _searchNotice = tr('Es ist kein Zitattext hinterlegt.', 'No quote text has been provided.', 'لم يتم توفير نص الاقتباس.'));
         return;
       }
       _result?.removeListener(_searchChanged);
@@ -193,9 +200,9 @@ class _SourcePdfScreenState extends State<SourcePdfScreen> {
       if (found) _pageNotice = null;
       _searchNotice = found
           ? (RegExp(r'\.{3}|…').hasMatch(widget.quote)
-                ? 'Die zitierten Textstellen sind gelb markiert.'
-                : 'Das vollständige Zitat ist gelb markiert.')
-          : 'Das genaue Zitat wurde im gesamten Dokument nicht gefunden. Du kannst das Dokument trotzdem lesen. Zeilenumbrüche, Silbentrennungen oder gescannte Seiten können die Suche verhindern.';
+                ? tr('Die zitierten Textstellen sind gelb markiert.', 'The quoted passages are highlighted in yellow.', 'تم تمييز المقاطع المقتبسة باللون الأصفر.')
+                : tr('Das vollständige Zitat ist gelb markiert.', 'The full quote is highlighted in yellow.', 'تم تمييز الاقتباس الكامل باللون الأصفر.'))
+          : tr('Das genaue Zitat wurde im gesamten Dokument nicht gefunden. Du kannst das Dokument trotzdem lesen. Zeilenumbrüche, Silbentrennungen oder gescannte Seiten können die Suche verhindern.', 'The exact quote was not found in the document. You can still read it. Line breaks, hyphenation, or scanned pages may prevent a match.', 'لم يتم العثور على الاقتباس المطابق في المستند. لا يزال بإمكانك قراءته. قد تمنع فواصل الأسطر أو تقسيم الكلمات أو الصفحات الممسوحة ضوئيًا العثور عليه.');
     });
     // Navigate after the status/layout update, keeping the normal document size.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -244,11 +251,11 @@ class _SourcePdfScreenState extends State<SourcePdfScreen> {
                         const SizedBox(height: 12),
                         FilledButton(
                           onPressed: _retry,
-                          child: const Text('Erneut versuchen'),
+                          child: Text(tr('Erneut versuchen', 'Try again', 'إعادة المحاولة')),
                         ),
                         TextButton(
                           onPressed: _openOriginal,
-                          child: const Text('Originalquelle im Browser öffnen'),
+                          child: Text(tr('Originalquelle im Browser öffnen', 'Open original source in browser', 'فتح المصدر الأصلي في المتصفح')),
                         ),
                       ],
                     ),
@@ -277,7 +284,7 @@ class _SourcePdfScreenState extends State<SourcePdfScreen> {
                         if (!mounted) return;
                         setState(() {
                           _loadError =
-                              'Das PDF konnte nicht dargestellt werden: ${details.error}. ${details.description}';
+                              '${tr('Das PDF konnte nicht dargestellt werden', 'The PDF could not be displayed', 'تعذّر عرض ملف PDF')}: ${details.error}. ${details.description}';
                           _searchNotice = null;
                         });
                       },

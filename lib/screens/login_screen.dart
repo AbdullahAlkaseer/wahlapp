@@ -8,6 +8,7 @@ import 'register_screen.dart';
 import 'home_screen.dart';
 import 'forgot_password_screen.dart';
 import 'verify_email_screen.dart';
+import '../main.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -31,6 +32,67 @@ class _LoginScreenState extends State<LoginScreen> {
   bool rememberEmail = false;
   bool hidePassword = true;
   bool isLoggingIn = false;
+
+  String t(String de, String en, String ar) {
+    final code = Localizations.localeOf(context).languageCode;
+    if (code == 'ar') return ar;
+    return code == 'en' ? en : de;
+  }
+
+  Future<void> changeLoginLanguage(String code) async {
+    if (Localizations.localeOf(context).languageCode == code) return;
+    await MyApp.of(context)?.setLanguage(code);
+    if (mounted) setState(() {});
+  }
+
+  Widget buildLanguageSelector() {
+    final current = Localizations.localeOf(context).languageCode;
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: PopupMenuButton<String>(
+        tooltip: t('Sprache auswählen', 'Choose language', 'اختر اللغة'),
+        initialValue: ['de', 'en', 'ar'].contains(current) ? current : 'de',
+        onSelected: changeLoginLanguage,
+        color: panel,
+        itemBuilder: (_) => const [
+          PopupMenuItem<String>(
+            value: 'de',
+            child: Text('🇩🇪 Deutsch', style: TextStyle(color: white)),
+          ),
+          PopupMenuItem<String>(
+            value: 'en',
+            child: Text('🇬🇧 English', style: TextStyle(color: white)),
+          ),
+          PopupMenuItem<String>(
+            value: 'ar',
+            child: Text('🇸🇦 العربية', style: TextStyle(color: white)),
+          ),
+        ],
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            color: panel,
+            border: Border.all(color: border),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.language, color: accent, size: 19),
+              const SizedBox(width: 8),
+              Text(current == 'ar' ? '🇸🇦 العربية' : (current == 'en' ? '🇬🇧 English' : '🇩🇪 Deutsch'),
+                  style: const TextStyle(color: white, fontWeight: FontWeight.w600)),
+              const SizedBox(width: 4),
+              const Icon(Icons.keyboard_arrow_down, color: muted, size: 19),
+            ],
+          ),
+        ),
+      ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -82,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty) {
-      showMessage('Bitte E-Mail und Passwort eingeben.');
+      showMessage(t('Bitte E-Mail und Passwort eingeben.', 'Please enter your email and password.', 'يرجى إدخال البريد الإلكتروني وكلمة المرور.'));
       return;
     }
 
@@ -129,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // Gesperrte Konten dürfen sich nicht anmelden.
       if (userData?['blocked'] == true) {
         await FirebaseAuth.instance.signOut();
-        showMessage('Dein Konto wurde gesperrt.');
+        showMessage(t('Dein Konto wurde gesperrt.', 'Your account has been blocked.', 'تم حظر حسابك.'));
         return;
       }
 
@@ -147,24 +209,24 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     } on FirebaseAuthException catch (e) {
-      String message = 'Anmeldung fehlgeschlagen.';
+      String message = t('Anmeldung fehlgeschlagen.', 'Sign-in failed.', 'فشل تسجيل الدخول.');
 
       if (e.code == 'user-not-found') {
         message =
-            'Kein Benutzer mit dieser E-Mail-Adresse gefunden.';
+            t('Kein Benutzer mit dieser E-Mail-Adresse gefunden.', 'No account found with this email address.', 'لم يتم العثور على حساب بهذا البريد الإلكتروني.');
       } else if (e.code == 'wrong-password' ||
           e.code == 'invalid-credential') {
-        message = 'E-Mail-Adresse oder Passwort ist falsch.';
+        message = t('E-Mail-Adresse oder Passwort ist falsch.', 'Incorrect email address or password.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
       } else if (e.code == 'invalid-email') {
-        message = 'Die E-Mail-Adresse ist ungültig.';
+        message = t('Die E-Mail-Adresse ist ungültig.', 'The email address is invalid.', 'عنوان البريد الإلكتروني غير صالح.');
       } else if (e.code == 'too-many-requests') {
         message =
-            'Zu viele Anmeldeversuche. Bitte später erneut versuchen.';
+            t('Zu viele Anmeldeversuche. Bitte später erneut versuchen.', 'Too many sign-in attempts. Please try again later.', 'محاولات تسجيل دخول كثيرة جدًا. يرجى المحاولة لاحقًا.');
       }
 
       showMessage(message);
     } catch (e) {
-      showMessage('Fehler beim Anmelden: $e');
+      showMessage(t('Fehler beim Anmelden: $e', 'Sign-in error: $e', 'خطأ أثناء تسجيل الدخول: $e'));
     } finally {
       if (mounted) {
         setState(() {
@@ -267,8 +329,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: accent.withValues(alpha: 0.40),
                   ),
                 ),
-                child: const Text(
-                  'DIGITALE WAHLPLATTFORM',
+                child: Text(
+                  t('DIGITALE WAHLPLATTFORM', 'DIGITAL VOTING PLATFORM', 'منصة التصويت الرقمية'),
                   style: TextStyle(
                     color: white,
                     fontSize: 11,
@@ -278,8 +340,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 22),
-              const Text(
-                'Ihre Stimme.\nIhre Zukunft.',
+              Text(
+                t('Ihre Stimme.\nIhre Zukunft.', 'Your vote.\nYour future.', 'صوتك.\nمستقبلك.'),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 44,
@@ -295,8 +357,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 15),
-              const Text(
-                'Demokratie beginnt mit Ihrer Entscheidung.',
+              Text(
+                t('Demokratie beginnt mit Ihrer Entscheidung.', 'Democracy begins with your decision.', 'تبدأ الديمقراطية بقرارك.'),
                 style: TextStyle(
                   color: Color(0xFFE2EAF6),
                   fontSize: 15,
@@ -322,6 +384,8 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              buildLanguageSelector(),
+              const SizedBox(height: 22),
               Row(
                 children: [
                   Container(
@@ -340,7 +404,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
+                  Text(
                     'WahlApp',
                     style: TextStyle(
                       color: white,
@@ -351,8 +415,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
               const SizedBox(height: 43),
-              const Text(
-                'Willkommen zurück',
+              Text(
+                t('Willkommen zurück', 'Welcome back', 'مرحبًا بعودتك'),
                 style: TextStyle(
                   color: white,
                   fontSize: 30,
@@ -361,16 +425,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Melden Sie sich an, um fortzufahren.',
+              Text(
+                t('Melden Sie sich an, um fortzufahren.', 'Sign in to continue.', 'سجّل الدخول للمتابعة.'),
                 style: TextStyle(
                   color: muted,
                   fontSize: 15,
                 ),
               ),
               const SizedBox(height: 34),
-              const Text(
-                'E-Mail-Adresse',
+              Text(
+                t('E-Mail-Adresse', 'Email address', 'البريد الإلكتروني'),
                 style: TextStyle(
                   color: white,
                   fontSize: 13,
@@ -380,16 +444,17 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 9),
               TextField(
                 controller: emailController,
+                textDirection: TextDirection.ltr,
                 keyboardType: TextInputType.emailAddress,
                 style: const TextStyle(color: white),
                 decoration: inputDecoration(
-                  label: 'E-Mail eingeben',
+                  label: t('E-Mail eingeben', 'Enter your email', 'أدخل بريدك الإلكتروني'),
                   icon: Icons.mail_outline_rounded,
                 ),
               ),
               const SizedBox(height: 22),
-              const Text(
-                'Passwort',
+              Text(
+                t('Passwort', 'Password', 'كلمة المرور'),
                 style: TextStyle(
                   color: white,
                   fontSize: 13,
@@ -399,17 +464,18 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 9),
               TextField(
                 controller: passwordController,
+                textDirection: TextDirection.ltr,
                 obscureText: hidePassword,
                 style: const TextStyle(color: white),
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => login(),
                 decoration: inputDecoration(
-                  label: 'Passwort eingeben',
+                  label: t('Passwort eingeben', 'Enter your password', 'أدخل كلمة المرور'),
                   icon: Icons.lock_outline_rounded,
                   suffixIcon: IconButton(
                     tooltip: hidePassword
-                        ? 'Passwort anzeigen'
-                        : 'Passwort verbergen',
+                        ? t('Passwort anzeigen', 'Show password', 'إظهار كلمة المرور')
+                        : t('Passwort verbergen', 'Hide password', 'إخفاء كلمة المرور'),
                     icon: Icon(
                       hidePassword
                           ? Icons.visibility_off_outlined
@@ -444,8 +510,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           });
                         },
                       ),
-                      const Text(
-                        'E-Mail merken',
+                      Text(
+                        t('E-Mail merken', 'Remember email', 'تذكّر البريد الإلكتروني'),
                         style: TextStyle(
                           color: muted,
                           fontSize: 13,
@@ -463,8 +529,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       );
                     },
-                    child: const Text(
-                      'Passwort vergessen?',
+                    child: Text(
+                      t('Passwort vergessen?', 'Forgot password?', 'هل نسيت كلمة المرور؟'),
                       style: TextStyle(color: accent),
                     ),
                   ),
@@ -492,11 +558,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Row(
+                      : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              'Einloggen',
+                              t('Einloggen', 'Sign in', 'تسجيل الدخول'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -512,9 +578,9 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Flexible(
+                  Flexible(
                     child: Text(
-                      'Noch kein Konto?',
+                      t('Noch kein Konto?', 'Don’t have an account?', 'ليس لديك حساب؟'),
                       style: TextStyle(color: muted),
                     ),
                   ),
@@ -528,8 +594,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       );
                     },
-                    child: const Text(
-                      'Registrieren',
+                    child: Text(
+                      t('Registrieren', 'Register', 'إنشاء حساب'),
                       style: TextStyle(
                         color: accent,
                         fontWeight: FontWeight.bold,
@@ -541,7 +607,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 35),
               const Divider(color: border),
               const SizedBox(height: 16),
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -552,7 +618,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'Sicherer Zugang zur WahlApp',
+                      t('Sicherer Zugang zur WahlApp', 'Secure access to WahlApp', 'دخول آمن إلى WahlApp'),
                       style: TextStyle(
                         color: muted,
                         fontSize: 12,
@@ -578,6 +644,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
           if (wide) {
             return Row(
+              textDirection: TextDirection.ltr,
               children: [
                 Expanded(
                   flex: 11,

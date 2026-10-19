@@ -17,6 +17,13 @@ class LivenessScreen extends StatefulWidget {
 
 class _LivenessScreenState
     extends State<LivenessScreen> {
+  String tr(String de, String en, String ar) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'ar') return ar;
+    if (language == 'en') return en;
+    return de;
+  }
+
   CameraController? _cameraController;
 
   bool _isInitializing = true;
@@ -38,10 +45,10 @@ class _LivenessScreenState
   double? _leftMovement;
   double? _rightMovement;
 
-  final List<String> _instructions = [
-    'Bitte gerade in die Kamera schauen.',
-    'Bitte den Kopf nach links drehen.',
-    'Bitte den Kopf nach rechts drehen.',
+  List<String> get _instructions => [
+    tr('Bitte gerade in die Kamera schauen.', 'Please look straight into the camera.', 'يرجى النظر مباشرة إلى الكاميرا.'),
+    tr('Bitte den Kopf nach links drehen.', 'Please turn your head to the left.', 'يرجى إدارة رأسك إلى اليسار.'),
+    tr('Bitte den Kopf nach rechts drehen.', 'Please turn your head to the right.', 'يرجى إدارة رأسك إلى اليمين.'),
   ];
 
   @override
@@ -59,7 +66,7 @@ class _LivenessScreenState
 
     if (token == null || token.isEmpty) {
       throw Exception(
-        'Benutzer ist nicht angemeldet.',
+        tr('Benutzer ist nicht angemeldet.', 'User is not signed in.', 'المستخدم غير مسجل الدخول.'),
       );
     }
 
@@ -76,7 +83,7 @@ class _LivenessScreenState
 
       if (cameras.isEmpty) {
         throw Exception(
-          'Keine Kamera wurde gefunden.',
+          tr('Keine Kamera wurde gefunden.', 'No camera was found.', 'لم يتم العثور على كاميرا.'),
         );
       }
 
@@ -118,7 +125,7 @@ class _LivenessScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Kamera konnte nicht gestartet werden: $e',
+            tr('Kamera konnte nicht gestartet werden: $e', 'Could not start the camera: $e', 'تعذر تشغيل الكاميرا: $e'),
           ),
         ),
       );
@@ -171,7 +178,7 @@ class _LivenessScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Aufnahme fehlgeschlagen: $e',
+            tr('Aufnahme fehlgeschlagen: $e', 'Capture failed: $e', 'فشل التقاط الصورة: $e'),
           ),
         ),
       );
@@ -197,9 +204,9 @@ class _LivenessScreenState
   Future<void> verifyLiveness() async {
     if (!allImagesCaptured) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Bitte zuerst alle drei Aufnahmen erstellen.',
+            tr('Bitte zuerst alle drei Aufnahmen erstellen.', 'Please take all three photos first.', 'يرجى التقاط الصور الثلاث أولاً.'),
           ),
         ),
       );
@@ -300,17 +307,17 @@ class _LivenessScreenState
 
         if (_livenessPassed == true) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'Liveness-Prüfung erfolgreich. Benutzer wurde verifiziert.',
+                tr('Liveness-Prüfung erfolgreich. Benutzer wurde verifiziert.', 'Liveness check successful. User has been verified.', 'نجح التحقق من الحيوية. تم التحقق من هوية المستخدم.'),
               ),
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'Liveness-Prüfung nicht bestanden.',
+                tr('Liveness-Prüfung nicht bestanden.', 'Liveness check failed.', 'لم يتم اجتياز اختبار الحيوية.'),
               ),
             ),
           );
@@ -318,7 +325,7 @@ class _LivenessScreenState
       } else {
         throw Exception(
           result['message'] ??
-              'Liveness-Prüfung fehlgeschlagen.',
+              tr('Liveness-Prüfung fehlgeschlagen.', 'Liveness check failed.', 'فشل اختبار الحيوية.'),
         );
       }
     } catch (e) {
@@ -327,7 +334,7 @@ class _LivenessScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Fehler bei der Liveness-Prüfung: $e',
+            tr('Fehler bei der Liveness-Prüfung: $e', 'Error during liveness check: $e', 'حدث خطأ أثناء اختبار الحيوية: $e'),
           ),
         ),
       );
@@ -429,21 +436,21 @@ class _LivenessScreenState
         backgroundColor:
             const Color(0xFF0D47A1),
         foregroundColor: Colors.white,
-        title: const Text(
-          'Liveness-Prüfung',
+        title: Text(
+          tr('Liveness-Prüfung', 'Liveness check', 'اختبار الحيوية'),
         ),
       ),
 
       body: _isInitializing
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(),
             )
           : _cameraController == null ||
                   !_cameraController!
                       .value.isInitialized
-              ? const Center(
+              ? Center(
                   child: Text(
-                    'Kamera ist nicht verfügbar.',
+                    tr('Kamera ist nicht verfügbar.', 'Camera is unavailable.', 'الكاميرا غير متاحة.'),
                   ),
                 )
               : SingleChildScrollView(
@@ -462,8 +469,8 @@ class _LivenessScreenState
 
                       const SizedBox(height: 12),
 
-                      const Text(
-                        'Lebendigkeit prüfen',
+                      Text(
+                        tr('Lebendigkeit prüfen', 'Verify liveness', 'التحقق من الحيوية'),
                         style: TextStyle(
                           fontSize: 25,
                           fontWeight:
@@ -473,8 +480,8 @@ class _LivenessScreenState
 
                       const SizedBox(height: 10),
 
-                      const Text(
-                        'Führe die angezeigten Bewegungen vor der Kamera aus.',
+                      Text(
+                        tr('Führe die angezeigten Bewegungen vor der Kamera aus.', 'Perform the displayed movements in front of the camera.', 'نفّذ الحركات المعروضة أمام الكاميرا.'),
                         textAlign:
                             TextAlign.center,
                       ),
@@ -524,7 +531,7 @@ class _LivenessScreenState
                           children: [
                             buildStep(
                               0,
-                              'Geradeaus schauen',
+                              tr('Geradeaus schauen', 'Look straight ahead', 'انظر إلى الأمام'),
                             ),
 
                             const SizedBox(
@@ -533,7 +540,7 @@ class _LivenessScreenState
 
                             buildStep(
                               1,
-                              'Kopf nach links drehen',
+                              tr('Kopf nach links drehen', 'Turn your head left', 'أدر رأسك إلى اليسار'),
                             ),
 
                             const SizedBox(
@@ -542,7 +549,7 @@ class _LivenessScreenState
 
                             buildStep(
                               2,
-                              'Kopf nach rechts drehen',
+                              tr('Kopf nach rechts drehen', 'Turn your head right', 'أدر رأسك إلى اليمين'),
                             ),
                           ],
                         ),
@@ -607,8 +614,8 @@ class _LivenessScreenState
                             ),
                             label: Text(
                               _isCapturing
-                                  ? 'Aufnahme läuft...'
-                                  : 'Aufnahme',
+                                  ? tr('Aufnahme läuft...', 'Capturing...', 'جارٍ التقاط الصورة...')
+                                  : tr('Aufnahme', 'Take photo', 'التقاط صورة'),
                             ),
                           ),
                         ),
@@ -635,7 +642,7 @@ class _LivenessScreenState
                               14,
                             ),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
                               Icon(
                                 Icons.check_circle,
@@ -649,7 +656,7 @@ class _LivenessScreenState
 
                               Expanded(
                                 child: Text(
-                                  'Alle Aufnahmen wurden erstellt.',
+                                  tr('Alle Aufnahmen wurden erstellt.', 'All photos have been taken.', 'تم التقاط جميع الصور.'),
                                 ),
                               ),
                             ],
@@ -675,8 +682,8 @@ class _LivenessScreenState
                             ),
                             label: Text(
                               _isChecking
-                                  ? 'Prüfung läuft...'
-                                  : 'Liveness prüfen',
+                                  ? tr('Prüfung läuft...', 'Checking...', 'جارٍ التحقق...')
+                                  : tr('Liveness prüfen', 'Check liveness', 'التحقق من الحيوية'),
                             ),
                           ),
                         ),
@@ -745,8 +752,8 @@ class _LivenessScreenState
                                 Text(
                                   _livenessPassed ==
                                           true
-                                      ? 'Liveness erfolgreich bestätigt'
-                                      : 'Liveness-Prüfung nicht bestanden',
+                                      ? tr('Liveness erfolgreich bestätigt', 'Liveness successfully confirmed', 'تم تأكيد الحيوية بنجاح')
+                                      : tr('Liveness-Prüfung nicht bestanden', 'Liveness check failed', 'لم يتم اجتياز اختبار الحيوية'),
                                   style:
                                       const TextStyle(
                                     fontSize: 18,
@@ -766,11 +773,11 @@ class _LivenessScreenState
                                   ),
 
                                   Text(
-                                    'Links: ${_leftMovement!.toStringAsFixed(4)}',
+                                    tr('Links: ${_leftMovement!.toStringAsFixed(4)}', 'Left: ${_leftMovement!.toStringAsFixed(4)}', 'اليسار: ${_leftMovement!.toStringAsFixed(4)}'),
                                   ),
 
                                   Text(
-                                    'Rechts: ${_rightMovement!.toStringAsFixed(4)}',
+                                    tr('Rechts: ${_rightMovement!.toStringAsFixed(4)}', 'Right: ${_rightMovement!.toStringAsFixed(4)}', 'اليمين: ${_rightMovement!.toStringAsFixed(4)}'),
                                   ),
                                 ],
                               ],
@@ -785,8 +792,8 @@ class _LivenessScreenState
                         TextButton(
                           onPressed:
                               resetLiveness,
-                          child: const Text(
-                            'Prüfung wiederholen',
+                          child: Text(
+                            tr('Prüfung wiederholen', 'Repeat check', 'إعادة الاختبار'),
                           ),
                         ),
                       ],

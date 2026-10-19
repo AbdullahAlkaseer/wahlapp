@@ -19,6 +19,13 @@ class VoteScreen extends StatefulWidget {
 class _VoteScreenState extends State<VoteScreen> {
   static const String electionId = 'btw_2025';
 
+  String tr(String de, String en, String ar) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'ar') return ar;
+    if (language == 'en') return en;
+    return de;
+  }
+
   int currentStep = 0;
 
   // Adresse
@@ -91,7 +98,7 @@ class _VoteScreenState extends State<VoteScreen> {
     if (strasse.isEmpty || hausnummer.isEmpty || plz.isEmpty || ort.isEmpty) {
       setState(() {
         addressValidationAttempted = true;
-        addressErrorMessage = 'Bitte füllen Sie alle rot markierten Felder aus.';
+        addressErrorMessage = tr('Bitte füllen Sie alle rot markierten Felder aus.', 'Please fill in all fields marked in red.', 'يرجى ملء جميع الحقول المحددة باللون الأحمر.');
       });
       return;
     }
@@ -163,7 +170,7 @@ class _VoteScreenState extends State<VoteScreen> {
       } else {
         setState(() {
           addressErrorMessage = data['message']?.toString() ??
-              'Ihr Wahlkreis konnte nicht gefunden werden.';
+              tr('Ihr Wahlkreis konnte nicht gefunden werden.', 'Your constituency could not be found.', 'تعذر العثور على دائرتك الانتخابية.');
         });
       }
     } catch (e) {
@@ -172,7 +179,7 @@ class _VoteScreenState extends State<VoteScreen> {
       }
 
       setState(() {
-        addressErrorMessage = 'Die Verbindung zum Server ist fehlgeschlagen.';
+        addressErrorMessage = tr('Die Verbindung zum Server ist fehlgeschlagen.', 'Could not connect to the server.', 'تعذر الاتصال بالخادم.');
       });
     }
 
@@ -221,9 +228,9 @@ class _VoteScreenState extends State<VoteScreen> {
 
         if (neueKandidaten.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'Für Ihren Wahlkreis wurden keine Direktkandidaten gefunden.',
+                tr('Für Ihren Wahlkreis wurden keine Direktkandidaten gefunden.', 'No direct candidates were found for your constituency.', 'لم يتم العثور على مرشحين مباشرين لدائرتك الانتخابية.'),
               ),
             ),
           );
@@ -249,7 +256,7 @@ class _VoteScreenState extends State<VoteScreen> {
           SnackBar(
             content: Text(
               data['message']?.toString() ??
-                  'Die Direktkandidaten konnten nicht geladen werden.',
+                  tr('Die Direktkandidaten konnten nicht geladen werden.', 'The direct candidates could not be loaded.', 'تعذر تحميل المرشحين المباشرين.'),
             ),
           ),
         );
@@ -260,9 +267,9 @@ class _VoteScreenState extends State<VoteScreen> {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Die Verbindung zum Server ist fehlgeschlagen.',
+            tr('Die Verbindung zum Server ist fehlgeschlagen.', 'Could not connect to the server.', 'تعذر الاتصال بالخادم.'),
           ),
         ),
       );
@@ -284,9 +291,9 @@ class _VoteScreenState extends State<VoteScreen> {
   Future<void> openSecondVote() async {
     if (selectedCandidateId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Bitte wählen Sie zuerst einen Direktkandidaten aus.',
+            tr('Bitte wählen Sie zuerst einen Direktkandidaten aus.', 'Please select a direct candidate first.', 'يرجى اختيار مرشح مباشر أولاً.'),
           ),
         ),
       );
@@ -296,9 +303,9 @@ class _VoteScreenState extends State<VoteScreen> {
 
     if (bundesland == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Das Bundesland konnte nicht bestimmt werden.',
+            tr('Das Bundesland konnte nicht bestimmt werden.', 'The federal state could not be determined.', 'تعذر تحديد الولاية الاتحادية.'),
           ),
         ),
       );
@@ -360,9 +367,9 @@ class _VoteScreenState extends State<VoteScreen> {
         selectedCandidateId == null ||
         selectedSecondVotePartyId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Ihre Auswahl ist noch nicht vollständig.',
+            tr('Ihre Auswahl ist noch nicht vollständig.', 'Your selection is not complete yet.', 'اختياراتك لم تكتمل بعد.'),
           ),
         ),
       );
@@ -417,7 +424,7 @@ class _VoteScreenState extends State<VoteScreen> {
 
           voteValidationMessage =
               data['message']?.toString() ??
-                  'Ihre Auswahl ist ungültig.';
+                  tr('Ihre Auswahl ist ungültig.', 'Your selection is invalid.', 'اختياراتك غير صالحة.');
         });
       }
     } catch (e) {
@@ -429,7 +436,7 @@ class _VoteScreenState extends State<VoteScreen> {
         voteValidated = false;
 
         voteValidationMessage =
-            'Die Verbindung zum Server ist fehlgeschlagen.';
+            tr('Die Verbindung zum Server ist fehlgeschlagen.', 'Could not connect to the server.', 'تعذر الاتصال بالخادم.');
       });
     }
 
@@ -454,9 +461,9 @@ class _VoteScreenState extends State<VoteScreen> {
 
     if (!voteValidated) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Bitte prüfen Sie Ihre Auswahl zuerst.',
+            tr('Bitte prüfen Sie Ihre Auswahl zuerst.', 'Please validate your selection first.', 'يرجى التحقق من اختياراتك أولاً.'),
           ),
         ),
       );
@@ -470,9 +477,9 @@ class _VoteScreenState extends State<VoteScreen> {
         selectedSecondVotePartyId == null) {
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Ihre Auswahl ist nicht vollständig.',
+            tr('Ihre Auswahl ist nicht vollständig.', 'Your selection is incomplete.', 'اختياراتك غير مكتملة.'),
           ),
         ),
       );
@@ -485,10 +492,9 @@ class _VoteScreenState extends State<VoteScreen> {
 
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Sie müssen angemeldet sein, '
-            'um Ihre Stimme abzugeben.',
+            tr('Sie müssen angemeldet sein, um Ihre Stimme abzugeben.', 'You must be signed in to cast your vote.', 'يجب تسجيل الدخول للإدلاء بصوتك.'),
           ),
         ),
       );
@@ -508,7 +514,7 @@ class _VoteScreenState extends State<VoteScreen> {
 
       if (token == null) {
         throw Exception(
-          'Firebase Token fehlt.'
+          tr('Firebase Token fehlt.', 'Firebase token is missing.', 'رمز مصادقة Firebase مفقود.')
         );
       }
 
@@ -557,8 +563,7 @@ class _VoteScreenState extends State<VoteScreen> {
 
           voteSubmissionMessage =
               data['message']?.toString() ??
-                  'Ihre Stimme wurde '
-                  'erfolgreich gespeichert.';
+                  tr('Ihre Stimme wurde erfolgreich gespeichert.', 'Your vote has been saved successfully.', 'تم حفظ صوتك بنجاح.');
 
           currentStep = 4;
         });
@@ -568,8 +573,7 @@ class _VoteScreenState extends State<VoteScreen> {
         setState(() {
           voteSubmissionMessage =
               data['message']?.toString() ??
-                  'Die Stimme konnte '
-                  'nicht gespeichert werden.';
+                  tr('Die Stimme konnte nicht gespeichert werden.', 'Your vote could not be saved.', 'تعذر حفظ صوتك.');
         });
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -589,15 +593,13 @@ class _VoteScreenState extends State<VoteScreen> {
 
       setState(() {
         voteSubmissionMessage =
-            'Die Verbindung zum Server '
-            'ist fehlgeschlagen.';
+            tr('Die Verbindung zum Server ist fehlgeschlagen.', 'Could not connect to the server.', 'تعذر الاتصال بالخادم.');
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Die Stimme konnte nicht '
-            'gespeichert werden.',
+            tr('Die Stimme konnte nicht gespeichert werden.', 'Your vote could not be saved.', 'تعذر حفظ صوتك.'),
           ),
         ),
       );
@@ -631,18 +633,18 @@ class _VoteScreenState extends State<VoteScreen> {
   Widget showExplanation() {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Card(
           elevation: 5,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(28),
+            padding: EdgeInsets.all(28),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 38,
                   backgroundColor: Color(
                     0xFF0D47A1,
@@ -654,40 +656,40 @@ class _VoteScreenState extends State<VoteScreen> {
                   ),
                 ),
 
-                const SizedBox(
+                SizedBox(
                   height: 22,
                 ),
 
-                const Text(
-                  'Bundestagswahl',
+                Text(
+                  tr('Bundestagswahl', 'German federal election', 'انتخابات البوندستاغ'),
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
 
-                const SizedBox(
+                SizedBox(
                   height: 10,
                 ),
 
-                const Text(
-                  'Sie haben zwei Stimmen.',
+                Text(
+                  tr('Sie haben zwei Stimmen.', 'You have two votes.', 'لديك صوتان.'),
                   style: TextStyle(
                     fontSize: 18,
                   ),
                 ),
 
-                const SizedBox(
+                SizedBox(
                   height: 30,
                 ),
 
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(
+                  padding: EdgeInsets.all(
                     18,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(
+                    color: Color(
                       0xFF243A5A,
                     ),
                     borderRadius:
@@ -699,7 +701,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             Icons.person,
@@ -711,7 +713,7 @@ class _VoteScreenState extends State<VoteScreen> {
                             width: 10,
                           ),
                           Text(
-                            'Erststimme',
+                            tr('Erststimme', 'First vote', 'الصوت الأول'),
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight:
@@ -721,16 +723,15 @@ class _VoteScreenState extends State<VoteScreen> {
                         ],
                       ),
 
-                      const SizedBox(
+                      SizedBox(
                         height: 8,
                       ),
 
-                      const Text(
-                        'Mit Ihrer Erststimme wählen Sie einen '
-                        'Direktkandidaten aus Ihrem Wahlkreis.',
+                      Text(
+                        tr('Mit Ihrer Erststimme wählen Sie einen Direktkandidaten aus Ihrem Wahlkreis.', 'With your first vote, you choose a direct candidate from your constituency.', 'بصوتك الأول تختار مرشحًا مباشرًا من دائرتك الانتخابية.'),
                       ),
 
-                      const SizedBox(
+                      SizedBox(
                         height: 5,
                       ),
 
@@ -743,17 +744,17 @@ class _VoteScreenState extends State<VoteScreen> {
                               context,
                               MaterialPageRoute(
                                 builder: (context) {
-                                  return const VotingInfoScreen();
+                                  return VotingInfoScreen();
                                 },
                               ),
                             );
                           },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.info_outline,
                             size: 18,
                           ),
-                          label: const Text(
-                            'Mehr erfahren',
+                          label: Text(
+                            tr('Mehr erfahren', 'Learn more', 'معرفة المزيد'),
                           ),
                         ),
                       ),
@@ -761,17 +762,17 @@ class _VoteScreenState extends State<VoteScreen> {
                   ),
                 ),
 
-                const SizedBox(
+                SizedBox(
                   height: 15,
                 ),
 
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(
+                  padding: EdgeInsets.all(
                     18,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(
+                    color: Color(
                       0xFF243A5A,
                     ),
                     borderRadius:
@@ -783,7 +784,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             Icons.groups,
@@ -795,7 +796,7 @@ class _VoteScreenState extends State<VoteScreen> {
                             width: 10,
                           ),
                           Text(
-                            'Zweitstimme',
+                            tr('Zweitstimme', 'Second vote', 'الصوت الثاني'),
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight:
@@ -805,15 +806,15 @@ class _VoteScreenState extends State<VoteScreen> {
                         ],
                       ),
 
-                      const SizedBox(
+                      SizedBox(
                         height: 8,
                       ),
 
-                      const Text(
-                        'Mit Ihrer Zweitstimme wählen Sie eine Partei.',
+                      Text(
+                        tr('Mit Ihrer Zweitstimme wählen Sie eine Partei.', 'With your second vote, you choose a political party.', 'بصوتك الثاني تختار حزبًا سياسيًا.'),
                       ),
 
-                      const SizedBox(
+                      SizedBox(
                         height: 5,
                       ),
 
@@ -826,17 +827,17 @@ class _VoteScreenState extends State<VoteScreen> {
                               context,
                               MaterialPageRoute(
                                 builder: (context) {
-                                  return const VotingInfoScreen();
+                                  return VotingInfoScreen();
                                 },
                               ),
                             );
                           },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.info_outline,
                             size: 18,
                           ),
-                          label: const Text(
-                            'Mehr erfahren',
+                          label: Text(
+                            tr('Mehr erfahren', 'Learn more', 'معرفة المزيد'),
                           ),
                         ),
                       ),
@@ -844,11 +845,11 @@ class _VoteScreenState extends State<VoteScreen> {
                   ),
                 ),
 
-                const SizedBox(
+                SizedBox(
                   height: 20,
                 ),
 
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
 
                 SizedBox(
                   width: double.infinity,
@@ -856,13 +857,13 @@ class _VoteScreenState extends State<VoteScreen> {
                     style:
                         ElevatedButton.styleFrom(
                       backgroundColor:
-                          const Color(
+                          Color(
                         0xFF0D47A1,
                       ),
                       foregroundColor:
                           Colors.white,
                       padding:
-                          const EdgeInsets.symmetric(
+                          EdgeInsets.symmetric(
                         vertical: 16,
                       ),
                       shape:
@@ -878,8 +879,8 @@ class _VoteScreenState extends State<VoteScreen> {
                         currentStep = 1;
                       });
                     },
-                    child: const Text(
-                      'Weiter',
+                    child: Text(
+                      tr('Weiter', 'Continue', 'متابعة'),
                       style: TextStyle(
                         fontSize: 16,
                       ),
@@ -901,11 +902,11 @@ class _VoteScreenState extends State<VoteScreen> {
 
   Widget showAddressInput() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       child: Center(
         child: ConstrainedBox(
           constraints:
-              const BoxConstraints(
+              BoxConstraints(
             maxWidth: 650,
           ),
           child: Card(
@@ -919,12 +920,12 @@ class _VoteScreenState extends State<VoteScreen> {
             ),
             child: Padding(
               padding:
-                  const EdgeInsets.all(
+                  EdgeInsets.all(
                 28,
               ),
               child: Column(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 35,
                     backgroundColor:
                         Color(
@@ -937,12 +938,12 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 20,
                   ),
 
-                  const Text(
-                    'Wahlkreis bestimmen',
+                  Text(
+                    tr('Wahlkreis bestimmen', 'Find your constituency', 'تحديد الدائرة الانتخابية'),
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight:
@@ -950,13 +951,12 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 8,
                   ),
 
-                  const Text(
-                    'Geben Sie Ihre Adresse ein. '
-                    'Damit wird Ihr zuständiger Wahlkreis bestimmt.',
+                  Text(
+                    tr('Geben Sie Ihre Adresse ein. Damit wird Ihr zuständiger Wahlkreis bestimmt.', 'Enter your address to determine your constituency.', 'أدخل عنوانك لتحديد دائرتك الانتخابية المختصة.'),
                     textAlign:
                         TextAlign.center,
                     style: TextStyle(
@@ -966,7 +966,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 28,
                   ),
 
@@ -980,10 +980,10 @@ class _VoteScreenState extends State<VoteScreen> {
                         InputDecoration(
                       errorText: addressValidationAttempted &&
                               strasseController.text.trim().isEmpty
-                          ? 'Bitte Straße eingeben'
+                          ? tr('Bitte Straße eingeben', 'Please enter a street', 'يرجى إدخال اسم الشارع')
                           : null,
                       labelText:
-                          'Straße',
+                          tr('Straße', 'Street', 'الشارع'),
                       prefixIcon:
                           Icon(
                         Icons.signpost,
@@ -993,7 +993,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 15,
                   ),
 
@@ -1007,10 +1007,10 @@ class _VoteScreenState extends State<VoteScreen> {
                         InputDecoration(
                       errorText: addressValidationAttempted &&
                               hausnummerController.text.trim().isEmpty
-                          ? 'Bitte Hausnummer eingeben'
+                          ? tr('Bitte Hausnummer eingeben', 'Please enter a house number', 'يرجى إدخال رقم المنزل')
                           : null,
                       labelText:
-                          'Hausnummer',
+                          tr('Hausnummer', 'House number', 'رقم المنزل'),
                       prefixIcon:
                           Icon(
                         Icons.home,
@@ -1020,7 +1020,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 15,
                   ),
 
@@ -1036,10 +1036,10 @@ class _VoteScreenState extends State<VoteScreen> {
                         InputDecoration(
                       errorText: addressValidationAttempted &&
                               plzController.text.trim().isEmpty
-                          ? 'Bitte Postleitzahl eingeben'
+                          ? tr('Bitte Postleitzahl eingeben', 'Please enter a postal code', 'يرجى إدخال الرمز البريدي')
                           : null,
                       labelText:
-                          'Postleitzahl',
+                          tr('Postleitzahl', 'Postal code', 'الرمز البريدي'),
                       prefixIcon:
                           Icon(
                         Icons.pin_drop,
@@ -1049,7 +1049,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 15,
                   ),
 
@@ -1063,10 +1063,10 @@ class _VoteScreenState extends State<VoteScreen> {
                         InputDecoration(
                       errorText: addressValidationAttempted &&
                               ortController.text.trim().isEmpty
-                          ? 'Bitte Ort eingeben'
+                          ? tr('Bitte Ort eingeben', 'Please enter a city', 'يرجى إدخال المدينة')
                           : null,
                       labelText:
-                          'Ort',
+                          tr('Ort', 'City', 'المدينة'),
                       prefixIcon:
                           Icon(
                         Icons.location_city,
@@ -1077,23 +1077,23 @@ class _VoteScreenState extends State<VoteScreen> {
                   ),
 
                   if (addressErrorMessage != null) ...[
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(14),
+                      padding: EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF47283A),
-                        border: Border.all(color: const Color(0xFFEF5350)),
+                        color: Color(0xFF47283A),
+                        border: Border.all(color: Color(0xFFEF5350)),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.error_outline, color: Color(0xFFFF8A80)),
-                          const SizedBox(width: 10),
+                          Icon(Icons.error_outline, color: Color(0xFFFF8A80)),
+                          SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               addressErrorMessage!,
-                              style: const TextStyle(color: Color(0xFFFFCDD2)),
+                              style: TextStyle(color: Color(0xFFFFCDD2)),
                             ),
                           ),
                         ],
@@ -1101,7 +1101,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ],
 
-                  const SizedBox(
+                  SizedBox(
                     height: 25,
                   ),
 
@@ -1113,13 +1113,13 @@ class _VoteScreenState extends State<VoteScreen> {
                           ElevatedButton
                               .styleFrom(
                         backgroundColor:
-                            const Color(
+                            Color(
                           0xFF0D47A1,
                         ),
                         foregroundColor:
                             Colors.white,
                         padding:
-                            const EdgeInsets
+                            EdgeInsets
                                 .symmetric(
                           vertical: 16,
                         ),
@@ -1138,7 +1138,7 @@ class _VoteScreenState extends State<VoteScreen> {
                               : findeWahlkreis,
                       child:
                           isLoading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 22,
                                   height: 22,
                                   child:
@@ -1148,8 +1148,8 @@ class _VoteScreenState extends State<VoteScreen> {
                                         Colors.white,
                                   ),
                                 )
-                              : const Text(
-                                  'Adresse prüfen',
+                              : Text(
+                                  tr('Adresse prüfen', 'Check address', 'التحقق من العنوان'),
                                   style:
                                       TextStyle(
                                     fontSize: 16,
@@ -1159,7 +1159,7 @@ class _VoteScreenState extends State<VoteScreen> {
                   ),
 
                   if (wahlkreisName != null)
-                    const SizedBox(
+                    SizedBox(
                       height: 25,
                     ),
 
@@ -1168,13 +1168,13 @@ class _VoteScreenState extends State<VoteScreen> {
                       width:
                           double.infinity,
                       padding:
-                          const EdgeInsets.all(
+                          EdgeInsets.all(
                         18,
                       ),
                       decoration:
                           BoxDecoration(
                         color:
-                            const Color(
+                            Color(
                           0xFF153F3B,
                         ),
                         borderRadius:
@@ -1184,14 +1184,14 @@ class _VoteScreenState extends State<VoteScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.check_circle,
                             color:
                                 Colors.green,
                             size: 30,
                           ),
 
-                          const SizedBox(
+                          SizedBox(
                             width: 14,
                           ),
 
@@ -1201,8 +1201,8 @@ class _VoteScreenState extends State<VoteScreen> {
                                   CrossAxisAlignment
                                       .start,
                               children: [
-                                const Text(
-                                  'Ihr Wahlkreis wurde gefunden',
+                                Text(
+                                  tr('Ihr Wahlkreis wurde gefunden', 'Your constituency was found', 'تم العثور على دائرتك الانتخابية'),
                                   style:
                                       TextStyle(
                                     fontWeight:
@@ -1211,7 +1211,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                   ),
                                 ),
 
-                                const SizedBox(
+                                SizedBox(
                                   height: 4,
                                 ),
 
@@ -1219,7 +1219,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                   '$wahlkreisNummer - '
                                   '$wahlkreisName',
                                   style:
-                                      const TextStyle(
+                                      TextStyle(
                                     fontSize: 18,
                                     fontWeight:
                                         FontWeight
@@ -1228,7 +1228,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                 ),
 
                                 if (bundesland != null)
-                                  const SizedBox(
+                                  SizedBox(
                                     height: 4,
                                   ),
 
@@ -1236,7 +1236,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                   Text(
                                     bundesland!,
                                     style:
-                                        const TextStyle(
+                                        TextStyle(
                                       fontSize: 15,
                                       color:
                                           Color(0xFFABBAD0),
@@ -1250,7 +1250,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
 
                   if (wahlkreisName != null)
-                    const SizedBox(
+                    SizedBox(
                       height: 20,
                     ),
 
@@ -1264,13 +1264,13 @@ class _VoteScreenState extends State<VoteScreen> {
                             ElevatedButton
                                 .styleFrom(
                           backgroundColor:
-                              const Color(
+                              Color(
                             0xFF0D47A1,
                           ),
                           foregroundColor:
                               Colors.white,
                           padding:
-                              const EdgeInsets
+                              EdgeInsets
                                   .symmetric(
                             vertical: 16,
                           ),
@@ -1289,7 +1289,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                 : ladeKandidaten,
                         icon:
                             candidatesLoading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 20,
                                     height: 20,
                                     child:
@@ -1299,13 +1299,13 @@ class _VoteScreenState extends State<VoteScreen> {
                                           Colors.white,
                                     ),
                                   )
-                                : const Icon(
+                                : Icon(
                                     Icons
                                         .arrow_forward,
                                   ),
                         label:
-                            const Text(
-                          'Weiter zu den Direktkandidaten',
+                            Text(
+                          tr('Weiter zu den Direktkandidaten', 'Continue to direct candidates', 'المتابعة إلى المرشحين المباشرين'),
                         ),
                       ),
                     ),
@@ -1325,10 +1325,10 @@ class _VoteScreenState extends State<VoteScreen> {
 
   Widget showDirectCandidates() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
+          constraints: BoxConstraints(
             maxWidth: 760,
           ),
           child: Column(
@@ -1341,7 +1341,7 @@ class _VoteScreenState extends State<VoteScreen> {
               // =====================================
 
               Card(
-                color: const Color(0xFF18273F),
+                color: Color(0xFF18273F),
                 elevation: 4,
                 shape: RoundedRectangleBorder(
                   borderRadius:
@@ -1349,11 +1349,11 @@ class _VoteScreenState extends State<VoteScreen> {
                 ),
                 child: Padding(
                   padding:
-                      const EdgeInsets.all(26),
+                      EdgeInsets.all(26),
                   child: Column(
                     children: [
 
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 36,
                         backgroundColor:
                             Color(0xFF0D47A1),
@@ -1364,12 +1364,12 @@ class _VoteScreenState extends State<VoteScreen> {
                         ),
                       ),
 
-                      const SizedBox(
+                      SizedBox(
                         height: 18,
                       ),
 
-                      const Text(
-                        'Erststimme',
+                      Text(
+                        tr('Erststimme', 'First vote', 'الصوت الأول'),
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 28,
@@ -1378,14 +1378,12 @@ class _VoteScreenState extends State<VoteScreen> {
                         ),
                       ),
 
-                      const SizedBox(
+                      SizedBox(
                         height: 8,
                       ),
 
-                      const Text(
-                        'Wählen Sie eine Direktkandidatin '
-                        'oder einen Direktkandidaten '
-                        'aus Ihrem Wahlkreis.',
+                      Text(
+                        tr('Wählen Sie eine Direktkandidatin oder einen Direktkandidaten aus Ihrem Wahlkreis.', 'Choose a direct candidate from your constituency.', 'اختر مرشحة أو مرشحًا مباشرًا من دائرتك الانتخابية.'),
                         textAlign:
                             TextAlign.center,
                         style: TextStyle(
@@ -1396,13 +1394,13 @@ class _VoteScreenState extends State<VoteScreen> {
                         ),
                       ),
 
-                      const SizedBox(
+                      SizedBox(
                         height: 18,
                       ),
 
                       Container(
                         padding:
-                            const EdgeInsets
+                            EdgeInsets
                                 .symmetric(
                           horizontal: 16,
                           vertical: 10,
@@ -1410,7 +1408,7 @@ class _VoteScreenState extends State<VoteScreen> {
                         decoration:
                             BoxDecoration(
                           color:
-                              const Color(
+                              Color(
                             0xFF243A5A,
                           ),
                           borderRadius:
@@ -1426,7 +1424,7 @@ class _VoteScreenState extends State<VoteScreen> {
                           textAlign:
                               TextAlign.center,
                           style:
-                              const TextStyle(
+                              TextStyle(
                             color:
                                 Color(
                               0xFF93C5FD,
@@ -1437,15 +1435,14 @@ class _VoteScreenState extends State<VoteScreen> {
                         ),
                       ),
 
-                      const SizedBox(
+                      SizedBox(
                         height: 12,
                       ),
 
                       Text(
-                        '${candidates.length} '
-                        'Direktkandidierende',
+                        tr('${candidates.length} Direktkandidierende', '${candidates.length} direct candidates', 'عدد المرشحين المباشرين: ${candidates.length}'),
                         style:
-                            const TextStyle(
+                            TextStyle(
                           color:
                               Color(0xFFB7C6DD),
                         ),
@@ -1455,12 +1452,12 @@ class _VoteScreenState extends State<VoteScreen> {
                 ),
               ),
 
-              const SizedBox(
+              SizedBox(
                 height: 22,
               ),
 
-              const Text(
-                'Direktkandidierende',
+              Text(
+                tr('Direktkandidierende', 'Direct candidates', 'المرشحون المباشرون'),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 21,
@@ -1469,19 +1466,19 @@ class _VoteScreenState extends State<VoteScreen> {
                 ),
               ),
 
-              const SizedBox(
+              SizedBox(
                 height: 6,
               ),
 
-              const Text(
-                'Wählen Sie genau eine Person aus.',
+              Text(
+                tr('Wählen Sie genau eine Person aus.', 'Select exactly one person.', 'اختر شخصًا واحدًا فقط.'),
                 style: TextStyle(
                   color:
                       Color(0xFFB7C6DD),
                 ),
               ),
 
-              const SizedBox(
+              SizedBox(
                 height: 16,
               ),
 
@@ -1516,17 +1513,17 @@ class _VoteScreenState extends State<VoteScreen> {
 
                   return Padding(
                     padding:
-                        const EdgeInsets
+                        EdgeInsets
                             .only(
                       bottom: 12,
                     ),
                     child: Material(
                       color:
                           selected
-                              ? const Color(
+                              ? Color(
                                   0xFF203C62,
                                 )
-                              : const Color(0xFF18273F),
+                              : Color(0xFF18273F),
                       elevation:
                           selected ? 4 : 2,
                       borderRadius:
@@ -1559,7 +1556,7 @@ class _VoteScreenState extends State<VoteScreen> {
                         },
                         child: Container(
                           padding:
-                              const EdgeInsets
+                              EdgeInsets
                                   .all(
                             16,
                           ),
@@ -1574,10 +1571,10 @@ class _VoteScreenState extends State<VoteScreen> {
                                 Border.all(
                               color:
                                   selected
-                                      ? const Color(
+                                      ? Color(
                                           0xFF0D47A1,
                                         )
-                                      : const Color(
+                                      : Color(
                                           0xFF34445E,
                                         ),
                               width:
@@ -1593,10 +1590,10 @@ class _VoteScreenState extends State<VoteScreen> {
                                 radius: 25,
                                 backgroundColor:
                                     selected
-                                        ? const Color(
+                                        ? Color(
                                             0xFF0D47A1,
                                           )
-                                        : const Color(
+                                        : Color(
                                             0xFF243A5A,
                                           ),
                                 child: Icon(
@@ -1605,13 +1602,13 @@ class _VoteScreenState extends State<VoteScreen> {
                                       selected
                                           ? Colors
                                               .white
-                                          : const Color(
+                                          : Color(
                                               0xFF93C5FD,
                                             ),
                                 ),
                               ),
 
-                              const SizedBox(
+                              SizedBox(
                                 width: 16,
                               ),
 
@@ -1625,7 +1622,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                     Text(
                                       name,
                                       style:
-                                          const TextStyle(
+                                          TextStyle(
                                         fontSize: 17,
                                         color: Colors.white,
                                         fontWeight:
@@ -1634,26 +1631,26 @@ class _VoteScreenState extends State<VoteScreen> {
                                       ),
                                     ),
 
-                                    const SizedBox(
+                                    SizedBox(
                                       height: 5,
                                     ),
 
                                     Text(
                                       party,
                                       style:
-                                          const TextStyle(
+                                          TextStyle(
                                         fontSize: 15,
                                         color:
                                             Color(0xFFB7C6DD),
                                       ),
                                     ),
 
-                                    const SizedBox(
+                                    SizedBox(
                                       height: 3,
                                     ),
 
-                                    const Text(
-                                      'Direktkandidatur',
+                                    Text(
+                                      tr('Direktkandidatur', 'Direct candidacy', 'ترشح مباشر'),
                                       style:
                                           TextStyle(
                                         fontSize: 12,
@@ -1671,11 +1668,11 @@ class _VoteScreenState extends State<VoteScreen> {
                                 groupValue:
                                     selectedCandidateId,
                                 activeColor:
-                                    const Color(
+                                    Color(
                                   0xFF60A5FA,
                                 ),
                                 fillColor: WidgetStateProperty.all(
-                                  const Color(0xFF93C5FD),
+                                  Color(0xFF93C5FD),
                                 ),
                                 onChanged:
                                     (value) {
@@ -1707,20 +1704,20 @@ class _VoteScreenState extends State<VoteScreen> {
               ),
 
               if (selectedCandidateName != null)
-                const SizedBox(
+                SizedBox(
                   height: 6,
                 ),
 
               if (selectedCandidateName != null)
                 Container(
                   padding:
-                      const EdgeInsets.all(
+                      EdgeInsets.all(
                     16,
                   ),
                   decoration:
                       BoxDecoration(
                     color:
-                        const Color(
+                        Color(
                       0xFF153F3B,
                     ),
                     borderRadius:
@@ -1732,23 +1729,21 @@ class _VoteScreenState extends State<VoteScreen> {
                   child: Row(
                     children: [
 
-                      const Icon(
+                      Icon(
                         Icons.check_circle,
                         color:
                             Colors.green,
                       ),
 
-                      const SizedBox(
+                      SizedBox(
                         width: 12,
                       ),
 
                       Expanded(
                         child: Text(
-                          'Ausgewählt: '
-                          '$selectedCandidateName '
-                          '($selectedCandidateParty)',
+                          tr('Ausgewählt: $selectedCandidateName ($selectedCandidateParty)', 'Selected: $selectedCandidateName ($selectedCandidateParty)', 'المحدد: $selectedCandidateName ($selectedCandidateParty)'),
                           style:
-                              const TextStyle(
+                              TextStyle(
                             fontWeight:
                                 FontWeight
                                     .bold,
@@ -1760,7 +1755,7 @@ class _VoteScreenState extends State<VoteScreen> {
                   ),
                 ),
 
-              const SizedBox(
+              SizedBox(
                 height: 22,
               ),
 
@@ -1773,11 +1768,11 @@ class _VoteScreenState extends State<VoteScreen> {
                               null
                           ? null
                           : openSecondVote,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_forward,
                   ),
-                  label: const Text(
-                    'Weiter zur Zweitstimme',
+                  label: Text(
+                    tr('Weiter zur Zweitstimme', 'Continue to second vote', 'المتابعة إلى الصوت الثاني'),
                     style:
                         TextStyle(
                       fontSize: 16,
@@ -1787,7 +1782,7 @@ class _VoteScreenState extends State<VoteScreen> {
                       ElevatedButton
                           .styleFrom(
                     backgroundColor:
-                        const Color(
+                        Color(
                       0xFF0D47A1,
                     ),
                     foregroundColor:
@@ -1804,7 +1799,7 @@ class _VoteScreenState extends State<VoteScreen> {
                 ),
               ),
 
-              const SizedBox(
+              SizedBox(
                 height: 20,
               ),
             ],
@@ -1822,11 +1817,11 @@ class _VoteScreenState extends State<VoteScreen> {
 
   Widget showSummary() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       child: Center(
         child: ConstrainedBox(
           constraints:
-              const BoxConstraints(
+              BoxConstraints(
             maxWidth: 700,
           ),
           child: Card(
@@ -1840,14 +1835,14 @@ class _VoteScreenState extends State<VoteScreen> {
             ),
             child: Padding(
               padding:
-                  const EdgeInsets.all(
+                  EdgeInsets.all(
                 28,
               ),
               child: Column(
                 crossAxisAlignment:
                     CrossAxisAlignment.start,
                 children: [
-                  const Center(
+                  Center(
                     child: CircleAvatar(
                       radius: 36,
                       backgroundColor:
@@ -1863,13 +1858,13 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 20,
                   ),
 
-                  const Center(
+                  Center(
                     child: Text(
-                      'Ihre Auswahl',
+                      tr('Ihre Auswahl', 'Your selection', 'اختياراتك'),
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight:
@@ -1878,36 +1873,33 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 24,
                   ),
 
                   Text(
-                    'Wahlkreis: '
-                    '$wahlkreisNummer - '
-                    '$wahlkreisName',
+                    tr('Wahlkreis: $wahlkreisNummer - $wahlkreisName', 'Constituency: $wahlkreisNummer - $wahlkreisName', 'الدائرة الانتخابية: $wahlkreisNummer - $wahlkreisName'),
                     style:
-                        const TextStyle(
+                        TextStyle(
                       fontWeight:
                           FontWeight.bold,
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 6,
                   ),
 
                   Text(
-                    'Bundesland: '
-                    '$bundesland',
+                    tr('Bundesland: $bundesland', 'Federal state: $bundesland', 'الولاية الاتحادية: $bundesland'),
                   ),
 
-                  const Divider(
+                  Divider(
                     height: 32,
                   ),
 
-                  const Text(
-                    'Erststimme',
+                  Text(
+                    tr('Erststimme', 'First vote', 'الصوت الأول'),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight:
@@ -1915,7 +1907,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 8,
                   ),
 
@@ -1924,26 +1916,25 @@ class _VoteScreenState extends State<VoteScreen> {
                     '($selectedCandidateParty)',
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 4,
                   ),
 
                   Text(
-                    'Kandidatur-ID: '
-                    '$selectedCandidateId',
+                    tr('Kandidatur-ID: $selectedCandidateId', 'Candidacy ID: $selectedCandidateId', 'معرّف الترشح: $selectedCandidateId'),
                     style:
-                        const TextStyle(
+                        TextStyle(
                       color:
                           Color(0xFFABBAD0),
                     ),
                   ),
 
-                  const Divider(
+                  Divider(
                     height: 32,
                   ),
 
-                  const Text(
-                    'Zweitstimme',
+                  Text(
+                    tr('Zweitstimme', 'Second vote', 'الصوت الثاني'),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight:
@@ -1951,21 +1942,21 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 8,
                   ),
 
                   Text(
                     '$selectedSecondVoteShortName',
                     style:
-                        const TextStyle(
+                        TextStyle(
                       fontSize: 17,
                       fontWeight:
                           FontWeight.bold,
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 4,
                   ),
 
@@ -1973,35 +1964,33 @@ class _VoteScreenState extends State<VoteScreen> {
                     '$selectedSecondVotePartyName',
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 4,
                   ),
 
                   Text(
-                    'Listenplatz: '
-                    '$selectedSecondVotePosition',
+                    tr('Listenplatz: $selectedSecondVotePosition', 'List position: $selectedSecondVotePosition', 'ترتيب القائمة: $selectedSecondVotePosition'),
                     style:
-                        const TextStyle(
+                        TextStyle(
                       color:
                           Color(0xFFABBAD0),
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 4,
                   ),
 
                   Text(
-                    'Partei-ID: '
-                    '$selectedSecondVotePartyId',
+                    tr('Partei-ID: $selectedSecondVotePartyId', 'Party ID: $selectedSecondVotePartyId', 'معرّف الحزب: $selectedSecondVotePartyId'),
                     style:
-                        const TextStyle(
+                        TextStyle(
                       color:
                           Color(0xFFABBAD0),
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 28,
                   ),
 
@@ -2010,17 +1999,17 @@ class _VoteScreenState extends State<VoteScreen> {
                       width:
                           double.infinity,
                       padding:
-                          const EdgeInsets.all(
+                          EdgeInsets.all(
                         16,
                       ),
                       decoration:
                           BoxDecoration(
                         color:
                             voteValidated
-                                ? const Color(
+                                ? Color(
                                     0xFF153F3B,
                                   )
-                                : const Color(
+                                : Color(
                                     0xFF47283A,
                                   ),
                         borderRadius:
@@ -2042,7 +2031,7 @@ class _VoteScreenState extends State<VoteScreen> {
                                     : Colors.red,
                           ),
 
-                          const SizedBox(
+                          SizedBox(
                             width: 12,
                           ),
 
@@ -2050,7 +2039,7 @@ class _VoteScreenState extends State<VoteScreen> {
                             child: Text(
                               voteValidationMessage!,
                               style:
-                                  const TextStyle(
+                                  TextStyle(
                                 fontWeight:
                                     FontWeight
                                         .w600,
@@ -2062,7 +2051,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
 
                   if (voteValidationMessage != null)
-                    const SizedBox(
+                    SizedBox(
                       height: 20,
                     ),
 
@@ -2081,7 +2070,7 @@ class _VoteScreenState extends State<VoteScreen> {
                       icon:
                           voteValidationLoading ||
                                   voteSubmissionLoading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 20,
                                   height: 20,
                                   child:
@@ -2091,29 +2080,29 @@ class _VoteScreenState extends State<VoteScreen> {
                                         Colors.white,
                                   ),
                                 )
-                              : const Icon(
+                              : Icon(
                                   Icons.verified,
                                 ),
 
                       label: Text(
                         voteSubmissionLoading
-                            ? 'Stimme wird gespeichert ...'
+                            ? tr('Stimme wird gespeichert ...', 'Saving your vote ...', 'جارٍ حفظ صوتك ...')
                             : voteValidationLoading
-                                ? 'Auswahl wird geprüft ...'
-                                : 'Stimme abgeben',
+                                ? tr('Auswahl wird geprüft ...', 'Validating selection ...', 'جارٍ التحقق من الاختيارات ...')
+                                : tr('Stimme abgeben', 'Cast vote', 'الإدلاء بالصوت'),
                       ),
 
                       style:
                           ElevatedButton
                               .styleFrom(
                         backgroundColor:
-                            const Color(
+                            Color(
                           0xFF0D47A1,
                         ),
                         foregroundColor:
                             Colors.white,
                         padding:
-                            const EdgeInsets
+                            EdgeInsets
                                 .symmetric(
                           vertical: 16,
                         ),
@@ -2121,7 +2110,7 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 16,
                   ),
 
@@ -2138,11 +2127,11 @@ class _VoteScreenState extends State<VoteScreen> {
                           currentStep = 2;
                         });
                       },
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back,
                       ),
-                      label: const Text(
-                        'Auswahl ändern',
+                      label: Text(
+                        tr('Auswahl ändern', 'Change selection', 'تغيير الاختيارات'),
                       ),
                     ),
                   ),
@@ -2165,11 +2154,11 @@ class _VoteScreenState extends State<VoteScreen> {
     return Center(
       child: SingleChildScrollView(
         padding:
-            const EdgeInsets.all(20),
+            EdgeInsets.all(20),
 
         child: ConstrainedBox(
           constraints:
-              const BoxConstraints(
+              BoxConstraints(
             maxWidth: 650,
           ),
 
@@ -2186,14 +2175,14 @@ class _VoteScreenState extends State<VoteScreen> {
 
             child: Padding(
               padding:
-                  const EdgeInsets.all(
+                  EdgeInsets.all(
                 32,
               ),
 
               child: Column(
                 children: [
 
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 42,
                     backgroundColor:
                         Colors.green,
@@ -2206,12 +2195,12 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 24,
                   ),
 
-                  const Text(
-                    'Stimme abgegeben',
+                  Text(
+                    tr('Stimme abgegeben', 'Vote submitted', 'تم الإدلاء بالصوت'),
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight:
@@ -2219,32 +2208,29 @@ class _VoteScreenState extends State<VoteScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 14,
                   ),
 
                   Text(
                     voteSubmissionMessage ??
-                        'Ihre Stimme wurde '
-                        'erfolgreich gespeichert.',
+                        tr('Ihre Stimme wurde erfolgreich gespeichert.', 'Your vote has been saved successfully.', 'تم حفظ صوتك بنجاح.'),
 
                     textAlign:
                         TextAlign.center,
 
                     style:
-                        const TextStyle(
+                        TextStyle(
                       fontSize: 17,
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     height: 18,
                   ),
 
-                  const Text(
-                    'Eine weitere Stimmabgabe '
-                    'für diese Wahl ist mit '
-                    'diesem Konto nicht möglich.',
+                  Text(
+                    tr('Eine weitere Stimmabgabe für diese Wahl ist mit diesem Konto nicht möglich.', 'This account cannot cast another vote in this election.', 'لا يمكن لهذا الحساب الإدلاء بصوت آخر في هذه الانتخابات.'),
 
                     textAlign:
                         TextAlign.center,
@@ -2275,19 +2261,19 @@ class _VoteScreenState extends State<VoteScreen> {
   ) {
     return Scaffold(
       backgroundColor:
-          const Color(
+          Color(
         0x00000000,
       ),
       appBar: AppBar(
         backgroundColor:
-            const Color(
+            Color(
           0xFF0D47A1,
         ),
         foregroundColor:
             Colors.white,
         title:
-            const Text(
-          'Bundestagswahl',
+            Text(
+          tr('Bundestagswahl', 'German federal election', 'انتخابات البوندستاغ'),
         ),
       ),
       body:

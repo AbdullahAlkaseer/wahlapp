@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/premium_background.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
@@ -15,23 +18,85 @@ void main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  static MyAppState? of(BuildContext context) {
+    return context.findAncestorStateOfType<MyAppState>();
+  }
+
+  @override
+  State<MyApp> createState() => MyAppState();
+}
+
+class MyAppState extends State<MyApp> {
+  Locale _locale = const Locale('de');
+
+  Locale get currentLocale => _locale;
+
+  String _supportedLanguage(String code) {
+    return const {'de', 'en', 'ar'}.contains(code) ? code : 'de';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLanguage();
+  }
+
+  Future<void> _loadLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedLanguage = prefs.getString('wahlapp_language') ?? 'de';
+
+    if (!mounted) return;
+
+    setState(() {
+      _locale = Locale(_supportedLanguage(savedLanguage));
+    });
+  }
+
+  Future<void> setLanguage(String languageCode) async {
+    final selectedLanguage = _supportedLanguage(languageCode);
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString('wahlapp_language', selectedLanguage);
+
+    if (!mounted) return;
+
+    setState(() {
+      _locale = Locale(selectedLanguage);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Wahl App',
+      title: 'WahlApp',
+      locale: _locale,
+      supportedLocales: const [
+        Locale('de'),
+        Locale('en'),
+        Locale('ar'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
       theme: AppTheme.dark,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.dark,
-      builder: (context, child) => Stack(
-        children: [
-          const Positioned.fill(child: PremiumBackground()),
-          if (child != null) child,
-        ],
-      ),
+      builder: (context, child) {
+        return Stack(
+          children: [
+            const Positioned.fill(
+              child: PremiumBackground(),
+            ),
+            if (child != null) child,
+          ],
+        );
+      },
       home: const LoginScreen(),
     );
   }

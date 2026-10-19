@@ -6,6 +6,33 @@ import '../models/party_comparison.dart';
 import 'source_pdf_screen.dart';
 import 'source_web_screen.dart';
 
+
+String tr(BuildContext context, String de, String en, String ar) {
+  final language = Localizations.localeOf(context).languageCode;
+  if (language == 'ar') return ar;
+  if (language == 'en') return en;
+  return de;
+}
+
+
+String localizedComparisonTopic(BuildContext context, ComparisonTopic topic) {
+  if (Localizations.localeOf(context).languageCode != 'ar') return topic.title;
+  const arabicTitles = {
+    'migration': 'الهجرة',
+    'education': 'التعليم',
+    'economy': 'الاقتصاد',
+    'housing': 'السكن',
+    'health': 'الصحة',
+    'climate': 'المناخ',
+    'social': 'الشؤون الاجتماعية',
+    'security': 'الأمن',
+    'foreign': 'السياسة الخارجية',
+    'democracy': 'الديمقراطية',
+    'family': 'الأسرة',
+  };
+  return arabicTitles[topic.id] ?? topic.title;
+}
+
 const _ink = Color(0xFFF5F8FF);
 const _muted = Color(0xFFB4C4DC);
 const _teal = Color(0xFF79B8FF);
@@ -63,12 +90,12 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Quelle öffnen'),
+        title: Text(tr(context, 'Quelle öffnen', 'Open source', 'فتح المصدر')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Der Link konnte nicht automatisch geöffnet werden. Du kannst ihn kopieren und im Browser öffnen.',
+            Text(
+              tr(context, 'Der Link konnte nicht automatisch geöffnet werden. Du kannst ihn kopieren und im Browser öffnen.', 'The link could not be opened automatically. You can copy it and open it in your browser.', 'تعذّر فتح الرابط تلقائيًا. يمكنك نسخه وفتحه في المتصفح.'),
             ),
             const SizedBox(height: 12),
             SelectableText(uri.toString()),
@@ -77,14 +104,14 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Schließen'),
+            child: Text(tr(context, 'Schließen', 'Close', 'إغلاق')),
           ),
           FilledButton(
             onPressed: () {
               Clipboard.setData(ClipboardData(text: uri.toString()));
               Navigator.pop(context);
             },
-            child: const Text('Link kopieren'),
+            child: Text(tr(context, 'Link kopieren', 'Copy link', 'نسخ الرابط')),
           ),
         ],
       ),
@@ -124,8 +151,8 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'So entsteht der Vergleich',
+              Text(
+                tr(context, 'So entsteht der Vergleich', 'How this comparison is made', 'كيف أُعدّت هذه المقارنة'),
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
@@ -133,30 +160,30 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Die Auswahl umfasst die 29 Parteien, die 2025 mit Landeslisten zur Bundestagswahl antraten. Die Reihenfolge folgt der Liste der Bundeswahlleiterin. Nicht jede Partei war in jedem Bundesland wählbar.',
+              Text(
+                tr(context, 'Die Auswahl umfasst die 29 Parteien, die 2025 mit Landeslisten zur Bundestagswahl antraten. Die Reihenfolge folgt der Liste der Bundeswahlleiterin. Nicht jede Partei war in jedem Bundesland wählbar.', 'The selection includes the 29 parties that contested the 2025 federal election with state lists. The order follows the Federal Returning Officer’s list. Not every party was on the ballot in every state.', 'يشمل الاختيار 29 حزبًا شاركت بقوائم على مستوى الولايات في الانتخابات الاتحادية لعام 2025. ويستند الترتيب إلى قائمة الهيئة الاتحادية المشرفة على الانتخابات. لم تكن جميع الأحزاب متاحة للتصويت في كل ولاية.'),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Gezeigt werden ausgewählte kurze Originalzitate und ausdrücklich gekennzeichnete Originalüberschriften. Auszüge sind keine vollständige Darstellung eines Programms. Die Auswahl und die Zuordnung zu Themen sind redaktionell; es gibt keine Bewertung oder Wahlempfehlung.',
+              Text(
+                tr(context, 'Gezeigt werden ausgewählte kurze Originalzitate und ausdrücklich gekennzeichnete Originalüberschriften. Auszüge sind keine vollständige Darstellung eines Programms. Die Auswahl und die Zuordnung zu Themen sind redaktionell; es gibt keine Bewertung oder Wahlempfehlung.', 'Selected short original quotations and clearly marked original headings are shown. Excerpts do not represent a complete manifesto. Selection and topic classification are editorial; no ratings or voting recommendations are provided.', 'تُعرض اقتباسات أصلية قصيرة مختارة وعناوين أصلية موضّحة بوضوح. ولا تمثل المقتطفات عرضًا كاملًا للبرامج. اختيار النصوص وتصنيفها حسب الموضوع قرار تحريري؛ ولا توجد تقييمات أو توصيات انتخابية.'),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Wortlaut und Schreibweise bleiben erhalten. Nur PDF-Zeilenumbrüche und Trennungen am Zeilenende werden aufgelöst. Bei Satzfragmenten steht „Auszug“. Den Zusammenhang findest du über „Im Original lesen“.',
+              Text(
+                tr(context, 'Wortlaut und Schreibweise bleiben erhalten. Nur PDF-Zeilenumbrüche und Trennungen am Zeilenende werden aufgelöst. Bei Satzfragmenten steht „Auszug“. Den Zusammenhang findest du über „Im Original lesen“.', 'Original wording and spelling are preserved. Only PDF line breaks and end-of-line hyphenation are removed. Sentence fragments are marked as excerpts. Use “Read original” for the full context.', 'يُحافظ على النص الأصلي وطريقة كتابته. ولا تُعدّل إلا فواصل الأسطر والواصلة في نهاية السطر في ملفات PDF. وتُوسم أجزاء الجمل بأنها «مقتطف». يمكنك الاطلاع على السياق الكامل عبر «قراءة الأصل».'),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Fehlt ein Zitat, bedeutet das ausschließlich: Hier wurde noch keines erfasst. Es bedeutet nicht, dass die Partei dazu keine Position hat. Grundsatzprogramme und Wahlaufrufe sind gesondert bezeichnet.',
+              Text(
+                tr(context, 'Fehlt ein Zitat, bedeutet das ausschließlich: Hier wurde noch keines erfasst. Es bedeutet nicht, dass die Partei dazu keine Position hat. Grundsatzprogramme und Wahlaufrufe sind gesondert bezeichnet.', 'If a quotation is missing, this only means none has been recorded here yet. It does not mean the party has no position on the topic. General manifestos and election appeals are labeled separately.', 'إذا لم يظهر اقتباس، فهذا يعني فقط أنه لم يُسجّل اقتباس هنا بعد، ولا يعني أن الحزب ليس لديه موقف من الموضوع. وتُميّز البرامج الأساسية والنداءات الانتخابية على حدة.'),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Seitenlinks verwenden die PDF-Seitenzählung. Gedruckte Seitenzahlen können davon abweichen; die Fundstelle nennt beides, soweit geprüft. PDF-Zitate öffnen sich direkt innerhalb der App; Webseiten im Browser.',
+              Text(
+                tr(context, 'Seitenlinks verwenden die PDF-Seitenzählung. Gedruckte Seitenzahlen können davon abweichen; die Fundstelle nennt beides, soweit geprüft. PDF-Zitate öffnen sich direkt innerhalb der App; Webseiten im Browser.', 'Page links use PDF page numbering. Printed page numbers may differ; references include both where verified. PDF quotes open in the app; websites open in the browser.', 'تستخدم روابط الصفحات ترقيم صفحات ملف PDF. وقد تختلف أرقام الصفحات المطبوعة؛ ويُذكر كلاهما عند التحقق منهما. تُفتح اقتباسات PDF داخل التطبيق، وتُفتح صفحات الويب في المتصفح.'),
               ),
               const SizedBox(height: 18),
               OutlinedButton.icon(
                 onPressed: () => _openSource(Uri.parse(data.rosterUrl)),
                 icon: const Icon(Icons.open_in_new, size: 18),
-                label: const Text('Amtliche Parteienliste'),
+                label: Text(tr(context, 'Amtliche Parteienliste', 'Official party list', 'القائمة الرسمية للأحزاب')),
               ),
             ],
           ),
@@ -183,8 +210,8 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
       ),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'Parteienvergleich',
+          title: Text(
+            tr(context, 'Parteienvergleich', 'Party comparison', 'مقارنة الأحزاب'),
             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19),
           ),
           foregroundColor: _ink,
@@ -208,15 +235,15 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                         color: _muted,
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Die Vergleichsdaten konnten nicht geladen werden.',
+                      Text(
+                        tr(context, 'Die Vergleichsdaten konnten nicht geladen werden.', 'Comparison data could not be loaded.', 'تعذّر تحميل بيانات المقارنة.'),
                       ),
                       const SizedBox(height: 12),
                       FilledButton(
                         onPressed: () => setState(() {
                           _future = PartyComparisonData.load();
                         }),
-                        child: const Text('Erneut versuchen'),
+                        child: Text(tr(context, 'Erneut versuchen', 'Try again', 'إعادة المحاولة')),
                       ),
                     ],
                   ),
@@ -224,7 +251,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
               );
             }
             if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
+              return Center(child: CircularProgressIndicator());
             }
             return _content(snapshot.data!);
           },
@@ -258,14 +285,14 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
             Row(
               children: [
                 _tab(
-                  'Vergleich',
+                  tr(context, 'Vergleich', 'Comparison', 'المقارنة'),
                   Icons.compare_arrows_rounded,
                   !_sourcesTab,
                   () => setState(() => _sourcesTab = false),
                 ),
                 const SizedBox(width: 10),
                 _tab(
-                  'Quellen',
+                  tr(context, 'Quellen', 'Sources', 'المصادر'),
                   Icons.library_books_outlined,
                   _sourcesTab,
                   () => setState(() => _sourcesTab = true),
@@ -274,8 +301,8 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
             ),
             const SizedBox(height: 20),
             if (_sourcesTab) ...[
-              const Text(
-                'Die Programme hinter den Zitaten',
+              Text(
+                tr(context, 'Die Programme hinter den Zitaten', 'The manifestos behind the quotes', 'البرامج وراء الاقتباسات'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -283,8 +310,8 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Originalquellen aller 29 Parteien. Dokumentart und Versionshinweise stehen direkt an der Quelle.',
+              Text(
+                tr(context, 'Originalquellen aller 29 Parteien. Dokumentart und Versionshinweise stehen direkt an der Quelle.', 'Original sources for all 29 parties. Document type and version notes are shown alongside each source.', 'المصادر الأصلية لجميع الأحزاب الـ29. يظهر نوع المستند وملاحظات الإصدار بجانب كل مصدر.'),
                 style: TextStyle(color: _muted, height: 1.5),
               ),
               const SizedBox(height: 16),
@@ -304,7 +331,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                     compact: compact,
                   );
                   final swap = IconButton.filledTonal(
-                    tooltip: 'Parteien tauschen',
+                    tooltip: tr(context, 'Parteien tauschen', 'Swap parties', 'تبديل الحزبين'),
                     onPressed: () => setState(() {
                       final previous = _leftId;
                       _leftId = _rightId;
@@ -354,15 +381,15 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
               ),
               const SizedBox(height: 16),
               if (left.sourceId == right.sourceId)
-                const _Notice(
+                _Notice(
                   icon: Icons.link,
                   text:
-                      'CDU und CSU haben ein gemeinsames Wahlprogramm. Deshalb erscheinen hier dieselben Originalstellen.',
+                      tr(context, 'CDU und CSU haben ein gemeinsames Wahlprogramm. Deshalb erscheinen hier dieselben Originalstellen.', 'CDU and CSU share a joint election manifesto. That is why the same original passages appear here.', 'لدى حزبي CDU وCSU برنامج انتخابي مشترك، ولذلك تظهر المقاطع الأصلية نفسها هنا.'),
                 ),
-              const _Notice(
+              _Notice(
                 icon: Icons.format_quote_rounded,
                 text:
-                    'Ausgewählte Originalzitate, keine Zusammenfassungen. Die Erfassung ist noch nicht vollständig. Öffne die Quelle für den gesamten Zusammenhang.',
+                    tr(context, 'Ausgewählte Originalzitate, keine Zusammenfassungen. Die Erfassung ist noch nicht vollständig. Öffne die Quelle für den gesamten Zusammenhang.', 'Selected original quotes, not summaries. Coverage is not yet complete. Open the source for full context.', 'اقتباسات أصلية مختارة وليست ملخصات. لم يكتمل جمع الاقتباسات بعد. افتح المصدر للاطلاع على السياق الكامل.'),
               ),
               const SizedBox(height: 24),
               TextField(
@@ -371,12 +398,12 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                 onChanged: (value) => setState(() => _query = value),
                 style: const TextStyle(color: _ink),
                 decoration: InputDecoration(
-                  hintText: 'Thema suchen, z. B. Migranten oder Miete',
+                  hintText: tr(context, 'Thema suchen, z. B. Migranten oder Miete', 'Search topics, e.g. migration or rent', 'ابحث عن موضوع، مثل الهجرة أو الإيجار'),
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Suche löschen',
+                          tooltip: tr(context, 'Suche löschen', 'Clear search', 'مسح البحث'),
                           onPressed: _resetSearch,
                           icon: const Icon(Icons.close),
                         ),
@@ -399,9 +426,9 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                 runSpacing: 6,
                 children: [
                   for (final entry in [
-                    'Alle Themen',
-                    'Mit Zitaten',
-                    'Beide mit Zitaten',
+                    tr(context, 'Alle Themen', 'All topics', 'جميع المواضيع'),
+                    tr(context, 'Mit Zitaten', 'With quotes', 'مع اقتباسات'),
+                    tr(context, 'Beide mit Zitaten', 'Both with quotes', 'اقتباسات من الحزبين'),
                   ].asMap().entries)
                     ChoiceChip(
                       label: Text(entry.value),
@@ -424,7 +451,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      _query.isEmpty ? 'Themen im Vergleich' : 'Suchergebnisse',
+                      _query.isEmpty ? tr(context, 'Themen im Vergleich', 'Topics compared', 'المواضيع قيد المقارنة') : tr(context, 'Suchergebnisse', 'Search results', 'نتائج البحث'),
                       style: const TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w800,
@@ -432,7 +459,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                       ),
                     ),
                   ),
-                  _Pill(text: '${topics.length} Themen', color: _muted),
+                  _Pill(text: tr(context, '${topics.length} Themen', '${topics.length} topics', '${topics.length} موضوعًا'), color: _muted),
                 ],
               ),
               const SizedBox(height: 14),
@@ -444,12 +471,12 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
               child: TextButton.icon(
                 onPressed: () => _showMethod(data),
                 icon: const Icon(Icons.info_outline, size: 18),
-                label: const Text('Quellen & Auswahl erklärt'),
+                label: Text(tr(context, 'Quellen & Auswahl erklärt', 'Sources & methodology', 'شرح المصادر ومنهجية الاختيار')),
               ),
             ),
-            const Center(
+            Center(
               child: Text(
-                'Programmbasis: Bundestagswahl 2025',
+                tr(context, 'Programmbasis: Bundestagswahl 2025', 'Manifesto basis: 2025 federal election', 'البرامج المعتمدة: الانتخابات الاتحادية 2025'),
                 style: TextStyle(fontSize: 12, color: _muted),
               ),
             ),
@@ -472,17 +499,17 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Wrap(
+        Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            _Pill(text: 'BUNDESTAGSWAHL 2025', color: Colors.white, dark: true),
-            _Pill(text: '29 PARTEIEN', color: Colors.white, dark: true),
+            _Pill(text: tr(context, 'BUNDESTAGSWAHL 2025', 'FEDERAL ELECTION 2025', 'الانتخابات الاتحادية 2025'), color: Colors.white, dark: true),
+            _Pill(text: tr(context, '29 PARTEIEN', '29 PARTIES', '29 حزبًا'), color: Colors.white, dark: true),
           ],
         ),
         const SizedBox(height: 22),
-        const Text(
-          'Eigene Meinung.\nOriginale Quellen.',
+        Text(
+          tr(context, 'Eigene Meinung.\nOriginale Quellen.', 'Your own opinion.\nOriginal sources.', 'رأيك أنت.\nمصادر أصلية.'),
           style: TextStyle(
             fontSize: 32,
             height: 1.15,
@@ -492,8 +519,8 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        const Text(
-          'Zwei Parteien. Ein Thema. Lies selbst, was in ihren Programmen steht.',
+        Text(
+          tr(context, 'Zwei Parteien. Ein Thema. Lies selbst, was in ihren Programmen steht.', 'Two parties. One topic. Read what their manifestos actually say.', 'حزبان، وموضوع واحد. اقرأ بنفسك ما تقوله برامجهما.'),
           style: TextStyle(fontSize: 16, height: 1.5, color: Color(0xFFDEECF2)),
         ),
         const SizedBox(height: 22),
@@ -503,13 +530,13 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
           children: [
             _heroStat(
               Icons.grid_view_rounded,
-              '${data.topics.length} Themenbereiche',
+              tr(context, '${data.topics.length} Themenbereiche', '${data.topics.length} topic areas', '${data.topics.length} مجالًا موضوعيًا'),
             ),
             _heroStat(
               Icons.format_quote_rounded,
-              '${data.excerpts.length} Kurzzitate',
+              tr(context, '${data.excerpts.length} Kurzzitate', '${data.excerpts.length} short quotes', '${data.excerpts.length} اقتباسًا قصيرًا'),
             ),
-            _heroStat(Icons.link_rounded, 'Quellen direkt öffnen'),
+            _heroStat(Icons.link_rounded, tr(context, 'Quellen direkt öffnen', 'Open sources directly', 'فتح المصادر مباشرة')),
           ],
         ),
       ],
@@ -586,7 +613,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                left ? 'ERSTE PARTEI' : 'ZWEITE PARTEI',
+                left ? tr(context, 'ERSTE PARTEI', 'FIRST PARTY', 'الحزب الأول') : tr(context, 'ZWEITE PARTEI', 'SECOND PARTY', 'الحزب الثاني'),
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -622,8 +649,8 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
               const SizedBox(height: 12),
               Text(
                 compact
-                    ? '$covered/${data.topics.length} Themen belegt'
-                    : 'Zitate zu $covered von ${data.topics.length} Themen',
+                    ? tr(context, '$covered/${data.topics.length} Themen belegt', '$covered/${data.topics.length} topics covered', '$covered/${data.topics.length} موضوعًا موثقًا')
+                    : tr(context, 'Zitate zu $covered von ${data.topics.length} Themen', 'Quotes for $covered of ${data.topics.length} topics', 'اقتباسات حول $covered من أصل ${data.topics.length} موضوعًا'),
                 style: const TextStyle(
                   fontSize: 12,
                   color: _teal,
@@ -687,7 +714,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            topic.title,
+                            localizedComparisonTopic(context, topic),
                             style: const TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
@@ -697,8 +724,8 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                           const SizedBox(height: 5),
                           Text(
                             count == 0
-                                ? 'Quellen verfügbar · Zitate noch offen'
-                                : 'Zitate für $count von 2 Parteien',
+                                ? tr(context, 'Quellen verfügbar · Zitate noch offen', 'Sources available · quotes pending', 'المصادر متاحة · الاقتباسات لم تُضف بعد')
+                                : tr(context, 'Zitate für $count von 2 Parteien', 'Quotes for $count of 2 parties', 'اقتباسات لـ$count من أصل حزبين'),
                             style: const TextStyle(fontSize: 12, color: _muted),
                           ),
                         ],
@@ -780,7 +807,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${source.kind} · ${source.year ?? "Stand nicht gesichert"}',
+            '${source.kind} · ${source.year ?? tr(context, "Stand nicht gesichert", "Date unverified", "التاريخ غير مؤكد")}',
             style: const TextStyle(color: _muted, fontSize: 12),
           ),
           const SizedBox(height: 20),
@@ -789,18 +816,18 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
             const SizedBox(height: 10),
             Text(
               noPosition == null
-                  ? 'Hier fehlen uns noch geprüfte Zitate.'
-                  : 'Keine konkrete öffentliche Position gefunden.',
+                  ? tr(context, 'Hier fehlen uns noch geprüfte Zitate.', 'Verified quotes are not yet available here.', 'لا تتوفر هنا اقتباسات تم التحقق منها بعد.')
+                  : tr(context, 'Keine konkrete öffentliche Position gefunden.', 'No specific public position found.', 'لم يُعثر على موقف علني محدد.'),
               style: const TextStyle(color: _ink, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
               noPosition?.reason ??
-                  'Unsere Erfassung ist für dieses Thema noch unvollständig. Daraus lässt sich keine Aussage über die Position der Partei ableiten. Im verlinkten Programm kannst du selbst nachlesen.',
+                  tr(context, 'Unsere Erfassung ist für dieses Thema noch unvollständig. Daraus lässt sich keine Aussage über die Position der Partei ableiten. Im verlinkten Programm kannst du selbst nachlesen.', 'Our coverage of this topic is still incomplete. No conclusion about the party’s position can be drawn from this. Read the linked manifesto for yourself.', 'تغطيتنا لهذا الموضوع غير مكتملة بعد. لا يمكن استنتاج موقف الحزب من ذلك. يمكنك قراءة البرنامج المرتبط بنفسك.'),
               style: const TextStyle(color: _muted, height: 1.5),
             ),
             const SizedBox(height: 14),
-            _sourceButton(Uri.parse(source.url), 'Programm öffnen'),
+            _sourceButton(Uri.parse(source.url), tr(context, 'Programm öffnen', 'Open manifesto', 'فتح البرنامج')),
           ],
           for (final quote in quotes) ...[
             _Pill(text: quote.kind, color: _teal),
@@ -855,7 +882,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                 );
               },
               icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
-              label: const Text('Im Original lesen'),
+              label: Text(tr(context, 'Im Original lesen', 'Read original', 'قراءة الأصل')),
             ),
             const SizedBox(height: 8),
           ],
@@ -909,7 +936,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                   ),
                 ),
               ),
-              _Pill(text: '$count Zitate', color: _muted),
+              _Pill(text: tr(context, '$count Zitate', '$count quotes', '$count اقتباسًا'), color: _muted),
             ],
           ),
           const SizedBox(height: 12),
@@ -930,7 +957,7 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
             ),
           ],
           const SizedBox(height: 8),
-          _sourceButton(Uri.parse(source.url), 'Originalquelle öffnen'),
+          _sourceButton(Uri.parse(source.url), tr(context, 'Originalquelle öffnen', 'Open original source', 'فتح المصدر الأصلي')),
         ],
       ),
     );
@@ -946,8 +973,8 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
       children: [
         const Icon(Icons.search_off_rounded, size: 40, color: _muted),
         const SizedBox(height: 14),
-        const Text(
-          'Keine passenden Themen',
+        Text(
+          tr(context, 'Keine passenden Themen', 'No matching topics', 'لا توجد مواضيع مطابقة'),
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -955,15 +982,15 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Versuche einen anderen Suchbegriff oder zeige alle Themen an.',
+        Text(
+          tr(context, 'Versuche einen anderen Suchbegriff oder zeige alle Themen an.', 'Try another search term or display all topics.', 'جرّب عبارة بحث أخرى أو اعرض جميع المواضيع.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: _muted),
         ),
         const SizedBox(height: 16),
         OutlinedButton(
           onPressed: _resetSearch,
-          child: const Text('Alle Themen anzeigen'),
+          child: Text(tr(context, 'Alle Themen anzeigen', 'Show all topics', 'عرض جميع المواضيع')),
         ),
       ],
     ),
@@ -1000,10 +1027,10 @@ class _PartyPickerState extends State<_PartyPicker> {
           height: MediaQuery.sizeOf(context).height * .72,
           child: Column(
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
-                  'Partei auswählen',
+                  tr(context, 'Partei auswählen', 'Select party', 'اختيار حزب'),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
@@ -1011,8 +1038,8 @@ class _PartyPickerState extends State<_PartyPicker> {
                   ),
                 ),
               ),
-              const Text(
-                '29 Parteien · Bundestagswahl 2025',
+              Text(
+                tr(context, '29 Parteien · Bundestagswahl 2025', '29 parties · 2025 federal election', '29 حزبًا · الانتخابات الاتحادية 2025'),
                 style: TextStyle(color: _muted),
               ),
               Padding(
@@ -1020,8 +1047,8 @@ class _PartyPickerState extends State<_PartyPicker> {
                 child: TextField(
                   key: const Key('party-search'),
                   onChanged: (value) => setState(() => _query = value),
-                  decoration: const InputDecoration(
-                    hintText: 'Name oder Abkürzung suchen',
+                  decoration: InputDecoration(
+                    hintText: tr(context, 'Name oder Abkürzung suchen', 'Search name or abbreviation', 'ابحث عن الاسم أو الاختصار'),
                     prefixIcon: Icon(Icons.search),
                     border: OutlineInputBorder(),
                   ),
@@ -1029,7 +1056,7 @@ class _PartyPickerState extends State<_PartyPicker> {
               ),
               Expanded(
                 child: parties.isEmpty
-                    ? const Center(child: Text('Keine Partei gefunden.'))
+                    ? Center(child: Text(tr(context, 'Keine Partei gefunden.', 'No party found.', 'لم يُعثر على أي حزب.')))
                     : ListView.builder(
                         itemCount: parties.length,
                         itemBuilder: (context, index) {
@@ -1081,7 +1108,7 @@ class _PartyMark extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.text, required this.color, this.dark = false});
+  _Pill({required this.text, required this.color, this.dark = false});
   final String text;
   final Color color;
   final bool dark;
@@ -1106,7 +1133,7 @@ class _Pill extends StatelessWidget {
 }
 
 class _Notice extends StatelessWidget {
-  const _Notice({required this.icon, required this.text});
+  _Notice({required this.icon, required this.text});
   final IconData icon;
   final String text;
 

@@ -16,6 +16,13 @@ class _StatisticsScreenState
     extends State<StatisticsScreen> {
   static const String electionId = 'btw_2025';
 
+  String tr(String de, String en, String ar) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'ar') return ar;
+    return language == 'en' ? en : de;
+  }
+
+
   final ElectionResultsService service =
       ElectionResultsService();
 
@@ -265,7 +272,7 @@ class _StatisticsScreenState
               height: 8,
             ),
             Text(
-              '$ballots Stimmzettel '
+              '${tr('Stimmzettel', 'ballots', 'بطاقات الاقتراع')}: $ballots '
               '(${percentage.toStringAsFixed(1)} %)',
               style:
                   const TextStyle(
@@ -321,8 +328,8 @@ class _StatisticsScreenState
                   Icons.refresh,
                 ),
                 label:
-                    const Text(
-                  'Erneut versuchen',
+                    Text(
+                  tr('Erneut versuchen', 'Try again', 'إعادة المحاولة'),
                 ),
               ),
             ],
@@ -413,7 +420,7 @@ class _StatisticsScreenState
                         22,
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         CircleAvatar(
                           radius: 30,
@@ -437,7 +444,7 @@ class _StatisticsScreenState
                                 CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Statistiken',
+                                tr('Statistiken', 'Statistics', 'الإحصائيات'),
                                 style:
                                     TextStyle(
                                   color:
@@ -451,9 +458,7 @@ class _StatisticsScreenState
                                 height: 4,
                               ),
                               Text(
-                                'Auswertung der im '
-                                'Uni-Prototyp gespeicherten '
-                                'Stimmzettel',
+                                tr('Auswertung der im Uni-Prototyp gespeicherten Stimmzettel', 'Analysis of ballots saved in the university prototype', 'تحليل بطاقات الاقتراع المحفوظة في النموذج الجامعي الأولي'),
                                 style:
                                     TextStyle(
                                   color:
@@ -505,7 +510,7 @@ class _StatisticsScreenState
                               value:
                                   '$totalBallots',
                               label:
-                                  'Abgegebene Stimmzettel',
+                                  tr('Abgegebene Stimmzettel', 'Ballots cast', 'بطاقات الاقتراع المُدلى بها'),
                             ),
                           ),
                           SizedBox(
@@ -517,7 +522,7 @@ class _StatisticsScreenState
                               value:
                                   '${firstResults.length}',
                               label:
-                                  'Kandidaturen mit Erststimmen',
+                                  tr('Kandidaturen mit Erststimmen', 'Candidates with first votes', 'المرشحون الحاصلون على أصوات أولى'),
                             ),
                           ),
                           SizedBox(
@@ -529,7 +534,7 @@ class _StatisticsScreenState
                               value:
                                   '${secondResults.length}',
                               label:
-                                  'Parteien mit Zweitstimmen',
+                                  tr('Parteien mit Zweitstimmen', 'Parties with second votes', 'الأحزاب الحاصلة على أصوات ثانية'),
                             ),
                           ),
                           SizedBox(
@@ -541,7 +546,7 @@ class _StatisticsScreenState
                               value:
                                   '${constituencies.length}',
                               label:
-                                  'Wahlkreise im Datensatz',
+                                  tr('Wahlkreise im Datensatz', 'Constituencies in the dataset', 'الدوائر الانتخابية في مجموعة البيانات'),
                             ),
                           ),
                         ],
@@ -553,8 +558,8 @@ class _StatisticsScreenState
                     height: 28,
                   ),
 
-                  const Text(
-                    'Verteilung nach Bundesland',
+                  Text(
+                    tr('Verteilung nach Bundesland', 'Distribution by federal state', 'التوزيع حسب الولاية الاتحادية'),
                     style:
                         TextStyle(
                       fontSize: 21,
@@ -569,10 +574,8 @@ class _StatisticsScreenState
 
                   Text(
                     states.isEmpty
-                        ? 'Noch keine Daten vorhanden.'
-                        : '${states.length} '
-                            '${states.length == 1 ? 'Bundesland' : 'Bundesländer'} '
-                            'im aktuellen Datensatz.',
+                        ? tr('Noch keine Daten vorhanden.', 'No data available yet.', 'لا توجد بيانات بعد.')
+                        : tr('${states.length} ${states.length == 1 ? 'Bundesland' : 'Bundesländer'} im aktuellen Datensatz.', '${states.length} federal ${states.length == 1 ? 'state' : 'states'} in the current dataset.', 'عدد الولايات الاتحادية في مجموعة البيانات الحالية: ${states.length}.'),
                     style:
                         const TextStyle(
                       color:
@@ -596,7 +599,7 @@ class _StatisticsScreenState
                         title:
                             state['name']
                                     ?.toString() ??
-                                'Unbekannt',
+                                tr('Unbekannt', 'Unknown', 'غير معروف'),
                         subtitle: '',
                         ballots:
                             asInt(
@@ -614,8 +617,8 @@ class _StatisticsScreenState
                     height: 20,
                   ),
 
-                  const Text(
-                    'Verteilung nach Wahlkreis',
+                  Text(
+                    tr('Verteilung nach Wahlkreis', 'Distribution by constituency', 'التوزيع حسب الدائرة الانتخابية'),
                     style:
                         TextStyle(
                       fontSize: 21,
@@ -628,9 +631,8 @@ class _StatisticsScreenState
                     height: 6,
                   ),
 
-                  const Text(
-                    'Anzahl der gespeicherten '
-                    'Stimmzettel je Wahlkreis.',
+                  Text(
+                    tr('Anzahl der gespeicherten Stimmzettel je Wahlkreis.', 'Number of saved ballots per constituency.', 'عدد بطاقات الاقتراع المحفوظة في كل دائرة انتخابية.'),
                     style:
                         TextStyle(
                       color:
@@ -674,7 +676,7 @@ class _StatisticsScreenState
                   ),
 
                   if (totalBallots == 0)
-                    const Card(
+                    Card(
                       child: Padding(
                         padding:
                             EdgeInsets.all(
@@ -682,7 +684,7 @@ class _StatisticsScreenState
                         ),
                         child: Center(
                           child: Text(
-                            'Noch keine Stimmen vorhanden.',
+                            tr('Noch keine Stimmen vorhanden.', 'No votes available yet.', 'لا توجد أصوات بعد.'),
                           ),
                         ),
                       ),
@@ -729,13 +731,13 @@ class _StatisticsScreenState
         foregroundColor:
             Colors.white,
         title:
-            const Text(
-          'Statistiken',
+            Text(
+          tr('Statistiken', 'Statistics', 'الإحصائيات'),
         ),
         actions: [
           IconButton(
             tooltip:
-                'Aktualisieren',
+                tr('Aktualisieren', 'Refresh', 'تحديث'),
             onPressed:
                 isLoading
                     ? null

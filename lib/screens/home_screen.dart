@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'login_screen.dart';
+import '../main.dart';
 import 'profile_screen.dart';
 import 'parties_screen.dart';
 import 'party_comparison_screen.dart';
@@ -19,9 +20,17 @@ import 'package:http/http.dart' as http;
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  String tr(BuildContext context, String de, String en, String ar) {
+    final code = Localizations.localeOf(context).languageCode;
+    if (code == 'ar') return ar;
+    return code == 'en' ? en : de;
+  }
+
   Future<void> logout(BuildContext context) async {
     await FirebaseAuth.instance.signOut();
 
+    if (!context.mounted) return;
+    await MyApp.of(context)?.setLanguage('de');
     if (!context.mounted) return;
 
     Navigator.pushAndRemoveUntil(
@@ -92,9 +101,9 @@ Future<void> startBundestagswahl(
 
   if (user == null) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Bitte melden Sie sich zuerst an.',
+          tr(context, 'Bitte melden Sie sich zuerst an.', 'Please sign in first.', 'يرجى تسجيل الدخول أولاً.'),
         ),
       ),
     );
@@ -108,7 +117,7 @@ Future<void> startBundestagswahl(
 
     if (token == null) {
       throw Exception(
-        'Firebase-Token fehlt.',
+        tr(context, 'Firebase-Token fehlt.', 'Firebase token is missing.', 'رمز مصادقة Firebase غير موجود.'),
       );
     }
 
@@ -137,7 +146,7 @@ Future<void> startBundestagswahl(
         SnackBar(
           content: Text(
             data['message']?.toString() ??
-                'Der Wahlstatus konnte nicht geladen werden.',
+                tr(context, 'Der Wahlstatus konnte nicht geladen werden.', 'Could not load voting status.', 'تعذّر تحميل حالة التصويت.'),
           ),
         ),
       );
@@ -147,9 +156,9 @@ Future<void> startBundestagswahl(
 
     if (data['blocked'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Ihr Konto wurde gesperrt.',
+            tr(context, 'Ihr Konto wurde gesperrt.', 'Your account has been blocked.', 'تم حظر حسابك.'),
           ),
         ),
       );
@@ -159,9 +168,9 @@ Future<void> startBundestagswahl(
 
     if (data['hasVoted'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Sie haben bei dieser Wahl bereits abgestimmt.',
+            tr(context, 'Sie haben bei dieser Wahl bereits abgestimmt.', 'You have already voted in this election.', 'لقد أدليت بصوتك بالفعل في هذه الانتخابات.'),
           ),
         ),
       );
@@ -175,7 +184,7 @@ Future<void> startBundestagswahl(
         context,
         MaterialPageRoute(
           builder: (context) =>
-              const IdentityVerificationScreen(),
+              IdentityVerificationScreen(),
         ),
       );
 
@@ -209,9 +218,9 @@ Future<void> startBundestagswahl(
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Die Verbindung zum Wahlserver ist fehlgeschlagen.',
+          tr(context, 'Die Verbindung zum Wahlserver ist fehlgeschlagen.', 'Could not connect to the election server.', 'تعذّر الاتصال بخادم الانتخابات.'),
         ),
       ),
     );
@@ -239,7 +248,7 @@ Future<void> startBundestagswahl(
         actions: [
           IconButton(
             icon: const Icon(Icons.account_circle),
-            tooltip: 'Mein Profil',
+            tooltip: tr(context, 'Mein Profil', 'My profile', 'ملفي الشخصي'),
             onPressed: () {
               Navigator.push(
                 context,
@@ -251,7 +260,7 @@ Future<void> startBundestagswahl(
           ),
           IconButton(
             icon: const Icon(Icons.logout),
-            tooltip: 'Abmelden',
+            tooltip: tr(context, 'Abmelden', 'Log out', 'تسجيل الخروج'),
             onPressed: () => logout(context),
           ),
         ],
@@ -324,7 +333,7 @@ Future<void> startBundestagswahl(
                                       ),
                                       const SizedBox(height: 14),
                                       Text(
-                                        'Willkommen zur Wahl-App',
+                                        tr(context, 'Willkommen zur Wahl-App', 'Welcome to WahlApp', 'مرحباً بك في تطبيق WahlApp'),
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontSize: compact ? 23 : 29,
@@ -362,8 +371,8 @@ Future<void> startBundestagswahl(
                     // =========================
                     // MENÜ
                     // =========================
-                    const Text(
-                      'Menü',
+                    Text(
+                      tr(context, 'Menü', 'Menu', 'القائمة'),
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -380,9 +389,9 @@ Future<void> startBundestagswahl(
                     // =========================
                     menuCard(
                       icon: Icons.how_to_vote,
-                      title: 'Bundestagswahl 2025',
+                      title: tr(context, 'Bundestagswahl 2025', 'Federal election 2025', 'انتخابات البوندستاغ 2025'),
                       subtitle:
-                          'Erststimme und Zweitstimme abgeben',
+                          tr(context, 'Erststimme und Zweitstimme abgeben', 'Cast your first and second votes', 'الإدلاء بالصوت الأول والصوت الثاني'),
                       onTap: () {
                         startBundestagswahl(
                           context,
@@ -395,9 +404,9 @@ Future<void> startBundestagswahl(
                     // =========================
                     menuCard(
                       icon: Icons.groups,
-                      title: 'Parteien',
+                      title: tr(context, 'Parteien', 'Political parties', 'الأحزاب'),
                       subtitle:
-                          'Informationen und Wahlprogramme ansehen',
+                          tr(context, 'Informationen und Wahlprogramme ansehen', 'View information and election manifestos', 'عرض معلومات الأحزاب وبرامجها الانتخابية'),
                       onTap: () {
                         Navigator.push(
                           context,
@@ -414,9 +423,9 @@ Future<void> startBundestagswahl(
                     // =========================
                     menuCard(
                       icon: Icons.compare_arrows,
-                      title: 'Parteienvergleich',
+                      title: tr(context, 'Parteienvergleich', 'Compare parties', 'مقارنة الأحزاب'),
                       subtitle:
-                          'Positionen der Parteien vergleichen',
+                          tr(context, 'Positionen der Parteien vergleichen', 'Compare party positions', 'مقارنة مواقف الأحزاب'),
                       onTap: () {
                         Navigator.push(
                           context,
@@ -433,9 +442,9 @@ Future<void> startBundestagswahl(
                     // =========================
                     menuCard(
                       icon: Icons.info_outline,
-                      title: 'Informationen zur Wahl',
+                      title: tr(context, 'Informationen zur Wahl', 'Election information', 'معلومات عن الانتخابات'),
                       subtitle:
-                          'Erststimme, Zweitstimme und Wahlgrundsätze erklärt',
+                          tr(context, 'Erststimme, Zweitstimme und Wahlgrundsätze erklärt', 'First vote, second vote and election principles explained', 'شرح الصوت الأول والثاني ومبادئ الانتخابات'),
                       onTap: () {
                         Navigator.push(
                           context,
@@ -452,15 +461,15 @@ Future<void> startBundestagswahl(
                     // =========================
                     menuCard(
                       icon: Icons.badge,
-                      title: 'Identität prüfen',
+                      title: tr(context, 'Identität prüfen', 'Verify identity', 'التحقق من الهوية'),
                       subtitle:
-                          'Personalausweis per OCR überprüfen',
+                          tr(context, 'Personalausweis per OCR überprüfen', 'Verify your ID card using OCR', 'التحقق من بطاقة الهوية باستخدام التعرّف الضوئي على النصوص'),
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) =>
-                                const IdentityVerificationScreen(),
+                                IdentityVerificationScreen(),
                           ),
                         );
                       },
@@ -471,9 +480,9 @@ Future<void> startBundestagswahl(
                     // =========================
                     menuCard(
                       icon: Icons.bar_chart,
-                      title: 'Wahlergebnisse',
+                      title: tr(context, 'Wahlergebnisse', 'Election results', 'نتائج الانتخابات'),
                       subtitle:
-                          'Aktuelle Stimmenübersicht anzeigen',
+                          tr(context, 'Aktuelle Stimmenübersicht anzeigen', 'View the current vote overview', 'عرض ملخص الأصوات الحالي'),
                       onTap: () {
                         Navigator.push(
                           context,
@@ -490,9 +499,9 @@ Future<void> startBundestagswahl(
                     // =========================
                     menuCard(
                       icon: Icons.analytics,
-                      title: 'Statistiken',
+                      title: tr(context, 'Statistiken', 'Statistics', 'الإحصاءات'),
                       subtitle:
-                          'Prozentwerte und Auswertung ansehen',
+                          tr(context, 'Prozentwerte und Auswertung ansehen', 'View percentages and analysis', 'عرض النسب المئوية والتحليل'),
                       onTap: () {
                         Navigator.push(
                           context,
@@ -510,9 +519,9 @@ Future<void> startBundestagswahl(
                     if (admin)
                       menuCard(
                         icon: Icons.admin_panel_settings,
-                        title: 'Admin-Bereich',
+                        title: tr(context, 'Admin-Bereich', 'Admin area', 'لوحة الإدارة'),
                         subtitle:
-                            'Benutzer und System verwalten',
+                            tr(context, 'Benutzer und System verwalten', 'Manage users and system', 'إدارة المستخدمين والنظام'),
                         onTap: () {
                           Navigator.push(
                             context,
