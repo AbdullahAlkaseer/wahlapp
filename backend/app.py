@@ -24,6 +24,7 @@ from services.wahlkreis_service import WahlkreisService
 from services.candidate_service import CandidateService
 from services.party_list_service import PartyListService
 from services.results_service import ResultsService
+from services.election_crypto_service import ElectionCryptoService
 from services.vote_validation_service import VoteValidationService
 from services.vote_submission_service import (
     VoteSubmissionService,
@@ -140,8 +141,9 @@ firebase_admin.initialize_app(
     firebase_credential
 )
 
-db = firestore.client()
 
+db = firestore.client()
+election_crypto_service = ElectionCryptoService(db=db)
 
 # ============================================================
 # STIMMEN SPEICHERN
@@ -1181,6 +1183,7 @@ def get_party_lists(
                 "Die Landeslisten konnten "
                 "nicht geladen werden.",
         }), 500
+
 
 
 
@@ -2225,7 +2228,47 @@ def verification_status():
             and session["liveness"]
         ),
     })
+# ============================================================
+# ÖFFENTLICHER WAHLSCHLÜSSEL
+# ============================================================
 
+@app.route(
+    "/elections/<election_id>/public-key",
+    methods=["GET"],
+)
+def get_election_public_key(election_id):
+
+    try:
+        public_key = election_crypto_service.get_public_key(
+            election_id
+        )
+
+        if public_key is None:
+            return jsonify({
+                "success": False,
+                "message": "Kein öffentlicher Wahlschlüssel vorhanden."
+            }), 404
+
+        return jsonify({
+            "success": True,
+            "electionId": election_id,
+            "publicKey": {
+                "p": public_key["p"],
+                "q": public_key["q"],
+                "g": public_key["g"],
+                "y": public_key["y"],
+                "algorithm": public_key["algorithm"],
+                "keySize": public_key["keySize"],
+            }
+        })
+
+    except Exception:
+        app.logger.exception("Public-Key Fehler")
+
+        return jsonify({
+            "success": False,
+            "message": "Wahlschlüssel konnte nicht geladen werden."
+        }), 500
 
 # ============================================================
 # SERVER STARTEN

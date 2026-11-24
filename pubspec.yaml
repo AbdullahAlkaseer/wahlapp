@@ -1,4 +1,4 @@
-﻿
+
 name: wahl_app
 description: "WahlApp"
 publish_to: 'none'
@@ -21,7 +21,7 @@ dependencies:
   cloud_firestore: ^6.5.0
   image_picker: ^1.2.3
   http: ^1.6.0
-  crypto: ^3.0.7
+  crypto: ^3.0.8
   camera: ^0.12.1
   local_auth: ^3.0.2
   shared_preferences: ^2.5.4

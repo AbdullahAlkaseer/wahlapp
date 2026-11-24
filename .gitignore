@@ -52,3 +52,11 @@ backend/.env
 backend/__pycache__/
 backend/.venv/
 backend/venv/
+
+# Local voting-engine sources, test credentials and election artifacts
+/.local/
+# Private election keys
+backend/private_keys/
+
+# Firebase credentials
+backend/serviceAccountKey.json

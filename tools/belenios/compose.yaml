@@ -1,0 +1,17 @@
+services:
+  demo:
+    image: wahl-belenios:3.1-local
+    container_name: wahl-belenios-demo
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - .:/spike:ro
+    # Upstream demo listens on container loopback. Allow Docker port forwarding;
+    # the host port above remains restricted to host loopback.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        sed 's@<port>127.0.0.1:8001</port>@<port>8001</port>@' demo/ocsigenserver.conf.in > /tmp/wahl-ocsigen.conf.in
+        export BELENIOS_CONFIG=/tmp/wahl-ocsigen.conf.in
+        exec ./demo/run-server.sh --debug
