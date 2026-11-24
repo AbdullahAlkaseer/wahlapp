@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 
 import 'second_vote_screen.dart';
 import 'voting_info_screen.dart';
+import 'identity_verification_screen.dart';
+import '../services/voting_countdown.dart';
 
 class VoteScreen extends StatefulWidget {
   const VoteScreen({
@@ -17,6 +19,21 @@ class VoteScreen extends StatefulWidget {
 }
 
 class _VoteScreenState extends State<VoteScreen> {
+  final _countdown = VotingCountdown();
+  bool _reidentifying = false;
+  void _clockChanged() { if (mounted) setState(() {}); }
+  Future<void> _reidentify() async {
+    if (_reidentifying || voteSubmissionLoading) return;
+    setState(() { _reidentifying = true; });
+    final passed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const IdentityVerificationScreen()));
+    if (!mounted) return;
+    setState(() { _reidentifying = false; });
+    if (passed == true) {
+      _countdown.clear();
+      setState(() { currentStep = 1; voteValidated = false; selectedCandidateId = null; selectedSecondVotePartyId = null; candidates = []; wahlkreisNummer = null; bundesland = null; wahlkreisName = null; });
+      await _loadVerifiedAddressAndCandidates();
+    }
+  }
   static const String electionId = 'btw_2025';
 
   String tr(String de, String en, String ar) {
@@ -26,20 +43,7 @@ class _VoteScreenState extends State<VoteScreen> {
     return de;
   }
 
-  int currentStep = 0;
-
-  // Adresse
-  final TextEditingController strasseController =
-      TextEditingController();
-
-  final TextEditingController hausnummerController =
-      TextEditingController();
-
-  final TextEditingController plzController =
-      TextEditingController();
-
-  final TextEditingController ortController =
-      TextEditingController();
+  int currentStep = 1;
 
   // Wahlkreis
   String? wahlkreisName;
@@ -60,11 +64,10 @@ class _VoteScreenState extends State<VoteScreen> {
   int? selectedSecondVotePosition;
 
   // Ladezustände
-  bool addressValidationAttempted = false;
-  String? addressErrorMessage;
-
   bool isLoading = false;
   bool candidatesLoading = false;
+  bool savedAddressLoading = false;
+  String? savedAddressMessage;
 
   // Prüfung der fertigen Auswahl
   bool voteValidationLoading = false;
@@ -76,120 +79,134 @@ class _VoteScreenState extends State<VoteScreen> {
   bool voteSubmitted = false;
   String? voteSubmissionMessage;
 
-  // =========================================================
-  // WAHLKREIS FINDEN
-  // =========================================================
+  @override
+  void initState() {
+    super.initState();
+    _countdown.addListener(_clockChanged);
 
-  void onAddressChanged(String _) {
-    if (addressValidationAttempted || addressErrorMessage != null) {
-      setState(() {
-        addressErrorMessage = null;
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadVerifiedAddressAndCandidates();
+    });
   }
 
-  Future<void> findeWahlkreis() async {
-    if (isLoading || candidatesLoading) return;
-    final strasse = strasseController.text.trim();
-    final hausnummer = hausnummerController.text.trim();
-    final plz = plzController.text.trim();
-    final ort = ortController.text.trim();
+  Future<void> _loadVerifiedAddressAndCandidates() async {
+    if (savedAddressLoading || candidatesLoading) return;
 
-    if (strasse.isEmpty || hausnummer.isEmpty || plz.isEmpty || ort.isEmpty) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      if (!mounted) return;
       setState(() {
-        addressValidationAttempted = true;
-        addressErrorMessage = tr('Bitte füllen Sie alle rot markierten Felder aus.', 'Please fill in all fields marked in red.', 'يرجى ملء جميع الحقول المحددة باللون الأحمر.');
+        savedAddressMessage = tr(
+          'Sie müssen angemeldet sein, um Ihre Wahldaten zu laden.',
+          'You must be signed in to load your voting data.',
+          'يجب تسجيل الدخول لتحميل بيانات التصويت.',
+        );
       });
       return;
     }
 
-    FocusScope.of(context).unfocus();
     setState(() {
-      addressValidationAttempted = false;
-      addressErrorMessage = null;
-    });
-
-    setState(() {
-      isLoading = true;
-
-      wahlkreisName = null;
-      wahlkreisNummer = null;
-      bundesland = null;
-
-      candidates = [];
-
-      selectedCandidateId = null;
-      selectedCandidateName = null;
-      selectedCandidateParty = null;
-
-      selectedSecondVotePartyId = null;
-      selectedSecondVoteShortName = null;
-      selectedSecondVotePartyName = null;
-      selectedSecondVotePosition = null;
-
-      voteValidated = false;
-      voteValidationMessage = null;
+      savedAddressLoading = true;
+      savedAddressMessage = null;
+      currentStep = 1;
     });
 
     try {
-      final response = await http.post(
+      final token = await user.getIdToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception(
+          tr(
+            'Firebase Token fehlt.',
+            'Firebase token is missing.',
+            'رمز مصادقة Firebase مفقود.',
+          ),
+        );
+      }
+
+      final response = await http.get(
         Uri.parse(
-          'http://127.0.0.1:5000/geocode',
+          'http://127.0.0.1:5000/identity-document/electoral-area',
         ),
         headers: {
-          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
         },
-        body: jsonEncode({
-          'strasse': strasse,
-          'hausnummer': hausnummer,
-          'plz': plz,
-          'ort': ort,
-        }),
       );
 
-      final data = jsonDecode(response.body);
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
 
-      if (!mounted) {
-        return;
+      if (!mounted) return;
+
+      if (response.statusCode != 200 || data['success'] != true) {
+        if (data['code'] == 'VERIFICATION_REQUIRED') _countdown.expire();
+        throw Exception(
+          data['message'] ??
+              tr(
+                'Ihre bestätigte Wahlkreiszuordnung konnte nicht geladen werden.',
+                'Your verified electoral area could not be loaded.',
+                'تعذر تحميل الدائرة الانتخابية المؤكدة الخاصة بك.',
+              ),
+        );
       }
 
-      if (response.statusCode == 200 &&
-          data['success'] == true &&
-          data['wahlkreis'] != null) {
-        setState(() {
-          wahlkreisName =
-              data['wahlkreis']['name'];
+      final seconds = data['remainingSeconds'];
+      if (seconds is! int || seconds <= 0) { _countdown.expire(); return; }
+      _countdown.start(seconds);
+      final area = data['electoralArea'] is Map
+          ? Map<String, dynamic>.from(data['electoralArea'] as Map)
+          : <String, dynamic>{};
 
-          wahlkreisNummer =
-              data['wahlkreis']['nummer'];
+      final nummerRaw = area['wahlkreisNummer'];
+      final nummer = nummerRaw is int
+          ? nummerRaw
+          : int.tryParse(nummerRaw?.toString() ?? '');
+      final name = area['wahlkreisName']?.toString().trim() ?? '';
+      final state = area['bundesland']?.toString().trim() ?? '';
 
-          bundesland =
-              data['wahlkreis']['bundesland'];
-        });
-        await ladeKandidaten();
-      } else {
-        setState(() {
-          addressErrorMessage = data['message']?.toString() ??
-              tr('Ihr Wahlkreis konnte nicht gefunden werden.', 'Your constituency could not be found.', 'تعذر العثور على دائرتك الانتخابية.');
-        });
-      }
-    } catch (e) {
-      if (!mounted) {
-        return;
+      if (nummer == null || name.isEmpty || state.isEmpty) {
+        throw Exception(
+          tr(
+            'Die gespeicherte Wahlkreiszuordnung ist unvollständig. Bitte führen Sie die Identitätsprüfung erneut durch.',
+            'The stored electoral area is incomplete. Please repeat identity verification.',
+            'بيانات الدائرة الانتخابية المحفوظة غير مكتملة. يرجى إعادة التحقق من الهوية.',
+          ),
+        );
       }
 
       setState(() {
-        addressErrorMessage = tr('Die Verbindung zum Server ist fehlgeschlagen.', 'Could not connect to the server.', 'تعذر الاتصال بالخادم.');
+        wahlkreisNummer = nummer;
+        wahlkreisName = name;
+        bundesland = state;
       });
-    }
 
-    if (!mounted) {
-      return;
-    }
+      await ladeKandidaten();
 
-    setState(() {
-      isLoading = false;
-    });
+      if (!mounted) return;
+
+      if (currentStep != 2) {
+        setState(() {
+          savedAddressMessage = tr(
+            'Die Direktkandidaten konnten nicht automatisch geladen werden.',
+            'The direct candidates could not be loaded automatically.',
+            'تعذر تحميل المرشحين المباشرين تلقائياً.',
+          );
+        });
+      }
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        savedAddressMessage =
+            error.toString().replaceFirst('Exception: ', '');
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          savedAddressLoading = false;
+        });
+      }
+    }
   }
 
   // =========================================================
@@ -289,6 +306,7 @@ class _VoteScreenState extends State<VoteScreen> {
   // =========================================================
 
   Future<void> openSecondVote() async {
+    if (_countdown.value <= 0) return;
     if (selectedCandidateId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -321,12 +339,13 @@ class _VoteScreenState extends State<VoteScreen> {
           return SecondVoteScreen(
             electionId: electionId,
             bundesland: bundesland!,
+            countdown: _countdown,
           );
         },
       ),
     );
 
-    if (!mounted || result == null) {
+    if (!mounted || result == null || _countdown.value <= 0) {
       return;
     }
 
@@ -362,6 +381,7 @@ class _VoteScreenState extends State<VoteScreen> {
   // =========================================================
 
   Future<void> validateCurrentVote() async {
+    if (_countdown.value <= 0) return;
     if (wahlkreisNummer == null ||
         bundesland == null ||
         selectedCandidateId == null ||
@@ -384,6 +404,8 @@ class _VoteScreenState extends State<VoteScreen> {
     });
 
     try {
+      final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+      if (token == null || token.isEmpty) throw StateError('No authentication');
       final response = await http.post(
         Uri.parse(
           'http://127.0.0.1:5000'
@@ -391,6 +413,7 @@ class _VoteScreenState extends State<VoteScreen> {
         ),
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
         },
         body: jsonEncode({
           'wahlkreis': wahlkreisNummer,
@@ -410,6 +433,7 @@ class _VoteScreenState extends State<VoteScreen> {
         return;
       }
 
+      if (data['code'] == 'VERIFICATION_REQUIRED') _countdown.expire();
       if (response.statusCode == 200 &&
           data['success'] == true &&
           data['valid'] == true) {
@@ -458,6 +482,7 @@ class _VoteScreenState extends State<VoteScreen> {
   // =========================================================
 
   Future<void> submitCurrentVote() async {
+    if (voteSubmissionLoading || _countdown.value <= 0) return;
 
     if (!voteValidated) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -554,6 +579,7 @@ class _VoteScreenState extends State<VoteScreen> {
         return;
       }
 
+      if (data['code'] == 'VERIFICATION_REQUIRED') _countdown.expire();
       if (response.statusCode == 200 &&
           data['success'] == true &&
           data['saved'] == true) {
@@ -567,6 +593,7 @@ class _VoteScreenState extends State<VoteScreen> {
 
           currentStep = 4;
         });
+        _countdown.clear();
 
       } else {
 
@@ -617,11 +644,8 @@ class _VoteScreenState extends State<VoteScreen> {
 
   @override
   void dispose() {
-    strasseController.dispose();
-    hausnummerController.dispose();
-    plzController.dispose();
-    ortController.dispose();
-
+    _countdown.removeListener(_clockChanged);
+    _countdown.dispose();
     super.dispose();
   }
 
@@ -874,11 +898,7 @@ class _VoteScreenState extends State<VoteScreen> {
                         ),
                       ),
                     ),
-                    onPressed: () {
-                      setState(() {
-                        currentStep = 1;
-                      });
-                    },
+                    onPressed: _loadVerifiedAddressAndCandidates,
                     child: Text(
                       tr('Weiter', 'Continue', 'متابعة'),
                       style: TextStyle(
@@ -897,418 +917,108 @@ class _VoteScreenState extends State<VoteScreen> {
 
   // =========================================================
   // SCHRITT 2
-  // ADRESSE
+  // WAHLKREISZUORDNUNG
   // =========================================================
 
-  Widget showAddressInput() {
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(20),
-      child: Center(
+  Widget showElectoralAreaLoading() {
+    final loading = savedAddressLoading || isLoading || candidatesLoading;
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
         child: ConstrainedBox(
-          constraints:
-              BoxConstraints(
-            maxWidth: 650,
-          ),
+          constraints: const BoxConstraints(maxWidth: 650),
           child: Card(
             elevation: 5,
-            shape:
-                RoundedRectangleBorder(
-              borderRadius:
-                  BorderRadius.circular(
-                24,
-              ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
             ),
             child: Padding(
-              padding:
-                  EdgeInsets.all(
-                28,
-              ),
+              padding: const EdgeInsets.all(28),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircleAvatar(
+                  const CircleAvatar(
                     radius: 35,
-                    backgroundColor:
-                        Color(
-                      0xFF0D47A1,
-                    ),
+                    backgroundColor: Color(0xFF0D47A1),
                     child: Icon(
                       Icons.location_on,
                       color: Colors.white,
                       size: 34,
                     ),
                   ),
-
-                  SizedBox(
-                    height: 20,
-                  ),
-
+                  const SizedBox(height: 20),
                   Text(
-                    tr('Wahlkreis bestimmen', 'Find your constituency', 'تحديد الدائرة الانتخابية'),
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight:
-                          FontWeight.bold,
+                    tr(
+                      'Ihr Wahlkreis wird vorbereitet',
+                      'Preparing your constituency',
+                      'جارٍ تجهيز دائرتك الانتخابية',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-
-                  SizedBox(
-                    height: 8,
-                  ),
-
+                  const SizedBox(height: 10),
                   Text(
-                    tr('Geben Sie Ihre Adresse ein. Damit wird Ihr zuständiger Wahlkreis bestimmt.', 'Enter your address to determine your constituency.', 'أدخل عنوانك لتحديد دائرتك الانتخابية المختصة.'),
-                    textAlign:
-                        TextAlign.center,
-                    style: TextStyle(
+                    tr(
+                      'Ihre bei der Identitätsprüfung bestätigte Wahlkreiszuordnung wird automatisch geladen. Eine Adresse muss beim Wählen nicht erneut verarbeitet werden.',
+                      'Your verified electoral area is loaded automatically. Your address does not need to be processed again when voting.',
+                      'يتم تحميل دائرتك الانتخابية المؤكدة تلقائياً. لا يلزم معالجة عنوانك مرة أخرى عند التصويت.',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
                       fontSize: 15,
-                      color:
-                          Color(0xFFABBAD0),
+                      color: Color(0xFFABBAD0),
                     ),
                   ),
-
-                  SizedBox(
-                    height: 28,
-                  ),
-
-                  TextField(
-                    controller:
-                        strasseController,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => findeWahlkreis(),
-                    onChanged: onAddressChanged,
-                    decoration:
-                        InputDecoration(
-                      errorText: addressValidationAttempted &&
-                              strasseController.text.trim().isEmpty
-                          ? tr('Bitte Straße eingeben', 'Please enter a street', 'يرجى إدخال اسم الشارع')
-                          : null,
-                      labelText:
-                          tr('Straße', 'Street', 'الشارع'),
-                      prefixIcon:
-                          Icon(
-                        Icons.signpost,
-                      ),
-                      border:
-                          OutlineInputBorder(),
-                    ),
-                  ),
-
-                  SizedBox(
-                    height: 15,
-                  ),
-
-                  TextField(
-                    controller:
-                        hausnummerController,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => findeWahlkreis(),
-                    onChanged: onAddressChanged,
-                    decoration:
-                        InputDecoration(
-                      errorText: addressValidationAttempted &&
-                              hausnummerController.text.trim().isEmpty
-                          ? tr('Bitte Hausnummer eingeben', 'Please enter a house number', 'يرجى إدخال رقم المنزل')
-                          : null,
-                      labelText:
-                          tr('Hausnummer', 'House number', 'رقم المنزل'),
-                      prefixIcon:
-                          Icon(
-                        Icons.home,
-                      ),
-                      border:
-                          OutlineInputBorder(),
-                    ),
-                  ),
-
-                  SizedBox(
-                    height: 15,
-                  ),
-
-                  TextField(
-                    controller:
-                        plzController,
-                    keyboardType:
-                        TextInputType.number,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => findeWahlkreis(),
-                    onChanged: onAddressChanged,
-                    decoration:
-                        InputDecoration(
-                      errorText: addressValidationAttempted &&
-                              plzController.text.trim().isEmpty
-                          ? tr('Bitte Postleitzahl eingeben', 'Please enter a postal code', 'يرجى إدخال الرمز البريدي')
-                          : null,
-                      labelText:
-                          tr('Postleitzahl', 'Postal code', 'الرمز البريدي'),
-                      prefixIcon:
-                          Icon(
-                        Icons.pin_drop,
-                      ),
-                      border:
-                          OutlineInputBorder(),
-                    ),
-                  ),
-
-                  SizedBox(
-                    height: 15,
-                  ),
-
-                  TextField(
-                    controller:
-                        ortController,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => findeWahlkreis(),
-                    onChanged: onAddressChanged,
-                    decoration:
-                        InputDecoration(
-                      errorText: addressValidationAttempted &&
-                              ortController.text.trim().isEmpty
-                          ? tr('Bitte Ort eingeben', 'Please enter a city', 'يرجى إدخال المدينة')
-                          : null,
-                      labelText:
-                          tr('Ort', 'City', 'المدينة'),
-                      prefixIcon:
-                          Icon(
-                        Icons.location_city,
-                      ),
-                      border:
-                          OutlineInputBorder(),
-                    ),
-                  ),
-
-                  if (addressErrorMessage != null) ...[
-                    SizedBox(height: 14),
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Color(0xFF47283A),
-                        border: Border.all(color: Color(0xFFEF5350)),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.error_outline, color: Color(0xFFFF8A80)),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              addressErrorMessage!,
-                              style: TextStyle(color: Color(0xFFFFCDD2)),
+                  const SizedBox(height: 28),
+                  if (loading) ...[
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 16),
+                    Text(
+                      candidatesLoading
+                          ? tr(
+                              'Direktkandidaten werden geladen...',
+                              'Loading direct candidates...',
+                              'جارٍ تحميل المرشحين المباشرين...',
+                            )
+                          : tr(
+                              'Bestätigte Wahlkreiszuordnung wird geladen...',
+                              'Loading verified electoral area...',
+                              'جارٍ تحميل الدائرة الانتخابية المؤكدة...',
                             ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ] else if (savedAddressMessage != null) ...[
+                    const Icon(
+                      Icons.error_outline,
+                      color: Colors.orange,
+                      size: 46,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      savedAddressMessage!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.orange),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _loadVerifiedAddressAndCandidates,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(
+                          tr(
+                            'Erneut laden',
+                            'Try again',
+                            'إعادة المحاولة',
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ],
-
-                  SizedBox(
-                    height: 25,
-                  ),
-
-                  SizedBox(
-                    width:
-                        double.infinity,
-                    child: ElevatedButton(
-                      style:
-                          ElevatedButton
-                              .styleFrom(
-                        backgroundColor:
-                            Color(
-                          0xFF0D47A1,
-                        ),
-                        foregroundColor:
-                            Colors.white,
-                        padding:
-                            EdgeInsets
-                                .symmetric(
-                          vertical: 16,
-                        ),
-                        shape:
-                            RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius
-                                  .circular(
-                            14,
-                          ),
-                        ),
-                      ),
-                      onPressed:
-                          isLoading
-                              ? null
-                              : findeWahlkreis,
-                      child:
-                          isLoading
-                              ? SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child:
-                                      CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color:
-                                        Colors.white,
-                                  ),
-                                )
-                              : Text(
-                                  tr('Adresse prüfen', 'Check address', 'التحقق من العنوان'),
-                                  style:
-                                      TextStyle(
-                                    fontSize: 16,
-                                  ),
-                                ),
-                    ),
-                  ),
-
-                  if (wahlkreisName != null)
-                    SizedBox(
-                      height: 25,
-                    ),
-
-                  if (wahlkreisName != null)
-                    Container(
-                      width:
-                          double.infinity,
-                      padding:
-                          EdgeInsets.all(
-                        18,
-                      ),
-                      decoration:
-                          BoxDecoration(
-                        color:
-                            Color(
-                          0xFF153F3B,
-                        ),
-                        borderRadius:
-                            BorderRadius.circular(
-                          16,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.check_circle,
-                            color:
-                                Colors.green,
-                            size: 30,
-                          ),
-
-                          SizedBox(
-                            width: 14,
-                          ),
-
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment
-                                      .start,
-                              children: [
-                                Text(
-                                  tr('Ihr Wahlkreis wurde gefunden', 'Your constituency was found', 'تم العثور على دائرتك الانتخابية'),
-                                  style:
-                                      TextStyle(
-                                    fontWeight:
-                                        FontWeight
-                                            .bold,
-                                  ),
-                                ),
-
-                                SizedBox(
-                                  height: 4,
-                                ),
-
-                                Text(
-                                  '$wahlkreisNummer - '
-                                  '$wahlkreisName',
-                                  style:
-                                      TextStyle(
-                                    fontSize: 18,
-                                    fontWeight:
-                                        FontWeight
-                                            .bold,
-                                  ),
-                                ),
-
-                                if (bundesland != null)
-                                  SizedBox(
-                                    height: 4,
-                                  ),
-
-                                if (bundesland != null)
-                                  Text(
-                                    bundesland!,
-                                    style:
-                                        TextStyle(
-                                      fontSize: 15,
-                                      color:
-                                          Color(0xFFABBAD0),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  if (wahlkreisName != null)
-                    SizedBox(
-                      height: 20,
-                    ),
-
-                  if (wahlkreisName != null)
-                    SizedBox(
-                      width:
-                          double.infinity,
-                      child:
-                          ElevatedButton.icon(
-                        style:
-                            ElevatedButton
-                                .styleFrom(
-                          backgroundColor:
-                              Color(
-                            0xFF0D47A1,
-                          ),
-                          foregroundColor:
-                              Colors.white,
-                          padding:
-                              EdgeInsets
-                                  .symmetric(
-                            vertical: 16,
-                          ),
-                          shape:
-                              RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius
-                                    .circular(
-                              14,
-                            ),
-                          ),
-                        ),
-                        onPressed:
-                            candidatesLoading
-                                ? null
-                                : ladeKandidaten,
-                        icon:
-                            candidatesLoading
-                                ? SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child:
-                                        CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color:
-                                          Colors.white,
-                                    ),
-                                  )
-                                : Icon(
-                                    Icons
-                                        .arrow_forward,
-                                  ),
-                        label:
-                            Text(
-                          tr('Weiter zu den Direktkandidaten', 'Continue to direct candidates', 'المتابعة إلى المرشحين المباشرين'),
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
@@ -1317,6 +1027,7 @@ class _VoteScreenState extends State<VoteScreen> {
       ),
     );
   }
+
 
   // =========================================================
   // SCHRITT 3
@@ -2276,11 +1987,20 @@ class _VoteScreenState extends State<VoteScreen> {
           tr('Bundestagswahl', 'German federal election', 'انتخابات البوندستاغ'),
         ),
       ),
-      body:
+      bottomNavigationBar: !voteSubmitted && _countdown.value > 0 ? SafeArea(child: Container(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        padding: const EdgeInsets.all(12), child: Text('${tr('Verbleibende Wahlzeit', 'Time left to vote', 'الوقت المتبقي للتصويت')}: ${VotingCountdown.format(_countdown.value)}', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _countdown.value <= 60 ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.onSurface)),
+      )) : null,
+      body: !voteSubmitted && _countdown.value == 0 && !voteSubmissionLoading ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.timer_off_outlined, size: 56, color: Theme.of(context).colorScheme.error), const SizedBox(height: 16),
+        Text(tr('Ihre Wahlfreigabe ist abgelaufen.', 'Your voting authorization has expired.', 'انتهت صلاحية التصويت.'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8), Text(tr('Bitte identifizieren Sie sich erneut. Eine nicht abgegebene Auswahl wird verworfen.', 'Please verify your identity again. Unsubmitted selections are discarded.', 'يرجى التحقق من هويتك مجدداً. تُلغى الاختيارات غير المرسلة.'), textAlign: TextAlign.center),
+        const SizedBox(height: 18), FilledButton(onPressed: _reidentifying ? null : _reidentify, child: Text(tr('Erneut identifizieren', 'Verify again', 'التحقق مجدداً'))),
+      ]))) :
           currentStep == 0
               ? showExplanation()
               : currentStep == 1
-                  ? showAddressInput()
+                  ? showElectoralAreaLoading()
                   : currentStep == 2
                       ? showDirectCandidates()
                       : currentStep == 3

@@ -464,15 +464,7 @@ Future<void> startBundestagswahl(
                       title: tr(context, 'Identität prüfen', 'Verify identity', 'التحقق من الهوية'),
                       subtitle:
                           tr(context, 'Personalausweis per OCR überprüfen', 'Verify your ID card using OCR', 'التحقق من بطاقة الهوية باستخدام التعرّف الضوئي على النصوص'),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                IdentityVerificationScreen(),
-                          ),
-                        );
-                      },
+                      onTap: () => startBundestagswahl(context),
                     ),
 
                     // =========================

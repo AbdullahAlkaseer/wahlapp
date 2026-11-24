@@ -1,0 +1,75 @@
+{
+  "electionDate": "2025-02-23",
+  "wahlkreis": 139,
+  "source": {
+    "provider": "abgeordnetenwatch",
+    "endpoint": "candidacies-mandates"
+  },
+  "downloadedAt": "2026-11-24T18:07:30.519518+00:00",
+  "candidateCount": 9,
+  "candidates": [
+    {
+      "candidacyId": "66336",
+      "politicianId": "183528",
+      "partyId": "9",
+      "name": "Knuth Meyer-Soltau",
+      "party": "AfD"
+    },
+    {
+      "candidacyId": "65263",
+      "politicianId": "175624",
+      "partyId": "5",
+      "name": "Max Lucks",
+      "party": "BÜNDNIS 90/DIE GRÜNEN"
+    },
+    {
+      "candidacyId": "67006",
+      "politicianId": "183951",
+      "partyId": "220",
+      "name": "Nicole Scheer",
+      "party": "Bündnis Deutschland"
+    },
+    {
+      "candidacyId": "64668",
+      "politicianId": "182863",
+      "partyId": "2",
+      "name": "Fee Roth",
+      "party": "CDU"
+    },
+    {
+      "candidacyId": "67141",
+      "politicianId": "184033",
+      "partyId": "8",
+      "name": "Cansın Köktürk",
+      "party": "Die Linke"
+    },
+    {
+      "candidacyId": "67056",
+      "politicianId": "177326",
+      "partyId": "16",
+      "name": "Lena Maria Christina Bormann",
+      "party": "Die PARTEI"
+    },
+    {
+      "candidacyId": "65912",
+      "politicianId": "130093",
+      "partyId": "4",
+      "name": "Léon Beck",
+      "party": "FDP"
+    },
+    {
+      "candidacyId": "65745",
+      "politicianId": "181072",
+      "partyId": "15",
+      "name": "Anna Schmit",
+      "party": "MLPD"
+    },
+    {
+      "candidacyId": "64967",
+      "politicianId": "130692",
+      "partyId": "1",
+      "name": "Serdar Yüksel",
+      "party": "SPD"
+    }
+  ]
+}

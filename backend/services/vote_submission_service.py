@@ -28,12 +28,15 @@ class VoteSubmissionService:
         bundesland,
         first_vote_candidacy_id,
         second_vote_party_id,
+        authorization_check,
     ):
 
         if not uid:
             raise UserNotAllowedError(
                 "Der Benutzer ist nicht authentifiziert."
             )
+
+        authorization_check()
 
         # Auswahl erneut serverseitig prüfen.
         validated_vote = (
@@ -157,6 +160,9 @@ class VoteSubmissionService:
                         "Sie haben bei dieser Wahl "
                         "bereits abgestimmt."
                     )
+
+            # Check again in each transaction attempt, immediately before writes.
+            authorization_check()
 
             # Stimme ohne Benutzer-ID speichern.
             transaction.set(

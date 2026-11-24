@@ -2,15 +2,18 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../services/voting_countdown.dart';
 
 class SecondVoteScreen extends StatefulWidget {
   final String electionId;
   final String bundesland;
+  final VotingCountdown? countdown;
 
   const SecondVoteScreen({
     super.key,
     required this.electionId,
     required this.bundesland,
+    this.countdown,
   });
 
   @override
@@ -91,6 +94,7 @@ class _SecondVoteScreenState extends State<SecondVoteScreen> {
   }
 
   void continueWithSelection() {
+    if (widget.countdown != null && widget.countdown!.value <= 0) return;
     final party = selectedParty;
     if (party == null) return;
     Navigator.pop(context, {
@@ -349,6 +353,12 @@ class _SecondVoteScreenState extends State<SecondVoteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final clock = widget.countdown;
+    if (clock == null) return _buildScreen(null);
+    return ValueListenableBuilder<int>(valueListenable: clock, builder: (context, seconds, _) => _buildScreen(seconds));
+  }
+
+  Widget _buildScreen(int? seconds) {
     return Scaffold(
       backgroundColor: const Color(0xFF0B1930),
       appBar: AppBar(
@@ -356,7 +366,8 @@ class _SecondVoteScreenState extends State<SecondVoteScreen> {
         foregroundColor: Colors.white,
         title: Text(tr('Zweitstimme', 'Second vote', 'الصوت الثاني')),
       ),
-      body: isLoading
+      bottomNavigationBar: seconds != null && seconds > 0 ? SafeArea(child: Container(color: const Color(0xFF18273F), padding: const EdgeInsets.all(12), child: Text('${tr('Verbleibende Wahlzeit', 'Time left to vote', 'الوقت المتبقي للتصويت')}: ${VotingCountdown.format(seconds)}', textAlign: TextAlign.center, style: TextStyle(color: seconds <= 60 ? Colors.orangeAccent : Colors.white, fontWeight: FontWeight.bold)))) : null,
+      body: seconds != null && seconds <= 0 ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [Text(tr('Wahlfreigabe abgelaufen. Bitte identifizieren Sie sich erneut.', 'Voting authorization expired. Verify again.', 'انتهت صلاحية التصويت. تحقق مجدداً.'), style: const TextStyle(color: Colors.white), textAlign: TextAlign.center), const SizedBox(height: 16), FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Zurück', 'Back', 'رجوع')))]))) : isLoading
           ? buildLoading()
           : errorMessage != null
               ? buildError()

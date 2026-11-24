@@ -112,9 +112,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
                 user?.emailVerified == true ? yes : no),
             _detail(tr(
-        'Identität bestätigt',
-        'Identity verified',
-        'تم التحقق من الهوية',
+        'Identität bereits geprüft',
+        'Identity checked previously',
+        'تم التحقق من الهوية سابقاً',
       ),
                 isVerified ? yes : no),
             if (isAdmin)
@@ -679,9 +679,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _statusTile(
                         Icons.verified_user_outlined,
                         tr(
-        'Identität bestätigt',
-        'Identity verified',
-        'تم التحقق من الهوية',
+        'Identität bereits geprüft',
+        'Identity checked previously',
+        'تم التحقق من الهوية سابقاً',
       ),
                         verified,
                         const Color(0xFF32D477),
@@ -715,9 +715,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Text(
                                 secure
                                     ? tr(
-        'Dein Konto ist sicher',
-        'Your account is secure',
-        'حسابك آمن',
+        'Kontobestätigungen vorhanden',
+        'Account checks recorded',
+        'تم تسجيل فحوص الحساب',
       )
                                     : tr(
         'Bestätigung noch offen',
@@ -734,9 +734,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Text(
                                 secure
                                     ? tr(
-        'Alle wichtigen Schritte sind abgeschlossen.',
-        'All important steps are completed.',
-        'اكتملت جميع الخطوات المهمة.',
+        'Die Wahlfreigabe ist separat und nur 20 Minuten gültig.',
+        'Voting authorization is separate and valid for only 20 minutes.',
+        'صلاحية التصويت منفصلة ومدتها 20 دقيقة فقط.',
       )
                                     : tr(
         'Bitte schließe die erforderlichen Bestätigungen ab.',
