@@ -56,18 +56,24 @@ class ElectionZKPService {
   // Öffentliche Methode für Individual Proof
 
   Map<String, dynamic> encryptWithProof({
-    required int vote,
-    required ElectionPublicKey publicKey,
-    required String electionId,
-    required String ballotContext,
-  }) {
-    return _encryptWithProof(
-      vote: vote,
-      publicKey: publicKey,
-      electionId: electionId,
-      ballotContext: ballotContext,
+  required int vote,
+  required ElectionPublicKey publicKey,
+  required String electionId,
+  required String ballotContext,
+}) {
+  if (!publicKey.isValid()) {
+    throw ArgumentError(
+      'Ungültiger öffentlicher Schlüssel.',
     );
   }
+
+  return _encryptWithProof(
+    vote: vote,
+    publicKey: publicKey,
+    electionId: electionId,
+    ballotContext: ballotContext,
+  );
+}
 
   // Interne Verschlüsselung und Beweiserzeugung
 
@@ -81,12 +87,6 @@ class ElectionZKPService {
     if (vote != 0 && vote != 1) {
       throw ArgumentError(
         'Eine Stimme muss 0 oder 1 sein.',
-      );
-    }
-
-    if (!publicKey.isValid()) {
-      throw ArgumentError(
-        'Ungültiger öffentlicher Schlüssel.',
       );
     }
 

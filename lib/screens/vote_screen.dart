@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:wahl_app/services/encrypted_voting_service.dart';
+import 'package:wahl_app/services/election_crypto_service.dart';
+import 'package:wahl_app/services/election_zkp_service.dart';
 import 'second_vote_screen.dart';
 import 'voting_info_screen.dart';
 
@@ -18,6 +20,7 @@ class VoteScreen extends StatefulWidget {
 
 class _VoteScreenState extends State<VoteScreen> {
   static const String electionId = 'btw_2025';
+  final EncryptedVotingService encryptedVotingService = EncryptedVotingService();
 
   String tr(String de, String en, String ar) {
     final language = Localizations.localeOf(context).languageCode;
@@ -146,7 +149,7 @@ class _VoteScreenState extends State<VoteScreen> {
           'ort': ort,
         }),
       );
-
+      debugPrint('HTTP STATUS: ${response.statusCode}');
       final data = jsonDecode(response.body);
 
       if (!mounted) {
@@ -174,6 +177,8 @@ class _VoteScreenState extends State<VoteScreen> {
         });
       }
     } catch (e) {
+        debugPrint('GEOCODE ERROR: $e');
+
       if (!mounted) {
         return;
       }
@@ -362,258 +367,113 @@ class _VoteScreenState extends State<VoteScreen> {
   // =========================================================
 
   Future<void> validateCurrentVote() async {
-    if (wahlkreisNummer == null ||
-        bundesland == null ||
-        selectedCandidateId == null ||
-        selectedSecondVotePartyId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            tr('Ihre Auswahl ist noch nicht vollständig.', 'Your selection is not complete yet.', 'اختياراتك لم تكتمل بعد.'),
-          ),
-        ),
-      );
-
-      return;
-    }
-
+    final district = wahlkreisNummer;
+    final state = bundesland;
+    final candidate = selectedCandidateId;
+    final party = selectedSecondVotePartyId;
+    if (district == null || state == null || candidate == null || party == null) return;
     setState(() {
       voteValidationLoading = true;
       voteValidated = false;
       voteValidationMessage = null;
     });
-
     try {
-      final response = await http.post(
-        Uri.parse(
-          'http://127.0.0.1:5000'
-          '/elections/$electionId/validate-vote',
-        ),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'wahlkreis': wahlkreisNummer,
-          'bundesland': bundesland,
-          'firstVoteCandidacyId':
-              selectedCandidateId,
-          'secondVotePartyId':
-              selectedSecondVotePartyId,
-        }),
+      final config = await encryptedVotingService.getBallotConfiguration(
+        wahlkreisNummer: district, bundesland: state,
       );
-
-      final data = jsonDecode(
-        response.body,
-      );
-
-      if (!mounted) {
-        return;
-      }
-
-      if (response.statusCode == 200 &&
-          data['success'] == true &&
-          data['valid'] == true) {
-        setState(() {
-          voteValidated = true;
-
-          voteValidationMessage = null;
-        });
-      } else {
-        setState(() {
-          voteValidated = false;
-
-          voteValidationMessage =
-              data['message']?.toString() ??
-                  tr('Ihre Auswahl ist ungültig.', 'Your selection is invalid.', 'اختياراتك غير صالحة.');
-        });
-      }
+      final valid = List<String>.from(config['firstVote']['optionIds']).contains(candidate) &&
+          List<String>.from(config['secondVote']['optionIds']).contains(party);
+      if (!mounted) return;
+      setState(() {
+        voteValidated = valid && currentStep == 3 && wahlkreisNummer == district && bundesland == state && selectedCandidateId == candidate && selectedSecondVotePartyId == party;
+        voteValidationMessage = valid ? null : tr('Ihre Auswahl ist ungültig.', 'Your selection is invalid.', 'اختياراتك غير صالحة.');
+      });
     } catch (e) {
-      if (!mounted) {
-        return;
-      }
-
+      debugPrint('VOTE VALIDATION ERROR: $e');
+      if (!mounted) return;
       setState(() {
         voteValidated = false;
-
-        voteValidationMessage =
-            tr('Die Verbindung zum Server ist fehlgeschlagen.', 'Could not connect to the server.', 'تعذر الاتصال بالخادم.');
+        voteValidationMessage = tr('Wahlkonfiguration konnte nicht geladen werden.', 'Could not load ballot configuration.', 'تعذر تحميل إعدادات الانتخابات.');
       });
+    } finally {
+      if (mounted) setState(() => voteValidationLoading = false);
     }
-
-    if (!mounted) {
-      return;
-    }
-
-    setState(() {
-      voteValidationLoading = false;
-    });
   }
 
-  // =========================================================
-  // CONTROLLER ENTFERNEN
-  // =========================================================
-
-  // =========================================================
-  // STIMME ENDGÜLTIG SPEICHERN
-  // =========================================================
-
+  // Verschlüsselte Stimmabgabe (nur Testwahl)
   Future<void> submitCurrentVote() async {
-
-    if (!voteValidated) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            tr('Bitte prüfen Sie Ihre Auswahl zuerst.', 'Please validate your selection first.', 'يرجى التحقق من اختياراتك أولاً.'),
-          ),
-        ),
-      );
-
-      return;
-    }
-
-    if (wahlkreisNummer == null ||
-        bundesland == null ||
-        selectedCandidateId == null ||
-        selectedSecondVotePartyId == null) {
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            tr('Ihre Auswahl ist nicht vollständig.', 'Your selection is incomplete.', 'اختياراتك غير مكتملة.'),
-          ),
-        ),
-      );
-
-      return;
-    }
-
-    final user =
-        FirebaseAuth.instance.currentUser;
-
-    if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            tr('Sie müssen angemeldet sein, um Ihre Stimme abzugeben.', 'You must be signed in to cast your vote.', 'يجب تسجيل الدخول للإدلاء بصوتك.'),
-          ),
-        ),
-      );
-
-      return;
-    }
-
+    final district = wahlkreisNummer;
+    final state = bundesland;
+    final candidate = selectedCandidateId;
+    final party = selectedSecondVotePartyId;
+    if (voteSubmissionLoading || voteSubmitted || !voteValidated || district == null || state == null || candidate == null || party == null) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
     setState(() {
       voteSubmissionLoading = true;
       voteSubmissionMessage = null;
     });
-
+    final timer = Stopwatch()..start();
+    String stage = "Wahlberechtigung";
+    void logStep(String message) {
+      debugPrint("VOTE [${timer.elapsedMilliseconds} ms]: $message");
+    }
     try {
-
-      final token =
-          await user.getIdToken();
-
-      if (token == null) {
-        throw Exception(
-          tr('Firebase Token fehlt.', 'Firebase token is missing.', 'رمز مصادقة Firebase مفقود.')
-        );
+      logStep("Wahlberechtigung prüfen");
+      final eligibility = await encryptedVotingService.getEligibility();
+      if (eligibility['canVote'] != true || eligibility['wahlkreis'] != district || eligibility['bundesland'] != state) {
+        throw Exception(tr('Keine Wahlberechtigung oder Testwahl geschlossen.', 'Not eligible or test election closed.', 'لا توجد أهلية للتصويت أو الانتخابات التجريبية مغلقة.'));
       }
-
-      final response = await http.post(
-        Uri.parse(
-          'http://127.0.0.1:5000'
-          '/elections/$electionId/vote',
-        ),
-
-        headers: {
-          'Content-Type':
-              'application/json',
-
-          'Authorization':
-              'Bearer $token',
-        },
-
-        body: jsonEncode({
-          'wahlkreis':
-              wahlkreisNummer,
-
-          'bundesland':
-              bundesland,
-
-          'firstVoteCandidacyId':
-              selectedCandidateId,
-
-          'secondVotePartyId':
-              selectedSecondVotePartyId,
-        }),
+      stage = "Wahlkonfiguration";
+      logStep("Wahlkonfiguration laden");
+      final config = await encryptedVotingService.getBallotConfiguration(wahlkreisNummer: district, bundesland: state);
+      stage = "Public Key";
+      logStep("Public Key laden");
+      final key = await ElectionCryptoService().getPublicKey(EncryptedVotingService.electionId);
+      final zkp = ElectionZKPService();
+      stage = "Erststimme";
+      logStep("Erststimme verschlüsseln");
+      final first = zkp.encryptBallotWithProof(
+        optionIds: List<String>.from(config['firstVote']['optionIds']),
+        selectedOptionId: candidate,
+        publicKey: key,
+        electionId: EncryptedVotingService.electionId,
+        ballotContext: config['firstVote']['ballotContext'] as String,
       );
-
-      final data =
-          jsonDecode(response.body);
-
-      if (!mounted) {
-        return;
-      }
-
-      if (response.statusCode == 200 &&
-          data['success'] == true &&
-          data['saved'] == true) {
-
-        setState(() {
-          voteSubmitted = true;
-
-          voteSubmissionMessage =
-              data['message']?.toString() ??
-                  tr('Ihre Stimme wurde erfolgreich gespeichert.', 'Your vote has been saved successfully.', 'تم حفظ صوتك بنجاح.');
-
-          currentStep = 4;
-        });
-
-      } else {
-
-        setState(() {
-          voteSubmissionMessage =
-              data['message']?.toString() ??
-                  tr('Die Stimme konnte nicht gespeichert werden.', 'Your vote could not be saved.', 'تعذر حفظ صوتك.');
-        });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              voteSubmissionMessage!,
-            ),
-          ),
-        );
-      }
-
-    } catch (e) {
-
-      if (!mounted) {
-        return;
-      }
-
+      stage = "Zweitstimme";
+      logStep("Erststimme fertig; Zweitstimme verschlüsseln");
+      final second = zkp.encryptBallotWithProof(
+        optionIds: List<String>.from(config['secondVote']['optionIds']),
+        selectedOptionId: party,
+        publicKey: key,
+        electionId: EncryptedVotingService.electionId,
+        ballotContext: config['secondVote']['ballotContext'] as String,
+      );
+      logStep("Zweitstimme fertig");
+      if (!mounted || currentStep != 3 || FirebaseAuth.instance.currentUser?.uid != user.uid || selectedCandidateId != candidate || selectedSecondVotePartyId != party || wahlkreisNummer != district || bundesland != state) return;
+      stage = "Backend";
+      logStep("Stimme an Backend senden");
+      final result = await encryptedVotingService.submitEncryptedVote(wahlkreisNummer: district, bundesland: state, firstVote: first, secondVote: second);
+      logStep("Backend hat geantwortet");
+      if (!mounted) return;
       setState(() {
-        voteSubmissionMessage =
-            tr('Die Verbindung zum Server ist fehlgeschlagen.', 'Could not connect to the server.', 'تعذر الاتصال بالخادم.');
+        voteSubmitted = true;
+        voteSubmissionMessage = result['message']?.toString();
+        currentStep = 4;
       });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            tr('Die Stimme konnte nicht gespeichert werden.', 'Your vote could not be saved.', 'تعذر حفظ صوتك.'),
-          ),
-        ),
-      );
+    } catch (e) {
+      logStep("VOTE SUBMISSION ERROR bei $stage: ${e.runtimeType}");
+      if (!mounted) return;
+      setState(() {
+        voteSubmissionMessage = tr('Stimmabgabe nicht bestätigt. Prüfen Sie Ihren Wahlstatus.', 'Vote submission not confirmed. Check your voting status.', 'لم يتم تأكيد التصويت. تحقق من حالة التصويت.');
+      });
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(voteSubmissionMessage!)));
+    } finally {
+      logStep("Vorgang beendet");
+      timer.stop();
+      if (mounted) setState(() => voteSubmissionLoading = false);
     }
-
-    if (!mounted) {
-      return;
-    }
-
-    setState(() {
-      voteSubmissionLoading = false;
-    });
   }
-
 
   @override
   void dispose() {
@@ -2119,7 +1979,7 @@ class _VoteScreenState extends State<VoteScreen> {
                         double.infinity,
                     child:
                         OutlinedButton.icon(
-                      onPressed: () {
+                      onPressed: voteSubmissionLoading || voteValidationLoading ? null : () {
                         setState(() {
                           voteValidated = false;
                           voteValidationMessage = null;

@@ -13,7 +13,9 @@ import cv2
 import numpy as np
 
 import firebase_admin
-
+from services.encrypted_vote_submission_service import (
+    EncryptedVoteSubmissionService,
+)
 from firebase_admin import credentials
 from firebase_admin import auth
 from firebase_admin import firestore
@@ -154,7 +156,13 @@ vote_submission_service = VoteSubmissionService(
     vote_validation_service=vote_validation_service,
 )
 
-
+encrypted_vote_submission_service = (
+    EncryptedVoteSubmissionService(
+        db=db,
+        vote_validation_service=vote_validation_service,
+        election_crypto_service=election_crypto_service,
+    )
+)
 # ============================================================
 # WAHLERGEBNISSE
 # ============================================================
@@ -1032,6 +1040,9 @@ def geocode():
 
 
     except Exception as e:
+        import traceback
+        traceback.print_exc()
+
 
         print(
             "Wahlkreis Fehler:",
@@ -2268,6 +2279,280 @@ def get_election_public_key(election_id):
         return jsonify({
             "success": False,
             "message": "Wahlschlüssel konnte nicht geladen werden."
+        }), 500
+
+# ============================================================
+# VERSCHLÜSSELTE TESTWAHL
+# ============================================================
+
+ENCRYPTED_TEST_ELECTION_ID = "btw_2025_test"
+
+
+# ============================================================
+# FESTE WAHLKONFIGURATION LADEN
+# ============================================================
+
+@app.route(
+    "/elections/<election_id>/ballot-configuration",
+    methods=["GET"],
+)
+def get_encrypted_ballot_configuration(election_id):
+
+    if election_id != ENCRYPTED_TEST_ELECTION_ID:
+        return jsonify({
+            "success": False,
+            "message": "Unbekannte Testwahl.",
+        }), 404
+
+    try:
+
+        wahlkreis_nummer = int(
+            request.args.get("wahlkreis", "")
+        )
+
+        bundesland = request.args.get(
+            "bundesland", ""
+        )
+
+        configuration = (
+            encrypted_vote_submission_service
+            .get_ballot_configuration(
+                election_id=election_id,
+                wahlkreis_nummer=wahlkreis_nummer,
+                bundesland=bundesland,
+            )
+        )
+
+        return jsonify({
+            "success": True,
+            "configuration": configuration,
+        })
+
+    except (ValueError, TypeError) as e:
+
+        return jsonify({
+            "success": False,
+            "message": str(e),
+        }), 400
+
+    except Exception:
+
+        app.logger.error(
+            "Wahlkonfiguration konnte nicht geladen werden."
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Interner Serverfehler.",
+        }), 500
+
+
+# ============================================================
+# WAHLBERECHTIGUNG PRÜFEN
+# ============================================================
+
+@app.route(
+    "/elections/<election_id>/eligibility",
+    methods=["GET"],
+)
+def encrypted_voter_eligibility(election_id):
+
+    if election_id != ENCRYPTED_TEST_ELECTION_ID:
+        return jsonify({
+            "success": False,
+            "message": "Unbekannte Testwahl.",
+        }), 404
+
+    user = get_authenticated_user()
+
+    if user is None:
+
+        return jsonify({
+            "success": False,
+            "message": "Nicht authentifiziert.",
+        }), 401
+
+    try:
+
+        uid = user["uid"]
+
+        user_snapshot = (
+            db.collection("users")
+            .document(uid)
+            .get()
+        )
+
+        election_ref = (
+            db.collection("elections")
+            .document(election_id)
+        )
+
+        voter_snapshot = (
+            election_ref.collection("voters")
+            .document(uid)
+            .get()
+        )
+
+        settings_snapshot = (
+            election_ref.collection("settings")
+            .document("encrypted_voting")
+            .get()
+        )
+
+        user_data = user_snapshot.to_dict() or {}
+        voter_data = voter_snapshot.to_dict() or {}
+        settings = settings_snapshot.to_dict() or {}
+
+        verified = user_data.get("isVerified") is True
+        blocked = user_data.get("blocked") is True
+        eligible = voter_data.get("eligible") is True
+        has_voted = voter_data.get("hasVoted") is True
+        is_open = settings.get("isOpen") is True
+
+        frozen = (
+            settings.get("configurationFrozen") is True
+        )
+
+        can_vote = (
+            user_snapshot.exists
+            and voter_snapshot.exists
+            and verified
+            and not blocked
+            and eligible
+            and not has_voted
+            and is_open
+            and frozen
+        )
+
+        return jsonify({
+            "success": True,
+            "electionId": election_id,
+            "isVerified": verified,
+            "blocked": blocked,
+            "eligible": eligible,
+            "hasVoted": has_voted,
+            "isOpen": is_open,
+            "configurationFrozen": frozen,
+            "canVote": can_vote,
+            "wahlkreis": voter_data.get("wahlkreisNummer"),
+            "bundesland": voter_data.get("bundesland"),
+        })
+
+    except Exception:
+
+        app.logger.error(
+            "Wahlberechtigung konnte nicht geprüft werden."
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Interner Serverfehler.",
+        }), 500
+
+
+# ============================================================
+# VERSCHLÜSSELTE STIMME SPEICHERN
+# ============================================================
+
+@app.route(
+    "/elections/<election_id>/encrypted-vote",
+    methods=["POST"],
+)
+def submit_encrypted_vote(election_id):
+
+    if election_id != ENCRYPTED_TEST_ELECTION_ID:
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message": "Unbekannte Testwahl.",
+        }), 404
+
+    user = get_authenticated_user()
+
+    if user is None:
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message": "Nicht authentifiziert.",
+        }), 401
+
+    try:
+
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            raise ValueError("Ungültige Anfrage.")
+
+        required_fields = {
+            "wahlkreis",
+            "bundesland",
+            "firstVote",
+            "secondVote",
+        }
+
+        if set(data.keys()) != required_fields:
+            raise ValueError(
+                "Ungültige Stimmzettelstruktur."
+            )
+
+        if type(data["wahlkreis"]) is not int:
+            raise ValueError("Ungültiger Wahlkreis.")
+
+        if not isinstance(data["bundesland"], str):
+            raise ValueError("Ungültiges Bundesland.")
+
+        result = (
+            encrypted_vote_submission_service
+            .submit_encrypted_vote(
+                uid=user["uid"],
+                election_id=election_id,
+                wahlkreis_nummer=data["wahlkreis"],
+                bundesland=data["bundesland"],
+                first_vote=data["firstVote"],
+                second_vote=data["secondVote"],
+            )
+        )
+
+        return jsonify({
+            "success": True,
+            **result,
+        })
+
+    except AlreadyVotedError as e:
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message": str(e),
+        }), 409
+
+    except UserNotAllowedError as e:
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message": str(e),
+        }), 403
+
+    except (ValueError, TypeError) as e:
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message": str(e),
+        }), 400
+
+    except Exception:
+
+        app.logger.error(
+            "Verschlüsselte Stimmabgabe fehlgeschlagen."
+        )
+
+        return jsonify({
+            "success": False,
+            "saved": False,
+            "message": "Interner Serverfehler.",
         }), 500
 
 # ============================================================

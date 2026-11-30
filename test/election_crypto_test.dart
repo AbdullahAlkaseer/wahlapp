@@ -7,7 +7,7 @@ void main() {
 
   test('ElGamal Verschlüsselung testen', () async {
     final crypto = ElectionCryptoService(
-      baseUrl: 'http://127.0.0.1:5001',
+      baseUrl: 'http://127.0.0.1:5000',
     );
 
     final publicKey = await crypto.getPublicKey(

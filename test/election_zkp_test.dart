@@ -10,7 +10,7 @@ import '../lib/services/election_zkp_service.dart';
 void main() {
   test('Zero-Knowledge Proofs erzeugen', () async {
     final crypto = ElectionCryptoService(
-      baseUrl: 'http://127.0.0.1:5001',
+      baseUrl: 'http://127.0.0.1:5000',
     );
 
     final zkp = ElectionZKPService();

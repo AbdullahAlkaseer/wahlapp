@@ -1,5 +1,6 @@
 
 import json
+import secrets
 import copy
 from pathlib import Path
 
@@ -133,3 +134,155 @@ print("Fehlender Overall Proof abgelehnt!")
 
 
 print("\nAlle Overall-Proof-Tests bestanden!")
+def create_invalid_ballot(values):
+
+    y = int(public_key["y"])
+
+    votes = []
+
+    alpha_total = 1
+    beta_total = 1
+    randomness_total = 0
+
+    for option_id, value in zip(
+        data["optionIds"], values
+    ):
+
+        r = secrets.randbelow(q - 1) + 1
+
+        alpha = pow(g, r, p)
+        beta = (pow(y, r, p) * pow(g, value, p)) % p
+
+        context = json.dumps(
+            [data["ballotContext"], option_id],
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+
+        a = [0, 0]
+        b = [0, 0]
+        c = [0, 0]
+        s = [0, 0]
+
+        fake = 1 - value
+
+        c[fake] = secrets.randbelow(q)
+        s[fake] = secrets.randbelow(q)
+
+        adjusted = (
+            beta * pow(pow(g, fake, p), -1, p)
+        ) % p
+
+        a[fake] = (
+            pow(g, s[fake], p)
+            * pow(pow(alpha, c[fake], p), -1, p)
+        ) % p
+
+        b[fake] = (
+            pow(y, s[fake], p)
+            * pow(pow(adjusted, c[fake], p), -1, p)
+        ) % p
+
+        w = secrets.randbelow(q - 1) + 1
+
+        a[value] = pow(g, w, p)
+        b[value] = pow(y, w, p)
+
+        challenge = zkp._challenge(
+            [
+                "wahl-app-zkp-individual-v1",
+                election_id,
+                context,
+                p, q, g, y,
+                alpha, beta,
+                a[0], b[0],
+                a[1], b[1],
+            ],
+            q,
+        )
+
+        c[value] = (challenge - c[fake]) % q
+        s[value] = (w + c[value] * r) % q
+
+        vote = {
+            "alpha": str(alpha),
+            "beta": str(beta),
+            "proof": [
+                {
+                    "a": str(a[i]),
+                    "b": str(b[i]),
+                    "challenge": str(c[i]),
+                    "response": str(s[i]),
+                }
+                for i in range(2)
+            ],
+        }
+
+        assert zkp.verify_individual_proof(
+            alpha=vote["alpha"],
+            beta=vote["beta"],
+            proof=vote["proof"],
+            public_key=public_key,
+            election_id=election_id,
+            ballot_context=context,
+        )
+
+        votes.append(vote)
+
+        alpha_total = (alpha_total * alpha) % p
+        beta_total = (beta_total * beta) % p
+        randomness_total = (randomness_total + r) % q
+
+    w = secrets.randbelow(q - 1) + 1
+
+    a = pow(g, w, p)
+    b = pow(y, w, p)
+
+    challenge = zkp._challenge(
+        [
+            "wahl-app-zkp-overall-v1",
+            election_id,
+            data["ballotContext"],
+            p, q, g, y,
+            len(data["optionIds"]),
+            *data["optionIds"],
+            alpha_total,
+            beta_total,
+            a, b,
+        ],
+        q,
+    )
+
+    response = (
+        w + challenge * randomness_total
+    ) % q
+
+    return {
+        "votes": votes,
+        "overallProof": {
+            "a": str(a),
+            "b": str(b),
+            "challenge": str(challenge),
+            "response": str(response),
+        },
+    }
+
+
+# Zwei Parteien gewählt
+
+ballot = create_invalid_ballot([1, 1, 0, 0])
+
+assert not verify(ballot)
+
+print("Zwei gewählte Parteien abgelehnt!")
+
+
+# Keine Partei gewählt
+
+ballot = create_invalid_ballot([0, 0, 0, 0])
+
+assert not verify(ballot)
+
+print("Keine gewählte Partei abgelehnt!")
+
+print("\nAlle erweiterten Sicherheitstests bestanden!")
