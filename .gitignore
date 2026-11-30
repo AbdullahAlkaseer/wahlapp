@@ -60,3 +60,7 @@ backend/private_keys/
 
 # Firebase credentials
 backend/serviceAccountKey.json
+
+backend/data/cache/
+backend/test_overall_proof.json
+backend/test_zkp_votes.json
