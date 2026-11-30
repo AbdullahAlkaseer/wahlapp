@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/premium_background.dart';
+import 'services/crypto_benchmark.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +32,8 @@ class MyApp extends StatefulWidget {
 
 class MyAppState extends State<MyApp> {
   Locale _locale = const Locale('de');
+
+  bool _benchmarkRunning = false;
 
   Locale get currentLocale => _locale;
 
@@ -68,6 +71,28 @@ class MyAppState extends State<MyApp> {
     });
   }
 
+  Future<void> _runBenchmark() async {
+    if (_benchmarkRunning) return;
+
+    setState(() {
+      _benchmarkRunning = true;
+    });
+
+    try {
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      await CryptoBenchmark.run();
+    } catch (e) {
+      debugPrint('Benchmark-Fehler: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _benchmarkRunning = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -97,7 +122,24 @@ class MyAppState extends State<MyApp> {
           ],
         );
       },
-      home: const LoginScreen(),
+      home: Stack(
+        children: [
+          const LoginScreen(),
+          Positioned(
+            bottom: 20,
+            right: 20,
+            child: ElevatedButton(
+              onPressed:
+                  _benchmarkRunning ? null : _runBenchmark,
+              child: Text(
+                _benchmarkRunning
+                    ? 'Test läuft ...'
+                    : 'Performance testen',
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
