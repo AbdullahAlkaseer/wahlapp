@@ -64,3 +64,4 @@ backend/serviceAccountKey.json
 backend/data/cache/
 backend/test_overall_proof.json
 backend/test_zkp_votes.json
+backend/test_native_ballot.json

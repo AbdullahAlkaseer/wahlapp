@@ -1,110 +1,88 @@
-import 'dart:math';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
+import 'test_json_export.dart';
 import 'election_crypto_service.dart';
-import 'native_crypto_math.dart';
+import 'election_zkp_service.dart';
 
 class CryptoBenchmark {
   static Future<void> run() async {
-    debugPrint('===== NATIVE BIGINT TEST START =====');
+    debugPrint('===== OPTIMIERTER ZKP TEST =====');
+
+    const electionId = 'btw_2025_test';
+
+    const useNative = bool.fromEnvironment(
+      'USE_NATIVE_CRYPTO',
+      defaultValue: false,
+    );
+
+    debugPrint('Native BigInt aktiviert: $useNative');
 
     final key = await ElectionCryptoService()
-        .getPublicKey('btw_2025_test');
+        .getPublicKey(electionId);
 
-    final p = key.p;
-    final q = key.q;
-    final g = key.g;
-    final y = key.y;
+    final zkp = ElectionZKPService();
 
-    final random = Random.secure();
-    const iterations = 10;
-
-    BigInt randomNumber() {
-      final byteLength = (q.bitLength + 7) ~/ 8;
-      BigInt result;
-
-      do {
-        result = BigInt.zero;
-
-        for (int i = 0; i < byteLength; i++) {
-          result = (result << 8) |
-              BigInt.from(random.nextInt(256));
-        }
-      } while (result >= q || result == BigInt.zero);
-
-      return result;
-    }
-
-    final numbers = List.generate(
-      iterations,
-      (_) => randomNumber(),
+    final firstOptions = List.generate(
+      9,
+      (i) => 'candidate_$i',
     );
 
-    final bases = List.generate(
-      iterations,
-      (i) => i.isEven ? g : y,
+    final secondOptions = List.generate(
+      18,
+      (i) => 'party_$i',
     );
 
-    // Test 1: Dart BigInt
-    debugPrint('Dart BigInt wird getestet ...');
+    final timer = Stopwatch()..start();
 
-    final dartTimer = Stopwatch()..start();
-
-    final dartResults = List.generate(
-      iterations,
-      (i) => bases[i].modPow(numbers[i], p),
+    final firstVote = zkp.encryptBallotWithProof(
+      optionIds: firstOptions,
+      selectedOptionId: firstOptions[0],
+      publicKey: key,
+      electionId: electionId,
+      ballotContext: 'benchmark_first_vote',
     );
 
-    dartTimer.stop();
+    final secondVote = zkp.encryptBallotWithProof(
+      optionIds: secondOptions,
+      selectedOptionId: secondOptions[0],
+      publicKey: key,
+      electionId: electionId,
+      ballotContext: 'benchmark_second_vote',
+    );
+
+    timer.stop();
 
     debugPrint(
-      'Dart BigInt: ${dartTimer.elapsedMilliseconds} ms',
+      'Gesamtdauer: ${timer.elapsedMilliseconds} ms',
     );
 
-    // Test 2: Native JavaScript BigInt
-    debugPrint('Native JavaScript BigInt wird getestet ...');
+    final export = {
+      'electionId': electionId,
+      'publicKey': {
+        'p': key.p.toString(),
+        'q': key.q.toString(),
+        'g': key.g.toString(),
+        'y': key.y.toString(),
+      },
+      'firstVote': {
+        'optionIds': firstOptions,
+        'ballotContext': 'benchmark_first_vote',
+        'ballot': firstVote,
+      },
+      'secondVote': {
+        'optionIds': secondOptions,
+        'ballotContext': 'benchmark_second_vote',
+        'ballot': secondVote,
+      },
+    };
 
-    final nativeTimer = Stopwatch()..start();
-
-    final nativeResults = List.generate(
-      iterations,
-      (i) => NativeCryptoMath.modPow(
-        bases[i],
-        numbers[i],
-        p,
-      ),
-    );
-
-    nativeTimer.stop();
+    downloadTestJson(jsonEncode(export));
 
     debugPrint(
-      'Native BigInt: ${nativeTimer.elapsedMilliseconds} ms',
+      'JSON-Datei erfolgreich zum Download übergeben.',
     );
 
-    // Test 3: Ergebnisse vergleichen
-    bool correct = true;
-
-    for (int i = 0; i < iterations; i++) {
-      if (dartResults[i] != nativeResults[i]) {
-        correct = false;
-        break;
-      }
-    }
-
-    debugPrint(
-      'Korrektheit: ${correct ? "BESTANDEN" : "FEHLER"}',
-    );
-
-    // Beschleunigung berechnen
-    if (nativeTimer.elapsedMicroseconds > 0) {
-      final speedup = dartTimer.elapsedMicroseconds /
-          nativeTimer.elapsedMicroseconds;
-
-      debugPrint(
-        'Beschleunigung: ${speedup.toStringAsFixed(2)}x',
-      );
-    }
-
-    debugPrint('===== NATIVE BIGINT TEST ENDE =====');
+    debugPrint('===== ZKP TEST ENDE =====');
   }
 }

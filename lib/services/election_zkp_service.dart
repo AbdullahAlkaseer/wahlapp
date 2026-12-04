@@ -1,9 +1,9 @@
-
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 
+import 'crypto_math.dart';
 import 'election_crypto_service.dart';
 
 class ElectionZKPService {
@@ -56,24 +56,24 @@ class ElectionZKPService {
   // Öffentliche Methode für Individual Proof
 
   Map<String, dynamic> encryptWithProof({
-  required int vote,
-  required ElectionPublicKey publicKey,
-  required String electionId,
-  required String ballotContext,
-}) {
-  if (!publicKey.isValid()) {
-    throw ArgumentError(
-      'Ungültiger öffentlicher Schlüssel.',
+    required int vote,
+    required ElectionPublicKey publicKey,
+    required String electionId,
+    required String ballotContext,
+  }) {
+    if (!publicKey.isValid()) {
+      throw ArgumentError(
+        'Ungültiger öffentlicher Schlüssel.',
+      );
+    }
+
+    return _encryptWithProof(
+      vote: vote,
+      publicKey: publicKey,
+      electionId: electionId,
+      ballotContext: ballotContext,
     );
   }
-
-  return _encryptWithProof(
-    vote: vote,
-    publicKey: publicKey,
-    electionId: electionId,
-    ballotContext: ballotContext,
-  );
-}
 
   // Interne Verschlüsselung und Beweiserzeugung
 
@@ -97,11 +97,11 @@ class ElectionZKPService {
 
     final r = _nonZeroRandom(q);
 
-    final alpha = g.modPow(r, p);
+    final alpha = CryptoMath.modPow(g, r, p);
 
     final beta = (
-      y.modPow(r, p) *
-      g.modPow(BigInt.from(vote), p)
+      CryptoMath.modPow(y, r, p) *
+      CryptoMath.modPow(g, BigInt.from(vote), p)
     ) % p;
 
     final fakeVote = 1 - vote;
@@ -118,30 +118,37 @@ class ElectionZKPService {
 
     final adjustedBeta = (
       beta *
-      g.modPow(
+      CryptoMath.modPow(
+        g,
         BigInt.from(fakeVote),
         p,
       ).modInverse(p)
     ) % p;
 
     a[fakeVote] = (
-      g.modPow(s[fakeVote], p) *
-      alpha.modPow(c[fakeVote], p).modInverse(p)
+      CryptoMath.modPow(g, s[fakeVote], p) *
+      CryptoMath.modPow(
+        alpha,
+        c[fakeVote],
+        p,
+      ).modInverse(p)
     ) % p;
 
     b[fakeVote] = (
-      y.modPow(s[fakeVote], p) *
-      adjustedBeta
-          .modPow(c[fakeVote], p)
-          .modInverse(p)
+      CryptoMath.modPow(y, s[fakeVote], p) *
+      CryptoMath.modPow(
+        adjustedBeta,
+        c[fakeVote],
+        p,
+      ).modInverse(p)
     ) % p;
 
     // Echter Beweis
 
     final w = _nonZeroRandom(q);
 
-    a[vote] = g.modPow(w, p);
-    b[vote] = y.modPow(w, p);
+    a[vote] = CryptoMath.modPow(g, w, p);
+    b[vote] = CryptoMath.modPow(y, w, p);
 
     // Fiat-Shamir-Challenge
 
@@ -272,8 +279,8 @@ class ElectionZKPService {
 
     final w = _nonZeroRandom(q);
 
-    final a = g.modPow(w, p);
-    final b = y.modPow(w, p);
+    final a = CryptoMath.modPow(g, w, p);
+    final b = CryptoMath.modPow(y, w, p);
 
     final challenge = _challenge(
       [

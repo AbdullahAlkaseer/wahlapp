@@ -24,3 +24,22 @@ function cryptoModPow(baseStr, exponentStr, modulusStr) {
 }
 
 globalThis.cryptoModPow = cryptoModPow;
+globalThis.downloadTestJson = function (jsonText) {
+    const blob = new Blob(
+        [jsonText],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "test_native_ballot.json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
