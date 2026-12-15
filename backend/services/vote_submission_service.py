@@ -5,6 +5,10 @@ class AlreadyVotedError(Exception):
     pass
 
 
+class DocumentAlreadyUsedError(AlreadyVotedError):
+    code = "DOCUMENT_ALREADY_USED"
+
+
 class UserNotAllowedError(Exception):
     pass
 
@@ -29,11 +33,17 @@ class VoteSubmissionService:
         first_vote_candidacy_id,
         second_vote_party_id,
         authorization_check,
+        document_hash,
     ):
 
         if not uid:
             raise UserNotAllowedError(
                 "Der Benutzer ist nicht authentifiziert."
+            )
+
+        if not document_hash:
+            raise UserNotAllowedError(
+                "Bitte identifizieren Sie sich erneut."
             )
 
         authorization_check()
@@ -73,6 +83,13 @@ class VoteSubmissionService:
             self.db
             .collection("users")
             .document(uid)
+        )
+
+        # Nur der Code des Ausweises: ohne UID, Stimme und Zeitstempel.
+        used_document_ref = (
+            election_ref
+            .collection("usedDocuments")
+            .document(document_hash)
         )
 
         wahlkreis = validated_vote["wahlkreis"]
@@ -161,6 +178,16 @@ class VoteSubmissionService:
                         "bereits abgestimmt."
                     )
 
+            # Derselbe Ausweis darf auch mit einem zweiten
+            # Benutzerkonto nicht noch einmal wählen.
+            if used_document_ref.get(
+                transaction=transaction
+            ).exists:
+                raise DocumentAlreadyUsedError(
+                    "Dieser Ausweis wurde "
+                    "bereits verwendet."
+                )
+
             # Check again in each transaction attempt, immediately before writes.
             authorization_check()
 
@@ -168,6 +195,12 @@ class VoteSubmissionService:
             transaction.set(
                 ballot_ref,
                 ballot_data,
+            )
+
+            # Ausweis als benutzt markieren.
+            transaction.set(
+                used_document_ref,
+                {"schemaVersion": 1},
             )
 
             # Benutzer separat als gewählt markieren.

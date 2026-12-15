@@ -16,7 +16,7 @@ class Tests(unittest.TestCase):
   self.db=Mock(); self.db.collection.return_value.document.return_value.get.return_value=SimpleNamespace(exists=True,to_dict=lambda:{})
   self.db.collection.return_value.document.return_value.collection.return_value.document.return_value.get.return_value=SimpleNamespace(exists=False)
   self.ns=dict(time=SimpleNamespace(monotonic=lambda:self.now),secrets=secrets,math=math,hashlib=hashlib,io=io,Image=Image,np=np,
-   verification_sessions={'u':dict(ocr=True,face=True,addressConfirmed=True,identityDeadline=400.,electoralAreaCandidate=AREA.copy(),documentFeature=1,selfieFeature=2)},voting_grants={},_voting_lock=RLock(),
+   verification_sessions={'u':dict(ocr=True,face=True,addressConfirmed=True,identityDeadline=400.,electoralAreaCandidate=AREA.copy(),documentHash='h',documentFeature=1,selfieFeature=2)},voting_grants={},_voting_lock=RLock(),
    get_authenticated_user=lambda:{'uid':self.uid} if self.uid else None, request=SimpleNamespace(form=self.form,files=self.files),jsonify=lambda **kw:kw,
    app=SimpleNamespace(logger=Mock()),db=self.db,firestore=SimpleNamespace(SERVER_TIMESTAMP=1,DELETE_FIELD=2),
    LIVENESS_SECONDS=120,LIVENESS_MAX_FRAMES=100,LIVENESS_MIN_INTERVAL=.45,LIVENESS_RETRIES=3,VOTING_SECONDS=1200,FACE_MATCH_THRESHOLD=.363,
@@ -68,6 +68,12 @@ class Tests(unittest.TestCase):
   for _ in range(18):
    self.set_token(d);direction={'center':0.,'left':.08,'right':-.08}[d['pose']];d,c=self.frame(direction);self.assertEqual(c,200)
   self.assertTrue(d['verificationCompleted']);self.assertEqual(d['remainingSeconds'],1200);self.assertFalse(self.ns['verification_sessions']);self.assertEqual(self.frame()[1],403)
+ def test_used_document_gets_no_grant(self):
+  self.db.collection.return_value.document.return_value.collection.return_value.document.side_effect=lambda key:SimpleNamespace(get=lambda:SimpleNamespace(exists=key=='h'))
+  d=self.start()
+  for _ in range(18):
+   self.set_token(d);direction={'center':0.,'left':.08,'right':-.08}[d['pose']];d,c=self.frame(direction)
+  self.assertEqual(c,409);self.assertEqual(d['code'],'DOCUMENT_ALREADY_USED');self.assertFalse(self.ns['voting_grants']);self.assertFalse(self.ns['verification_sessions'])
  def test_invalid_image(self):self.start();self.assertEqual(self.frame(raw=b'broken')[1],400)
  def test_max_frames(self):self.start();self.ns['verification_sessions']['u']['livenessChallenge']['frames']=100;self.assertEqual(self.frame()[1],408)
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -38,7 +38,7 @@ class Tests(unittest.TestCase):
         for n in nodes: n.decorator_list=[]
         exec(compile(ast.Module(body=nodes,type_ignores=[]),str(SOURCE),'exec'),self.ns)
     def grant(self, deadline=1300., uid='u', area=AREA):
-        self.ns['voting_grants'][uid]={'deadline':deadline,'area':area.copy()}
+        self.ns['voting_grants'][uid]={'deadline':deadline,'area':area.copy(),'documentHash':'h'}
     def call(self,name,*args):
         result=self.ns[name](*args)
         return result if isinstance(result,tuple) else (result,200)
@@ -62,6 +62,7 @@ class Tests(unittest.TestCase):
         self.grant(); self.assertEqual(self.call('validate_vote','btw_2025')[1],200); self.assertEqual(self.validate.call_args.kwargs['wahlkreis_nummer'],139)
     def test_consumed_after_success(self):
         self.grant(); self.assertEqual(self.call('submit_vote','btw_2025')[1],200); self.assertEqual(self.call('submit_vote','btw_2025')[1],403); self.submit.assert_called_once()
+        self.assertEqual(self.submit.call_args.kwargs['document_hash'],'h')
     def test_expires_during_submission(self):
         self.grant();
         def fake(**kw): self.clock.return_value=1300.; kw['authorization_check'](); raise AssertionError('should have rejected')
@@ -73,6 +74,10 @@ class Tests(unittest.TestCase):
         self.grant(); self.clock.return_value=200.; result,_=self.call('verification_status'); self.assertEqual(result['remainingSeconds'],1100)
     def test_already_voted_consumes_grant(self):
         self.grant(); self.submit.side_effect=AlreadyVotedError('Schon gewählt'); self.assertEqual(self.call('submit_vote','btw_2025')[1],409); self.assertFalse(self.ns['voting_grants'])
+    def test_used_document_code_reaches_app(self):
+        error=AlreadyVotedError('Dieser Ausweis wurde bereits verwendet.'); error.code='DOCUMENT_ALREADY_USED'
+        self.grant(); self.submit.side_effect=error; result,code=self.call('submit_vote','btw_2025')
+        self.assertEqual(code,409); self.assertEqual(result['code'],'DOCUMENT_ALREADY_USED')
     def test_street_normalization(self):
         key=self.ns['_street_key']; self.assertEqual(key('Beispielstr.'),key('Beispielstraße')); self.assertNotEqual(key('Beispielstraße'),key('Beispiellstraße'))
 
