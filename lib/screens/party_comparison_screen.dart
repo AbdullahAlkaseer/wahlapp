@@ -15,22 +15,29 @@ String tr(BuildContext context, String de, String en, String ar) {
 }
 
 
-String localizedComparisonTopic(BuildContext context, ComparisonTopic topic) {
-  if (Localizations.localeOf(context).languageCode != 'ar') return topic.title;
-  const arabicTitles = {
-    'migration': 'الهجرة',
-    'education': 'التعليم',
-    'economy': 'الاقتصاد',
-    'housing': 'السكن',
-    'health': 'الصحة',
-    'climate': 'المناخ',
-    'social': 'الشؤون الاجتماعية',
-    'security': 'الأمن',
-    'foreign': 'السياسة الخارجية',
-    'democracy': 'الديمقراطية',
-    'family': 'الأسرة',
-  };
-  return arabicTitles[topic.id] ?? topic.title;
+String localizedComparisonTopic(BuildContext context, ComparisonTopic topic) =>
+    topic.titleFor(Localizations.localeOf(context).languageCode);
+
+/// [text] with the places matching the search marked.
+TextSpan _highlighted(String text, String query) {
+  final spans = <TextSpan>[];
+  var done = 0;
+  for (final match in comparisonMatches(text, query)) {
+    spans
+      ..add(TextSpan(text: text.substring(done, match.start)))
+      ..add(
+        TextSpan(
+          text: text.substring(match.start, match.end),
+          style: const TextStyle(
+            color: Color(0xFF111111),
+            backgroundColor: Color(0xFFFFE066),
+          ),
+        ),
+      );
+    done = match.end;
+  }
+  spans.add(TextSpan(text: text.substring(done)));
+  return TextSpan(children: spans);
 }
 
 const _ink = Color(0xFFF5F8FF);
@@ -54,9 +61,10 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
   String _leftId = 'spd';
   String _rightId = 'afd';
   String _query = '';
-  int _filter = 0;
   bool _sourcesTab = false;
   final Set<String> _expanded = {'migration'};
+  // Topics the user closed although the search found something in them.
+  final Set<String> _closedHits = {};
 
   @override
   void initState() {
@@ -75,8 +83,8 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
   void _resetSearch() {
     _search.clear();
     setState(() {
+      _closedHits.clear();
       _query = '';
-      _filter = 0;
     });
   }
 
@@ -263,14 +271,9 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
   Widget _content(PartyComparisonData data) {
     final left = data.party(_leftId);
     final right = data.party(_rightId);
-    final topics = data.topics.where((topic) {
-      if (!data.matches(topic, _query, [left, right])) return false;
-      final count = [
-        left,
-        right,
-      ].where((p) => data.quotes(p, topic).isNotEmpty).length;
-      return _filter == 0 || (_filter == 1 ? count > 0 : count == 2);
-    }).toList();
+    final topics = data.topics
+        .where((topic) => data.matches(topic, _query, [left, right]))
+        .toList();
 
     return Align(
       alignment: Alignment.topCenter,
@@ -395,7 +398,10 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
               TextField(
                 key: const Key('topic-search'),
                 controller: _search,
-                onChanged: (value) => setState(() => _query = value),
+                onChanged: (value) => setState(() {
+                  _query = value;
+                  _closedHits.clear();
+                }),
                 style: const TextStyle(color: _ink),
                 decoration: InputDecoration(
                   hintText: tr(context, 'Thema suchen, z. B. Migranten oder Miete', 'Search topics, e.g. migration or rent', 'ابحث عن موضوع، مثل الهجرة أو الإيجار'),
@@ -419,32 +425,6 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                     borderSide: const BorderSide(color: _line),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  for (final entry in [
-                    tr(context, 'Alle Themen', 'All topics', 'جميع المواضيع'),
-                    tr(context, 'Mit Zitaten', 'With quotes', 'مع اقتباسات'),
-                    tr(context, 'Beide mit Zitaten', 'Both with quotes', 'اقتباسات من الحزبين'),
-                  ].asMap().entries)
-                    ChoiceChip(
-                      label: Text(entry.value),
-                      selected: _filter == entry.key,
-                      onSelected: (_) => setState(() => _filter = entry.key),
-                      showCheckmark: false,
-                      selectedColor: const Color(0xFF1B426C),
-                      side: BorderSide(
-                        color: _filter == entry.key ? _teal : _line,
-                      ),
-                      labelStyle: TextStyle(
-                        color: _filter == entry.key ? _ink : _muted,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                ],
               ),
               const SizedBox(height: 24),
               Row(
@@ -670,7 +650,15 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
     ComparisonParty left,
     ComparisonParty right,
   ) {
-    final open = _expanded.contains(topic.id);
+    // Open topics with a hit inside a quote, so the marked text is visible.
+    final hit = [left, right].any(
+      (party) => data
+          .quotes(party, topic)
+          .any((quote) => comparisonMatches(quote.text, _query).isNotEmpty),
+    );
+    final open = hit
+        ? !_closedHits.contains(topic.id)
+        : _expanded.contains(topic.id);
     final count = [
       left,
       right,
@@ -692,8 +680,10 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
               onTap: () => setState(() {
                 if (open) {
                   _expanded.remove(topic.id);
+                  if (hit) _closedHits.add(topic.id);
                 } else {
                   _expanded.add(topic.id);
+                  _closedHits.remove(topic.id);
                 }
               }),
               child: Padding(
@@ -713,8 +703,11 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            localizedComparisonTopic(context, topic),
+                          Text.rich(
+                            _highlighted(
+                              localizedComparisonTopic(context, topic),
+                              _query,
+                            ),
                             style: const TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
@@ -832,8 +825,8 @@ class _PartyComparisonScreenState extends State<PartyComparisonScreen> {
           for (final quote in quotes) ...[
             _Pill(text: quote.kind, color: _teal),
             const SizedBox(height: 12),
-            SelectableText(
-              '„${quote.text}“',
+            SelectableText.rich(
+              _highlighted('„${quote.text}“', _query),
               style: const TextStyle(
                 fontSize: 19,
                 height: 1.55,

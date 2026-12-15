@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wahl_app/models/party_comparison.dart';
 import 'package:wahl_app/screens/party_comparison_screen.dart';
@@ -63,6 +64,34 @@ void main() {
     );
   });
 
+  test('every topic is translated and found in each language', () {
+    final selected = [data.party('spd'), data.party('afd')];
+    for (final topic in data.topics) {
+      expect(topic.titleFor('en'), isNot(topic.title), reason: topic.id);
+      expect(topic.titleFor('ar'), isNot(topic.title), reason: topic.id);
+    }
+    for (final query in ['refugees', 'اللاجئين', 'لاجئين']) {
+      expect(
+        data.topics
+            .where((t) => data.matches(t, query, selected))
+            .map((t) => t.id),
+        contains('migration'),
+        reason: query,
+      );
+    }
+  });
+
+  test('search hits point at the original spelling', () {
+    List<String> hits(String text, String query) => [
+      for (final m in comparisonMatches(text, query))
+        text.substring(m.start, m.end),
+    ];
+    expect(hits('Für Flüchtlinge.', 'fluechtlinge'), ['Flüchtlinge']);
+    expect(hits('Mehr Straßen', 'strass'), ['Straß']);
+    expect(hits('Miete und Mietpreise', 'miet MIETE'), ['Miete', 'Miet']);
+    expect(hits('Miete', ''), isEmpty);
+  });
+
   test(
     'reads explicitly labelled PDF pages without guessing printed pages',
     () {
@@ -87,7 +116,7 @@ void main() {
     final quote = data.quotes(data.party('afd'), topic).single;
     expect(
       quote.sourceUri(data.source(data.party('afd'))).fragment,
-      'page=103',
+      'page=101',
     );
   });
 
@@ -102,6 +131,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        // The expected texts are German; without this the app renders English.
+        locale: const Locale('de'),
+        supportedLocales: const [Locale('de')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
             context,
@@ -130,6 +163,23 @@ void main() {
     await tester.tap(find.byTooltip('Suche löschen'));
     await tester.pumpAndSettle();
     expect(find.text('12 Themen'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a hit inside a quote opens the topic and can be closed', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    final search = find.byKey(const Key('topic-search'));
+    await tester.ensureVisible(search);
+    await tester.enterText(search, 'Mietpreisentwicklung');
+    await tester.pumpAndSettle();
+    expect(find.text('Im Original lesen'), findsWidgets);
+    final topic = find.byKey(const Key('topic-housing'));
+    await tester.ensureVisible(topic);
+    await tester.tap(topic);
+    await tester.pumpAndSettle();
+    expect(find.text('Im Original lesen'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -253,8 +303,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('topic-democracy')));
-      await tester.tap(find.byKey(const Key('topic-democracy')));
       await tester.pumpAndSettle();
+      // A search hit inside a quote opens the topic by itself.
+      if (find.text('Im Original lesen').evaluate().isEmpty) {
+        await tester.tap(find.byKey(const Key('topic-democracy')));
+        await tester.pumpAndSettle();
+      }
       final button = find.text('Im Original lesen').first;
       await tester.scrollUntilVisible(
         button,
