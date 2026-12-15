@@ -62,11 +62,26 @@ class ComparisonTopic {
     required this.title,
     required this.subtitle,
     required this.keywords,
+    this.titleEn,
+    this.titleAr,
+    this.keywordsEn = '',
+    this.keywordsAr = '',
   });
   final String id;
   final String title;
   final String subtitle;
   final String keywords;
+  final String? titleEn;
+  final String? titleAr;
+  final String keywordsEn;
+  final String keywordsAr;
+
+  /// [title] is German and the fallback for missing translations.
+  String titleFor(String languageCode) => switch (languageCode) {
+    'en' => titleEn ?? title,
+    'ar' => titleAr ?? title,
+    _ => title,
+  };
 
   factory ComparisonTopic.fromJson(Map<String, dynamic> json) =>
       ComparisonTopic(
@@ -74,6 +89,10 @@ class ComparisonTopic {
         title: json['title'] as String,
         subtitle: json['subtitle'] as String,
         keywords: json['keywords'] as String,
+        titleEn: json['titleEn'] as String?,
+        titleAr: json['titleAr'] as String?,
+        keywordsEn: json['keywordsEn'] as String? ?? '',
+        keywordsAr: json['keywordsAr'] as String? ?? '',
       );
 }
 
@@ -138,15 +157,80 @@ class ComparisonNoPosition {
       );
 }
 
-String normalizeComparisonSearch(String value) => value
-    .toLowerCase()
-    .replaceAll('ä', 'a')
-    .replaceAll('ae', 'a')
-    .replaceAll('ö', 'o')
-    .replaceAll('oe', 'o')
-    .replaceAll('ü', 'u')
-    .replaceAll('ue', 'u')
-    .replaceAll('ß', 'ss');
+/// [value] in searchable form. For every character of [text], [starts] and
+/// [ends] give the place in [value] it came from, so hits can be highlighted.
+({String text, List<int> starts, List<int> ends}) _fold(String value) {
+  const single = {
+    'ä': 'a', 'ö': 'o', 'ü': 'u', 'ß': 'ss',
+    'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ة': 'ه', 'ى': 'ي',
+  };
+  // Arabic vowel marks, the stretching stroke and soft hyphens are ignored.
+  final ignored = RegExp('[\u064B-\u065F\u0670\u0640\u00AD]');
+  final text = StringBuffer();
+  final starts = <int>[];
+  final ends = <int>[];
+  for (var i = 0; i < value.length; i++) {
+    var char = value[i].toLowerCase();
+    var end = i + 1;
+    if (ignored.hasMatch(char)) continue;
+    // German umlauts written out: ae, oe, ue.
+    if ('aou'.contains(char) &&
+        end < value.length &&
+        value[end].toLowerCase() == 'e') {
+      end++;
+    }
+    char = single[char] ?? char;
+    for (var j = 0; j < char.length; j++) {
+      text.write(char[j]);
+      starts.add(i);
+      ends.add(end);
+    }
+    i = end - 1;
+  }
+  return (text: text.toString(), starts: starts, ends: ends);
+}
+
+String normalizeComparisonSearch(String value) => _fold(value).text;
+
+List<String> _searchWords(String query) => normalizeComparisonSearch(query)
+    .split(RegExp(r'\s+'))
+    // The Arabic article is written onto the word; search without it.
+    .map((word) => word.length > 3 && word.startsWith('ال') ? word.substring(2) : word)
+    .where((word) => word.isNotEmpty)
+    .toList();
+
+/// Parts of [text] that match a word of [query], in order and without overlaps.
+/// Single letters are not highlighted.
+List<({int start, int end})> comparisonMatches(String text, String query) {
+  final folded = _fold(text);
+  final found = <({int start, int end})>[];
+  for (final word in _searchWords(query).where((word) => word.length > 1)) {
+    for (
+      var at = folded.text.indexOf(word);
+      at >= 0;
+      at = folded.text.indexOf(word, at + word.length)
+    ) {
+      found.add((
+        start: folded.starts[at],
+        end: folded.ends[at + word.length - 1],
+      ));
+    }
+  }
+  found.sort((a, b) => a.start.compareTo(b.start));
+  final merged = <({int start, int end})>[];
+  for (final range in found) {
+    if (merged.isNotEmpty && range.start <= merged.last.end) {
+      final last = merged.removeLast();
+      merged.add((
+        start: last.start,
+        end: range.end > last.end ? range.end : last.end,
+      ));
+    } else {
+      merged.add(range);
+    }
+  }
+  return merged;
+}
 
 class PartyComparisonData {
   PartyComparisonData({
@@ -247,14 +331,16 @@ class PartyComparisonData {
     final text = normalizeComparisonSearch(
       [
         topic.title,
+        topic.titleEn ?? '',
+        topic.titleAr ?? '',
         topic.subtitle,
         topic.keywords,
+        topic.keywordsEn,
+        topic.keywordsAr,
         for (final party in selected)
           ...quotes(party, topic).map((e) => e.text),
       ].join(' '),
     );
-    return normalizeComparisonSearch(
-      query,
-    ).trim().split(RegExp(r'\s+')).every(text.contains);
+    return _searchWords(query).every(text.contains);
   }
 }

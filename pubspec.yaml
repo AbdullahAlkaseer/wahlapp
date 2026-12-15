@@ -1,4 +1,4 @@
-﻿
+
 name: wahl_app
 description: "WahlApp"
 publish_to: 'none'
@@ -28,6 +28,7 @@ dependencies:
   url_launcher: ^6.3.2
   syncfusion_flutter_pdfviewer: ^35.1.40
   syncfusion_flutter_pdf: ^35.1.40
+  pdfrx: ^2.4.8
 
 dev_dependencies:
   flutter_test:
