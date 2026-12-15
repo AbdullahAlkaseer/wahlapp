@@ -598,8 +598,9 @@ class _VoteScreenState extends State<VoteScreen> {
       } else {
 
         setState(() {
-          voteSubmissionMessage =
-              data['message']?.toString() ??
+          voteSubmissionMessage = data['code'] == 'DOCUMENT_ALREADY_USED'
+              ? tr('Dieser Ausweis wurde bereits verwendet. Mit einem Ausweis kann nur einmal gewählt werden.', 'This ID card has already been used. Each ID card can only vote once.', 'تم استخدام بطاقة الهوية هذه بالفعل. يمكن التصويت ببطاقة الهوية مرة واحدة فقط.')
+              : data['message']?.toString() ??
                   tr('Die Stimme konnte nicht gespeichert werden.', 'Your vote could not be saved.', 'تعذر حفظ صوتك.');
         });
 

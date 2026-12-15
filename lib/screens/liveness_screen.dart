@@ -11,6 +11,14 @@ import 'package:http/http.dart' as http;
 import '../services/auth_token_service.dart';
 import '../services/voting_countdown.dart';
 
+class _ServerError implements Exception {
+  _ServerError(this.message, this.code);
+  final String message;
+  final String? code;
+  @override
+  String toString() => message;
+}
+
 class LivenessScreen extends StatefulWidget {
   const LivenessScreen({super.key});
 
@@ -38,6 +46,7 @@ class _LivenessScreenState extends State<LivenessScreen>
   bool? _passed;
   bool _cameraFailed = false;
   String? _error;
+  bool _documentUsed = false;
   String _feedback = 'ready';
 
   String tr(String de, String en, String ar) {
@@ -159,7 +168,7 @@ class _LivenessScreenState extends State<LivenessScreen>
     final body = await response.stream.bytesToString().timeout(const Duration(seconds: 15));
     final data = Map<String, dynamic>.from(jsonDecode(body) as Map);
     if (response.statusCode != 200 || data['success'] != true) {
-      throw Exception(data['message'] ?? tr('Anfrage fehlgeschlagen (${response.statusCode}).', 'Request failed (${response.statusCode}).', 'فشل الطلب (${response.statusCode}).'));
+      throw _ServerError('${data['message'] ?? tr('Anfrage fehlgeschlagen (${response.statusCode}).', 'Request failed (${response.statusCode}).', 'فشل الطلب (${response.statusCode}).')}', data['code'] as String?);
     }
     return data;
   }
@@ -205,6 +214,10 @@ class _LivenessScreenState extends State<LivenessScreen>
   }
 
   String _message(Object e) {
+    if (e is _ServerError && e.code == 'DOCUMENT_ALREADY_USED') {
+      _documentUsed = true;
+      return tr('Dieser Ausweis wurde bereits verwendet. Mit einem Ausweis kann nur einmal gewählt werden.', 'This ID card has already been used. Each ID card can only vote once.', 'تم استخدام بطاقة الهوية هذه بالفعل. يمكن التصويت ببطاقة الهوية مرة واحدة فقط.');
+    }
     if (e is TimeoutException) return tr('Backend antwortet nicht. Prüfen Sie die USB-Verbindung.', 'Backend did not respond. Check the connection.', 'الخادم لا يستجيب. تحقق من الاتصال.');
     if (e is CameraException) return tr('Kameraaufnahme fehlgeschlagen. Bitte prüfen Sie die Kameraberechtigung.', 'Camera capture failed. Check camera permission.', 'فشل التصوير. تحقق من إذن الكاميرا.');
     return e.toString().replaceFirst('Exception: ', '');
@@ -237,7 +250,7 @@ class _LivenessScreenState extends State<LivenessScreen>
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final progress = _passed == true ? _total : _step;
-    final actionLabel = _passed == true ? tr('Jetzt wählen', 'Vote now', 'صوّت الآن') : _checking ? tr('Prüfung läuft …', 'Checking …', 'جارٍ التحقق …') : _running ? tr('Anhalten', 'Stop', 'إيقاف') : _cameraFailed ? tr('Kamera erneut öffnen', 'Retry camera', 'إعادة فتح الكاميرا') : _passed == false || _error != null ? tr('Erneut versuchen', 'Try again', 'حاول مجدداً') : tr('Automatische Prüfung starten', 'Start automatic check', 'بدء الفحص التلقائي');
+    final actionLabel = _documentUsed ? tr('Zurück', 'Back', 'رجوع') : _passed == true ? tr('Jetzt wählen', 'Vote now', 'صوّت الآن') : _checking ? tr('Prüfung läuft …', 'Checking …', 'جارٍ التحقق …') : _running ? tr('Anhalten', 'Stop', 'إيقاف') : _cameraFailed ? tr('Kamera erneut öffnen', 'Retry camera', 'إعادة فتح الكاميرا') : _passed == false || _error != null ? tr('Erneut versuchen', 'Try again', 'حاول مجدداً') : tr('Automatische Prüfung starten', 'Start automatic check', 'بدء الفحص التلقائي');
     return Scaffold(
       appBar: AppBar(title: Text(tr('Liveness-Prüfung', 'Liveness check', 'اختبار الحيوية'))),
       body: SafeArea(
@@ -255,6 +268,7 @@ class _LivenessScreenState extends State<LivenessScreen>
             ])),
             const SizedBox(height: 14),
             if (_initializing) const Center(child: CircularProgressIndicator())
+            else if (_documentUsed) Icon(Icons.block, size: 72, color: colors.error)
             else if (_ready && _passed != true) LayoutBuilder(builder: (context, constraints) {
               final height = (MediaQuery.sizeOf(context).height * 0.35).clamp(180.0, 300.0).toDouble();
               return ClipRRect(borderRadius: BorderRadius.circular(16), child: ColoredBox(color: Colors.black, child: SizedBox(height: height, width: constraints.maxWidth, child: Center(child: CameraPreview(_camera!)))));
@@ -273,8 +287,8 @@ class _LivenessScreenState extends State<LivenessScreen>
       ),
       bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12), child: FilledButton.icon(
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14)),
-        onPressed: _checking || _initializing || _busy ? null : _passed == true ? () => Navigator.pop(context, _countdown.value > 0) : _running ? _stop : _cameraFailed || !_ready ? () => _initCamera() : _start,
-        icon: Icon(_passed == true ? Icons.check : _running ? Icons.stop_circle_outlined : Icons.play_arrow),
+        onPressed: _documentUsed ? () => Navigator.pop(context, false) : _checking || _initializing || _busy ? null : _passed == true ? () => Navigator.pop(context, _countdown.value > 0) : _running ? _stop : _cameraFailed || !_ready ? () => _initCamera() : _start,
+        icon: Icon(_documentUsed ? Icons.arrow_back : _passed == true ? Icons.check : _running ? Icons.stop_circle_outlined : Icons.play_arrow),
         label: Text(actionLabel, textAlign: TextAlign.center),
       ))),
     );
