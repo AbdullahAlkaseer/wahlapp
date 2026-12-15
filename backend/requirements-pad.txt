@@ -1,0 +1,2 @@
+# Additional dependency only; existing project requirements remain untouched.
+onnxruntime>=1.20,<2

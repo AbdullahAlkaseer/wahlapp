@@ -16,7 +16,7 @@ class Tests(unittest.TestCase):
   self.db=Mock(); self.db.collection.return_value.document.return_value.get.return_value=SimpleNamespace(exists=True,to_dict=lambda:{})
   self.db.collection.return_value.document.return_value.collection.return_value.document.return_value.get.return_value=SimpleNamespace(exists=False)
   self.ns=dict(time=SimpleNamespace(monotonic=lambda:self.now),secrets=secrets,math=math,hashlib=hashlib,io=io,Image=Image,np=np,
-   verification_sessions={'u':dict(ocr=True,face=True,addressConfirmed=True,identityDeadline=400.,electoralAreaCandidate=AREA.copy(),documentFeature=1,selfieFeature=2)},voting_grants={},_voting_lock=RLock(),
+   verification_sessions={'u':dict(ocr=True,face=True,padSelfie=True,addressConfirmed=True,identityDeadline=400.,electoralAreaCandidate=AREA.copy(),documentFeature=1,selfieFeature=2)},voting_grants={},_voting_lock=RLock(),
    get_authenticated_user=lambda:{'uid':self.uid} if self.uid else None, request=SimpleNamespace(form=self.form,files=self.files),jsonify=lambda **kw:kw,
    app=SimpleNamespace(logger=Mock()),db=self.db,firestore=SimpleNamespace(SERVER_TIMESTAMP=1,DELETE_FIELD=2),
    LIVENESS_SECONDS=120,LIVENESS_MAX_FRAMES=100,LIVENESS_MIN_INTERVAL=.45,LIVENESS_RETRIES=3,VOTING_SECONDS=1200,FACE_MATCH_THRESHOLD=.363,
@@ -25,6 +25,7 @@ class Tests(unittest.TestCase):
   for n in nodes:n.decorator_list=[]
   exec(compile(ast.Module(body=nodes,type_ignores=[]),str(SOURCE),'exec'),self.ns)
   self.ns['_pose_measurement']=self.measure
+  self.ns['PadUnavailable']=type('PadUnavailable',(RuntimeError,),{})
  def call(self,name):
   result=self.ns[name]();return result if isinstance(result,tuple) else (result,200)
  def start(self):

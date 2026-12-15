@@ -221,6 +221,7 @@ class _LivenessScreenState extends State<LivenessScreen>
 
   String get _feedbackText {
     switch (_feedback) {
+      case 'padUncertain': return tr('Aufnahme nicht eindeutig. Halten Sie das Handy ruhig bei guter Beleuchtung.', 'Capture inconclusive. Hold the phone steady in good light.', 'الصورة غير واضحة بما يكفي. ثبّت الهاتف في إضاءة جيدة.');
       case 'noFace': return tr('Kein Gesicht erkannt. Bleiben Sie mittig im Bild.', 'No face detected. Stay centered.', 'لم يتم اكتشاف الوجه. ابق في منتصف الصورة.');
       case 'turn': return tr('Position noch nicht erkannt. Folgen Sie der Anweisung.', 'Position not yet detected. Follow the instruction.', 'لم يتم اكتشاف الوضعية. اتبع التعليمات.');
       case 'stable': return tr('Position erkannt. Bitte kurz halten.', 'Position detected. Hold still briefly.', 'تم اكتشاف الوضعية. اثبت قليلاً.');

@@ -20,6 +20,8 @@ from threading import Lock
 
 import cv2
 import numpy as np
+# WahlApp v13 experimental passive PAD
+from anti_spoofing import check_live, PadUnavailable, PadQualityError
 
 import firebase_admin
 
@@ -2960,37 +2962,139 @@ def _front_complete_name_lines(texts):
     return values
 
 
-def _choose_exact_name_pair(pair_counter, front_texts):
-    """Compare observed MRZ pairs with literal front-side OCR evidence.
+def _front_labelled_name_pairs(texts):
+    """Find complete field values in a single OCR pass, without name repair.
 
-    Prefer full lines. If none match, use exact OCR words as a fallback
-    for single-word names (multi-word names still need a complete line).
-    Never repair names, join unrelated MRZ candidates, or break a tie.
+    Multilingual label punctuation and line wrapping can vary. Only known
+    label continuations and explicit field markers may be skipped/removed.
+    Ambiguous or conflicting field evidence is never resolved by guessing.
     """
-    front_names = _front_complete_name_lines(front_texts)
-    front_tokens = _front_exact_tokens(front_texts)
+    marker = re.compile(r"^\s*(?:\[\s*[AB]\s*\]|\(\s*[AB]\s*\))\s*")
+    surname_label = re.compile(r"^(?:NAME\s*[/.: -]*\s*SURNAME|SURNAME)(?:\s*[/.: -]*\s*NOM)?[ /.:;-]*$")
+    forename_label = re.compile(r"^(?:VORNAMEN?|GIVEN\s+NAMES?)(?:\s*[/.: -]*\s*GIVEN\s+NAMES?)?(?:\s*[/.: -]*\s*PR[EÉ]NOMS?)?[ /.:;-]*$")
+    surname_cont = re.compile(r"^(?:[/.: -]*)(?:SURNAME(?:\s*[/.: -]*\s*NOM)?|NOM)[ /.:;-]*$")
+    forename_cont = re.compile(r"^(?:[/.: -]*)(?:GIVEN\s+NAMES?(?:\s*[/.: -]*\s*PR[EÉ]NOMS?)?|PR[EÉ]NOMS?)[ /.:;-]*$")
+    other_label = re.compile(
+        r"\b(?:GEBURTSNAME|GEBURTSDATUM|GEBURTSORT|GEBURTSTAG|"
+        r"STAATSANGEH[OÖ]RIGKEIT|G[UÜ]LTIG|NATIONALITY|DATE OF BIRTH|"
+        r"PLACE OF BIRTH|NAME AT BIRTH|EXPIRY|SURNAME|VORNAMEN?|"
+        r"GIVEN NAMES?|PERSONALAUSWEIS|IDENTITY CARD|BUNDESREPUBLIK|"
+        r"NOM|NAME|PR[EÉ]NOMS?)\b"
+    )
+    pairs = set()
+    for text in texts:
+        lines = _clean_ocr_lines(text.upper())
+        surnames, forenames = set(), set()
+        for index, line in enumerate(lines[:-1]):
+            label = marker.sub("", line)
+            if surname_label.fullmatch(label):
+                target, continuation = surnames, surname_cont
+            elif forename_label.fullmatch(label):
+                target, continuation = forenames, forename_cont
+            else:
+                continue
+            pos = index + 1
+            while pos < len(lines) and pos <= index + 2 and continuation.fullmatch(lines[pos]):
+                pos += 1
+            if pos >= len(lines) or pos > index + 3:
+                continue
+            value = marker.sub("", lines[pos])
+            if other_label.search(value):
+                continue
+            if not re.fullmatch(r"[A-Z]{2,}(?:[ -]+[A-Z]{2,})*", value):
+                continue
+            target.add(re.sub(r"[ -]+", " ", value))
+        if len(surnames) == 1 and len(forenames) == 1:
+            pairs.add((next(iter(surnames)), next(iter(forenames))))
+    return pairs
+
+
+def _run_front_name_ocr(image):
+    """Extra OCR on the front, used only when the initial name check fails."""
+    base = ImageOps.exif_transpose(image).convert("RGB")
+    scale = max(1.0, min(5.0, 3200 / max(base.width, 1)))
+    enlarged = base.resize(
+        (round(base.width * scale), round(base.height * scale)),
+        Image.Resampling.LANCZOS,
+    )
+    gray = ImageOps.autocontrast(ImageOps.grayscale(enlarged))
+    jobs = [(gray, 3), (gray, 4)]
+    # On a landscape, tightly framed ID the name fields are on the right.
+    # Cropped results still require both actual field labels.
+    if 1.35 <= base.width / max(base.height, 1) <= 1.9:
+        panel = gray.crop((int(gray.width * 0.36), int(gray.height * 0.16),
+                           gray.width, int(gray.height * 0.64)))
+        panel_sharp = ImageEnhance.Contrast(
+            ImageEnhance.Sharpness(panel).enhance(2.0)
+        ).enhance(1.3)
+        jobs.extend([(panel, 6), (panel, 11), (panel_sharp, 6),
+                     (panel_sharp, 4)])
+    texts = []
+    for variant, psm in jobs:
+        value = pytesseract.image_to_string(
+            variant, lang="deu", config=f"--oem 3 --psm {psm}"
+        )
+        if value and value.strip() and value not in texts:
+            texts.append(value)
+    return texts
+
+
+def _front_distinct_name_lines(pair, texts, *, complete_only=False):
+    """Require separate, ordered front-side name lines in one OCR pass.
+
+    One token or line must never confirm both fields. Known label lines
+    cannot confirm a person's name. Do not repair or guess name letters.
+    """
+    surname, forename = pair
+    labels = re.compile(
+        r"\b(?:GEBURTSNAME|GEBURTSDATUM|GEBURTSTAG|GEBURTSORT|"
+        r"STAATSANGEH[OÖ]RIGKEIT|G[UÜ]LTIG|NATIONALITY|DATE OF BIRTH|"
+        r"PLACE OF BIRTH|NAME AT BIRTH|EXPIRY|SURNAME|VORNAMEN?|"
+        r"GIVEN NAMES?|PERSONALAUSWEIS|IDENTITY CARD|BUNDESREPUBLIK|"
+        r"NOM|NAME|PR[EÉ]NOMS?)\b"
+    )
+    for text in texts:
+        surname_rows, forename_rows = [], []
+        for index, line in enumerate(text.upper().splitlines()):
+            if labels.search(line):
+                continue
+            values = _front_complete_name_lines([line])
+            if not complete_only:
+                values |= _front_exact_tokens([line])
+            if surname in values:
+                surname_rows.append(index)
+            if forename in values:
+                forename_rows.append(index)
+        if any(s < f for s in surname_rows for f in forename_rows):
+            return True
+    return False
+
+
+def _choose_exact_name_pair(pair_counter, front_texts, extra_name_texts=()):
+    """Prefer exact field evidence; fallback requires separate name lines.
+
+    Never use OCR frequency to resolve competing confirmed name pairs.
+    """
     pairs = list(pair_counter)
-
     strict_matches = [
-        (surname, forename)
-        for surname, forename in pairs
-        if surname in front_names and forename in front_names
+        pair for pair in pairs
+        if _front_distinct_name_lines(pair, front_texts, complete_only=True)
     ]
-
-    def has_exact_evidence(name):
-        return name in front_names or name in front_tokens
-
     word_matches = [
-        (surname, forename)
-        for surname, forename in pairs
-        if has_exact_evidence(surname) and has_exact_evidence(forename)
+        pair for pair in pairs
+        if _front_distinct_name_lines(pair, front_texts)
     ]
-    # Even if one full-line pair matches, do not accept conflicting
-    # pairs that are also supported by exact OCR words.
-    matches = list(dict.fromkeys(strict_matches + word_matches))
+    labelled = _front_labelled_name_pairs(list(front_texts) + list(extra_name_texts))
+    if labelled:
+        matches = [pair for pair in pairs if pair in labelled]
+        if len(labelled) != 1:
+            matches = []
+    else:
+        matches = list(dict.fromkeys(strict_matches + word_matches))
     print(
-        "[MRZ] Vollzeilen-Treffer:", len(strict_matches),
+        "[MRZ V3] Vollzeilen-Treffer:", len(strict_matches),
         "Wortgenaue Treffer:", len(word_matches),
+        "Feldbezogene Namenspaare:", len(labelled),
         "Eindeutiger Abgleich:", len(matches) == 1,
         flush=True,
     )
@@ -3003,6 +3107,7 @@ def _choose_exact_name_pair(pair_counter, front_texts):
 def _extract_verified_german_mrz(
     back_image,
     front_texts,
+    front_image=None,
 ):
     mrz_texts = _run_back_mrz_ocr(
         back_image,
@@ -3053,6 +3158,12 @@ def _extract_verified_german_mrz(
     name_pair, pair_count, front_match_count = _choose_exact_name_pair(
         collected["namePairCandidates"], front_texts
     )
+    if (name_pair is None and document_value is not None
+            and detail_value is not None and front_image is not None):
+        extra_name_texts = _run_front_name_ocr(front_image)
+        name_pair, pair_count, front_match_count = _choose_exact_name_pair(
+            collected["namePairCandidates"], front_texts, extra_name_texts
+        )
     # Only choose an observed pair that is confirmed by the front side.
     surname, forename = name_pair if name_pair is not None else (None, None)
     surname_count = collected["surnameCandidates"].get(surname, 0)
@@ -3444,9 +3555,16 @@ def verify_identity_document():
         front_texts = _run_front_document_ocr(front_image)
         if _front_is_residence_permit(front_texts):
             return jsonify(success=True, verificationPassed=False, message="Bitte verwenden Sie einen deutschen Personalausweis.")
-        mrz_result = _extract_verified_german_mrz(back_image, front_texts)
+        mrz_result = _extract_verified_german_mrz(back_image, front_texts, front_image)
+        if os.getenv("WAHLAPP_OCR_DEBUG") == "1":
+    print("Nachname:", mrz_result.get("surname"))
+    print("Vorname:", mrz_result.get("forename"))
+    print("Geburtsdatum:", mrz_result.get("dateOfBirth"))
+    print("Dokumentnummer:", mrz_result.get("documentNumber"))
+    print("Staatsangehörigkeit:", mrz_result.get("nationality"))
+    print("Gültig bis:", mrz_result.get("dateOfExpiry"))
         if not mrz_result["valid"]:
-            return jsonify(success=True, verificationPassed=False, message="Der Ausweis konnte nicht eindeutig gelesen werden. Bitte fotografieren Sie beide Seiten erneut scharf und vollständig.")
+            return jsonify(success=True, verificationPassed=False, message=mrz_result["message"])
         if not (mrz_result.get("surname") and mrz_result.get("forename") and mrz_result.get("dateOfBirth") and mrz_result.get("nationality") == "DEU"):
             return jsonify(success=True, verificationPassed=False, message="Die Ausweisdaten konnten nicht vollständig geprüft werden.")
         address, _ = _extract_address_from_back_side(back_image)
@@ -3570,7 +3688,7 @@ def _face_verify_impl():
         verification_sessions.pop(uid, None)
         return jsonify(success=False, faceMatch=False, message="Bitte wiederholen Sie die Ausweisprüfung."), 403
     # Every new face check invalidates the previous proof and challenge.
-    session.update(face=False, liveness=False)
+    session.update(face=False, liveness=False, padSelfie=False, padComplete=False)
     for key in ("livenessChallenge", "documentFeature", "selfieFeature"):
         session.pop(key, None)
 
@@ -3666,11 +3784,22 @@ def _face_verify_impl():
             }), 400
 
 
-        selfie_feature = (
-            get_face_feature(
-                selfie_image
-            )
-        )
+        # Passive PAD must examine the live camera image, NOT the printed ID.
+        # Reuse the same detected face for PAD and SFace.
+        selfie_face = detect_face(selfie_image)
+        selfie_feature = None
+        if selfie_face is not None:
+            try:
+                pad_result = check_live(selfie_image, selfie_face)
+            except PadQualityError:
+                pad_result = "uncertain"
+            if pad_result == "suspected_spoof":
+                verification_sessions.pop(uid, None)
+                return jsonify(success=False, faceMatch=False, message="Die Lebendigkeit konnte nicht bestätigt werden. Bitte identifizieren Sie sich erneut."), 403
+            if pad_result != "live":
+                return jsonify(success=False, faceMatch=False, message="Die Aufnahme konnte nicht bestätigt werden. Bitte nehmen Sie ein neues Selfie bei guter Beleuchtung auf."), 400
+            with _face_recognizer_lock:
+                selfie_feature = face_recognizer.feature(face_recognizer.alignCrop(selfie_image, selfie_face))
 
 
         if selfie_feature is None:
@@ -3700,8 +3829,7 @@ def _face_verify_impl():
 
 
         face_match = (
-            similarity
-            >= threshold
+            np.isfinite(similarity) and similarity >= threshold
         )
 
 
@@ -3711,6 +3839,7 @@ def _face_verify_impl():
 
 
         if face_match:
+            session["padSelfie"] = True
             session["documentFeature"] = document_feature.copy()
             session["selfieFeature"] = selfie_feature.copy()
         else:
@@ -3726,6 +3855,11 @@ def _face_verify_impl():
             "message": "Gesichtsvergleich erfolgreich." if face_match else "Die Gesichter konnten nicht eindeutig zugeordnet werden.",
         })
 
+
+    except PadUnavailable:
+        verification_sessions.pop(uid, None)
+        app.logger.error("PAD-Modell nicht verfügbar; Identifikation abgelehnt")
+        return jsonify(success=False, faceMatch=False, message="Die Sicherheitsprüfung ist derzeit nicht verfügbar. Bitte identifizieren Sie sich später erneut."), 503
 
     except Exception as e:
 
@@ -3764,7 +3898,7 @@ def _liveness_session(uid):
     if time.monotonic() >= session.get("identityDeadline", 0):
         verification_sessions.pop(uid, None)
         return None
-    if not (session.get("ocr") is True and session.get("face") is True
+    if not (session.get("ocr") is True and session.get("face") is True and session.get("padSelfie") is True
             and session.get("addressConfirmed") is True
             and isinstance(session.get("electoralAreaCandidate"), dict)
             and session.get("documentFeature") is not None
@@ -3798,6 +3932,15 @@ def _pose_measurement(image, session):
     face = detect_face(image)
     if face is None:
         return None, "noFace"
+    # All frames that count towards progress must pass passive PAD first.
+    try:
+        pad_result = check_live(image, face)
+    except PadQualityError:
+        return None, "padUncertain"
+    if pad_result == "suspected_spoof":
+        return None, "padSpoof"
+    if pad_result != "live":
+        return None, "padUncertain"
     # The same face detection supplies the geometry AND the SFace crop.
     with _face_recognizer_lock:
         feature = face_recognizer.feature(face_recognizer.alignCrop(image, face))
@@ -3839,7 +3982,7 @@ def _advance_pose(challenge, direction):
 def _finish_liveness(uid, session):
     # Called only under the server lock after every fresh challenge step passes.
     electoral_area = session["electoralAreaCandidate"]
-    if _liveness_session(uid) is not session:
+    if _liveness_session(uid) is not session or session.get("padComplete") is not True:
         return jsonify(success=False, message="Bitte identifizieren Sie sich erneut."), 403
     voter = db.collection("elections").document(electoral_area["electionId"]).collection("voters").document(uid).get()
     if voter.exists and (voter.to_dict() or {}).get("hasVoted") is True:
@@ -3876,6 +4019,7 @@ def liveness_start():
         if attempts >= LIVENESS_RETRIES:
             verification_sessions.pop(user["uid"], None)
             return jsonify(success=False, message="Bitte wiederholen Sie die vollständige Identifikation."), 429
+        session["padComplete"] = False
         session["livenessAttempts"] = attempts + 1
         challenge = _new_liveness_challenge(time.monotonic())
         session["livenessChallenge"] = challenge
@@ -3924,6 +4068,9 @@ def liveness_frame():
                 return jsonify(success=False, message="Eine wiederverwendete Aufnahme wurde erkannt. Bitte starten Sie die Prüfung erneut."), 409
             seen.add(digest)
             direction, feedback = _pose_measurement(image, session)
+            if feedback == "padSpoof":
+                verification_sessions.pop(uid, None)
+                return jsonify(success=False, message="Die Lebendigkeit konnte nicht bestätigt werden. Bitte identifizieren Sie sich erneut."), 403
             if feedback == "identityMismatch":
                 verification_sessions.pop(uid, None)
                 return jsonify(success=False, message="Das Gesicht konnte nicht bestätigt werden. Bitte identifizieren Sie sich erneut."), 403
@@ -3936,8 +4083,13 @@ def liveness_frame():
                 return jsonify(success=False, message="Prüfung abgelaufen. Bitte identifizieren Sie sich erneut."), 408
             if challenge["index"] == len(challenge["poses"]):
                 session.pop("livenessChallenge", None)  # one-time completion
+                session["padComplete"] = True
                 return _finish_liveness(uid, session)
             return _challenge_reply(challenge, feedback)
+        except PadUnavailable:
+            verification_sessions.pop(uid, None)
+            app.logger.error("PAD-Modell nicht verfügbar; Identifikation abgelehnt")
+            return jsonify(success=False, message="Die Sicherheitsprüfung ist derzeit nicht verfügbar. Bitte identifizieren Sie sich später erneut."), 503
         except (ValueError, OSError, Image.DecompressionBombError):
             session.pop("livenessChallenge", None)
             return jsonify(success=False, message="Kamerabild konnte nicht gelesen werden."), 400
