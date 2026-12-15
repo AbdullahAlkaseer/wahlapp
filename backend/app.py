@@ -29,6 +29,7 @@ from firebase_admin import firestore
 
 from services.comparison_pdf import create_comparison_pdf_blueprint
 from services.comparison_sources import create_comparison_sources_blueprint
+from services.document_hash import document_hash, load_id_hash_secret
 from services.wahlkreis_service import WahlkreisService
 from services.candidate_service import CandidateService
 from services.party_list_service import PartyListService
@@ -150,6 +151,12 @@ firebase_admin.initialize_app(
 )
 
 db = firestore.client()
+
+
+# Geheimer Wert für den Ausweis-Code. Ohne ihn startet der Server nicht.
+ID_HASH_SECRET = load_id_hash_secret(
+    os.path.join(BASE_DIR, ".env")
+)
 
 
 # ============================================================
@@ -2020,6 +2027,7 @@ def submit_vote(
                 first_vote_candidacy_id=data.get("firstVoteCandidacyId"),
                 second_vote_party_id=data.get("secondVotePartyId"),
                 authorization_check=authorization_check,
+                document_hash=grant["documentHash"],
             )
             voting_grants.pop(user["uid"], None)
             verification_sessions.pop(user["uid"], None)
@@ -2036,6 +2044,7 @@ def submit_vote(
         return jsonify({
             "success": False,
             "saved": False,
+            "code": getattr(e, "code", "ALREADY_VOTED"),
             "message": str(e),
         }), 409
 
@@ -3453,12 +3462,14 @@ def verify_identity_document():
         if not all(address.get(k) for k in ("strasse", "hausnummer", "plz", "ort")):
             return jsonify(success=True, verificationPassed=False, message="Die Anschrift konnte nicht vollständig erkannt werden. Bitte fotografieren Sie die Rückseite erneut.")
         area = _resolve_electoral_area_from_address(address)
+        id_hash = document_hash(ID_HASH_SECRET, area["electionId"], mrz_result["documentNumber"])
         with _voting_lock:
             if verification_sessions.get(uid) is not session or time.monotonic() >= session["identityDeadline"]:
                 return jsonify(success=False, message="Bitte starten Sie die Identifikation erneut."), 409
             session.update(ocr=True, face=False, liveness=False,
                            addressConfirmed=True, electoralAreaCandidate=area,
-                           documentDigest=hashlib.sha256(front_bytes).digest())
+                           documentDigest=hashlib.sha256(front_bytes).digest(),
+                           documentHash=id_hash)
         return jsonify(success=True, verificationPassed=True,
                        electoralArea=area, message="Ihr Ausweis wurde geprüft. Ihr Wahlkreis wurde ermittelt.")
     except LookupError:
@@ -3845,6 +3856,10 @@ def _finish_liveness(uid, session):
     if voter.exists and (voter.to_dict() or {}).get("hasVoted") is True:
         verification_sessions.pop(uid, None)
         return jsonify(success=False, message="Sie haben bei dieser Wahl bereits abgestimmt."), 409
+    used = db.collection("elections").document(electoral_area["electionId"]).collection("usedDocuments").document(session["documentHash"]).get()
+    if used.exists:
+        verification_sessions.pop(uid, None)
+        return jsonify(success=False, code="DOCUMENT_ALREADY_USED", message="Dieser Ausweis wurde bereits verwendet."), 409
     user_ref = db.collection("users").document(uid)
     account = user_ref.get()
     if not account.exists or (account.to_dict() or {}).get("blocked") is True:
@@ -3856,7 +3871,8 @@ def _finish_liveness(uid, session):
                   "addressVerifiedAt": firestore.DELETE_FIELD,
                   "verifiedElectoralArea": firestore.DELETE_FIELD,
                   "electoralAreaVerifiedAt": firestore.DELETE_FIELD}, merge=True)
-    grant = {"area": dict(electoral_area), "deadline": time.monotonic() + VOTING_SECONDS}
+    grant = {"area": dict(electoral_area), "deadline": time.monotonic() + VOTING_SECONDS,
+             "documentHash": session["documentHash"]}
     voting_grants[uid] = grant
     verification_sessions.pop(uid, None)
     return jsonify(success=True, livenessPassed=True, verificationCompleted=True,
